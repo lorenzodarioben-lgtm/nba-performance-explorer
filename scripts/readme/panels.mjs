@@ -40,8 +40,14 @@ const TEAMS = {
 };
 const board = (w, h, fill = INK.night) =>
   `<rect width="${w}" height="${h}" rx="14" fill="${INK.edge}"/><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="${fill}"/>`;
-// A chart opens on its finished state, holds it, and only then plays from the start.
-const late = (what, seconds) => `${what}{animation-delay:-${seconds}s!important}`;
+// A draft passes and the cloth swings out, a little less each time.
+const sway = (angle) =>
+  [8, 20, 32, 44, 56, 68, 80, 90]
+    .map(
+      (at, i) =>
+        `${at}%{transform:rotate(${r(angle * 0.74 ** i * (i % 2 ? 1 : -1), 2)}deg)}`,
+    )
+    .join('');
 const pseudo = (seed) => {
   let q = seed;
   return () => (q = (q * 48271) % 2147483647) / 2147483647;
@@ -53,7 +59,7 @@ const panels = {
     const make = (name, title, sub, label, states, total, colour) => {
       const clock = ticker('n', states, 84, 40, 7, total, colour, { anchor: 'middle' });
       const w = 520;
-      const glow = `@keyframes g{0%,92%{opacity:0}93%,100%{opacity:1}}#g{opacity:0;animation:g ${total}s step-end infinite}@keyframes h{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}#h{animation:h 1.6s ease-in-out infinite}`;
+      const glow = `@keyframes g{0%,92%{opacity:0}93%,100%{opacity:1}}#g{opacity:0;animation:g ${total}s step-end infinite}@keyframes h{0%,90%,100%{transform:translateX(0)}93%,96%{transform:translateX(8px)}}#h{animation:h ${total}s ease-in-out infinite}`;
       const body =
         `<rect width="${w}" height="128" rx="14" fill="${INK.edge}"/><rect x="3" y="3" width="${w - 6}" height="122" rx="11" fill="${INK.coal}"/>` +
         `<rect id="g" x="5" y="5" width="${w - 10}" height="118" rx="10" fill="none" stroke="${INK.red}" stroke-width="5"/>` +
@@ -61,7 +67,7 @@ const panels = {
         line(title, 174, 64, { size: 41, face: 'black', track: 0.005 }) +
         line(sub, 174, 95, { size: 21, face: 'body', fill: INK.mute }) +
         `<g id="h"><path d="M476 50l14 14-14 14" fill="none" stroke="${colour}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-      write(name, w, 128, label, clock.css + glow, body);
+      write(name, w, 128, label, clock.css + glow, body, { cycle: total });
     };
     make(
       'go-site.svg',
@@ -188,7 +194,6 @@ const panels = {
             }),
         )
         .join('');
-    css += late('#a,#b,#c', run + 0.3);
     write(
       'race.svg',
       W,
@@ -196,6 +201,7 @@ const panels = {
       `Points in the second half on 22 January 2006: Kobe Bryant ${man.v}, the whole Toronto Raptors team ${team.v}. The Lakers were down ${low.score[1] - low.score[0]} early in the third quarter and level at ${level.score[0]} late in it.`,
       css,
       body,
+      { cycle: total },
     );
   },
 
@@ -236,14 +242,14 @@ const panels = {
       .sort((p, q) => p[2] - q[2]);
     if (seats.length !== 10_000) throw new Error('The arena needs ten thousand seats.');
     const total = 16;
-    let css = `@keyframes f{0%,100%{opacity:0}50%{opacity:1}}.f{opacity:0;animation:f .5s ease-in-out infinite}`;
+    let css = '';
     let body = board(W, H, '#08080a');
     let from = 0;
     const names = [];
     won.forEach(([team, n], i) => {
       const mine = seats.slice(from, from + n);
       const t = 0.4 + (from / 10_000) * 5;
-      css += `@keyframes w${i}{0%,${pc(t, total)}{opacity:.07}${pc(t + 0.5, total)}{opacity:1}${pc(total - 0.8, total)}{opacity:1}100%{opacity:.07}}#w${i}{animation:w${i} ${total}s linear infinite}`;
+      css += `@keyframes w${i}{0%{opacity:1}${pc(0.5, total)},${pc(t + 0.6, total)}{opacity:.07}${pc(t + 1.1, total)},100%{opacity:1}}#w${i}{animation:w${i} ${total}s linear infinite}`;
       body += `<path id="w${i}" d="${mine.map(([x, y]) => `M${r(x)} ${r(y)}h0`).join('')}" stroke="${TEAMS[team]}" stroke-width="6.800" stroke-linecap="round" fill="none"/>`;
       if (n > 250) {
         const angle = mine[Math.floor(n / 2)][2];
@@ -253,9 +259,18 @@ const panels = {
     });
     // camera flashes
     const rand = pseudo(77);
-    for (let i = 0; i < 46; i += 1) {
-      const [x, y] = seats[Math.floor(rand() * 10_000)];
-      body += `<circle class="f" cx="${r(x)}" cy="${r(y)}" r="5.500" fill="#fff" style="animation-duration:${r(2.6 + rand() * 5, 2)}s;animation-delay:${r(-rand() * 7, 2)}s"/>`;
+    for (let g = 0; g < 12; g += 1) {
+      let some = '';
+      for (let i = 0; i < 4; i += 1) {
+        const [x, y] = seats[Math.floor(rand() * 10_000)];
+        some += `<circle cx="${r(x)}" cy="${r(y)}" r="5.500" fill="#fff"/>`;
+      }
+      const flash = [2 + g * 0.55, 9 + rand() * 6].map(
+        (t) =>
+          `${pc(t, total)}{opacity:0}${pc(t + 0.12, total)}{opacity:1}${pc(t + 0.5, total)}{opacity:0}`,
+      );
+      css += `@keyframes f${g}{0%{opacity:0}${flash.join('')}100%{opacity:0}}#f${g}{opacity:0;animation:f${g} ${total}s linear infinite}`;
+      body += `<g id="f${g}">${some}</g>`;
     }
     // the floor in the middle
     body +=
@@ -322,7 +337,6 @@ const panels = {
       body += line(text, x + 23, H - 35, { size: 25, face: 'bold' });
       x += 23 + measure(text, { size: 25, face: 'bold' }) + 22;
     }
-    css += late('path[id]', 7);
     write(
       'crowd.svg',
       W,
@@ -330,6 +344,7 @@ const panels = {
       `Ten thousand simulated finishes to the 2026-27 season, drawn as seats in an arena and colored by champion, with results through ${date}: ${won.map(([t, n]) => `${t} ${n}`).join(', ')}.`,
       css,
       body,
+      { cycle: total },
     );
   },
 
@@ -351,7 +366,7 @@ const panels = {
     for (let x = -40; x < 1640; x += 56) truss += `M${x} 20l28 36l28-36`;
     body += `<path d="${truss}M0 20H1600M0 56H1600" stroke="#26262d" stroke-width="5" fill="none"/>`;
     for (const [i, x] of [180, 590, 1010, 1420].entries()) {
-      css += `@keyframes b${i}{0%{transform:rotate(${i % 2 ? 7 : -7}deg)}100%{transform:rotate(${i % 2 ? -7 : 7}deg)}}#b${i}{transform-origin:${x}px 50px;animation:b${i} ${9 + i * 1.7}s ease-in-out infinite alternate}`;
+      css += `@keyframes b${i}{25%{transform:rotate(${i % 2 ? 7 : -7}deg)}75%{transform:rotate(${i % 2 ? -7 : 7}deg)}}#b${i}{transform-origin:${x}px 50px;animation:b${i} 16s ease-in-out infinite}`;
       body += `<path id="b${i}" d="M${x - 12} 50L${x - 190} 780H${x + 190}L${x + 12} 50Z" fill="url(#l)"/>`;
     }
     let from = 0;
@@ -366,8 +381,8 @@ const panels = {
         const x = left + i * step;
         const id = `r${row}n${i}`;
         const year = Number(season.slice(0, 4)) + 1;
-        const angle = 1.1 + rand() * 1.5;
-        css += `@keyframes ${id}{0%{transform:rotate(${r(-angle, 2)}deg)}100%{transform:rotate(${r(angle, 2)}deg)}}#${id}{transform-origin:${r(x + w / 2)}px ${top}px;animation:${id} ${r(2.8 + rand() * 1.6, 2)}s ease-in-out ${r(-rand() * 4, 2)}s infinite alternate}`;
+        const angle = 1.8 + rand() * 1.7;
+        css += `@keyframes ${id}{${sway(angle)}}#${id}{transform-origin:${r(x + w / 2)}px ${top}px;animation:${id} ${r(15 + rand() * 1.6, 2)}s ease-in-out ${r(x / 900, 2)}s infinite}`;
         const shape = `M${r(x)} ${top}h${r(w)}v${r(h - 14)}L${r(x + w / 2)} ${r(top + h)}L${r(x)} ${r(top + h - 14)}Z`;
         const dark = ['SAS', 'LAL', 'GSW', 'DEN'].includes(team);
         const ink = dark ? '#17171c' : '#fff';
@@ -400,6 +415,7 @@ const panels = {
       `Forty-three championship banners in the rafters, one for each season from 1984 to 2026. ${top.map(([t, n]) => `${t} ${n}`).join(', ')}.`,
       css,
       body,
+      { cycle: 19 },
     );
   },
 
@@ -498,7 +514,6 @@ const panels = {
           fill: INK.mute,
         });
     }
-    css += late('g,path', 8);
     write(
       'calibration.svg',
       W,
@@ -506,7 +521,10 @@ const panels = {
       `Left: forecast chance against what happened, in ten groups of games from five seasons; ${bins.map(([, n, p, o]) => `${n} games forecast at ${r(p * 100)}%, won ${r(o * 100)}%`).join('; ')}. Right: the two models picked different winners in 222 games and each was right in 111.`,
       css,
       body,
-      '<radialGradient id="z" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>',
+      {
+        cycle: total,
+        defs: '<radialGradient id="z" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>',
+      },
     );
   },
 
@@ -526,7 +544,7 @@ const panels = {
     for (let i = 0; i < shot.length; i += across) rows.push(shot.slice(i, i + across));
     rows.forEach((text, j) => {
       const y = 128 + j * 44;
-      css += `@keyframes p${j}{0%,${pc(3 + j * 0.12, total)}{transform:translate(0,0) scale(1);opacity:1}${pc(4.6 + j * 0.12, total)},${pc(10.8, total)}{transform:translate(${800 - 60}px,${390 - y}px) scale(0);opacity:0}100%{transform:translate(0,0) scale(1);opacity:1}}#p${j}{transform-origin:60px ${y}px;animation:p${j} ${total}s cubic-bezier(.6,0,.3,1) infinite}`;
+      css += `@keyframes p${j}{0%,${pc(3 + j * 0.12, total)}{transform:translate(0,0) scale(1);opacity:1}${pc(4.6 + j * 0.12, total)},${pc(10.6, total)}{transform:translate(${800 - 60}px,${390 - y}px) scale(0);opacity:0}100%{transform:translate(0,0) scale(1);opacity:1}}#p${j}{transform-origin:60px ${y}px;animation:p${j} ${total}s cubic-bezier(.6,0,.3,1) infinite}`;
       const word = [...text]
         .map((c, i) =>
           c === ' '
@@ -545,7 +563,7 @@ const panels = {
         .join('');
       body += `<use href="#k${j}" opacity=".13"/><g id="p${j}"><g id="k${j}"><rect x="58" y="${y - 3}" width="${r(text.length * cell + 4)}" height="38" rx="5" fill="${INK.film}"/>${word}</g></g>`;
     });
-    css += `@keyframes v{0%,${pc(4.4, total)}{opacity:0;transform:scale(.4)}${pc(5, total)}{opacity:1;transform:scale(1.08)}${pc(5.25, total)},${pc(10.8, total)}{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.4)}}#v{transform-origin:800px 400px;animation:v ${total}s ease-out infinite}`;
+    css += `@keyframes v{0%,${pc(4.4, total)}{opacity:0;transform:scale(.4)}${pc(5, total)}{opacity:1;transform:scale(1.08)}${pc(5.25, total)},100%{opacity:1;transform:scale(1)}}#v{transform-origin:800px 400px;animation:v ${total}s ease-out infinite}`;
     let five = '';
     for (let i = 0; i < 5; i += 1)
       five += `<rect x="${616 + i * 76}" y="346" width="64" height="64" rx="8" fill="${INK.red}"/><rect x="${616 + i * 76}" y="346" width="64" height="20" rx="8" fill="#fff" opacity=".16"/>`;
@@ -557,6 +575,7 @@ const panels = {
       `The record of Kawhi Leonard’s last shot is ${shot.length} bytes as text. Packed with the rest of its season, a shot averages 5.2 bytes.`,
       css,
       body,
+      { cycle: total },
     );
   },
 
@@ -603,8 +622,8 @@ const panels = {
     const total = 12;
     const way = 'M206 330H560H930Q1060 560 1190 575H1440';
     const second = 'M560 330V820H930Q1040 590 1190 575H1440';
-    css += `@keyframes o{0%{offset-distance:0%;opacity:0}4%{opacity:1}46%{offset-distance:100%;opacity:1}50%,100%{offset-distance:100%;opacity:0}}#o1,#o2{offset-rotate:0deg;opacity:0;animation:o ${total}s cubic-bezier(.45,.05,.55,.95) infinite}#o1{offset-path:path('${way}')}#o2{offset-path:path('${second}');animation-delay:${total / 2}s}`;
-    css += `@keyframes t{to{stroke-dashoffset:-36}}#g,#h{animation:t .9s linear infinite}`;
+    css += `@keyframes o{0%{offset-distance:0%;opacity:0}4%{opacity:1}46%{offset-distance:100%;opacity:1}50%,100%{offset-distance:100%;opacity:0}}#o1,#o2{offset-rotate:0deg;opacity:0;animation:o ${total}s cubic-bezier(.45,.05,.55,.95) infinite}#o1{offset-path:path('${way}')}#o2{offset-path:path('${second}');animation:o ${total}s cubic-bezier(.45,.05,.55,.95) ${total / 2}s infinite}`;
+    css += `@keyframes t{to{stroke-dashoffset:-36}}#g,#h{animation:t .9s linear 20}`;
     for (const [x, y, sign, name, sub] of Object.values(spots)) {
       const tone = sign === 'X' ? '#ff7b6b' : sign === 'O' ? '#ffd166' : chalk;
       const mark =
@@ -641,7 +660,10 @@ const panels = {
       'A coach’s chalkboard. NBA.com records are reconciled against box scores, packed and pinned; models are trained offline and 10,000 finishes are played out and dated; a Cloudflare Worker or an Express server serves the results; the browser checks every reply.',
       css,
       body,
-      `${arrow('aw', chalk)}${arrow('ay', '#ffd166')}<filter id="dust" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".013 .021" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 .85 0 0 0 0 .9 0 0 0 0 .87 0 0 0 .42 -.16"/></filter>`,
+      {
+        cycle: total * 1.5,
+        defs: `${arrow('aw', chalk)}${arrow('ay', '#ffd166')}<filter id="dust" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".013 .021" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 .85 0 0 0 0 .9 0 0 0 0 .87 0 0 0 .42 -.16"/></filter>`,
+      },
     );
   },
 };

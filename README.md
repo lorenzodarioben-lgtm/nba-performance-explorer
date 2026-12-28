@@ -1,9 +1,11 @@
 <p align="center"><a href="https://nba-explorer.lorenzodarioben.workers.dev/" title="Open NBA Performance Explorer">
 <picture>
   <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: reduce)" srcset="docs/media/banner-day-still.webp">
-  <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-day.webp">
+  <source media="(prefers-color-scheme: light)" type="image/avif" srcset="docs/media/banner-day.avif">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-day-still.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/banner-night-still.webp">
-  <img src="docs/media/banner-night.webp" width="100%" alt="Read the game. A ball bounces four times on the rim and drops through the net. 6,411,677 shots. One of them is about to drop.">
+  <source type="image/avif" srcset="docs/media/banner-night.avif">
+  <img src="docs/media/banner-night-still.webp" width="100%" alt="Read the game. A ball bounces four times on the rim and drops through the net. 6,411,677 shots. One of them is about to drop.">
 </picture></a></p>
 
 <p align="center"><sub>Four bounces, as on 12 May 2019. GitHub’s dark theme has the arena. The light theme has the driveway where everybody practiced it.</sub></p>
@@ -37,10 +39,11 @@ Pick a night you remember. This site has the box score back to 1983 and, from 19
 <p align="center"><a href="https://nba-explorer.lorenzodarioben.workers.dev/explorer-film.mp4" title="Play the 44-second film">
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/film-still.webp">
-  <img src="docs/media/film.webp" width="100%" alt="A quick look through seven rooms of the site: shot studio, playoff bracket, standings race, film room, comparison, record book and season outlook.">
+  <source type="image/avif" srcset="docs/media/film.avif">
+  <img src="docs/media/film-still.webp" width="100%" alt="A quick look through seven rooms of the site: shot studio, playoff bracket, standings race, film room, comparison, record book and season outlook.">
 </picture></a></p>
 
-<p align="center"><sub>Seven rooms in twelve seconds. <a href="https://nba-explorer.lorenzodarioben.workers.dev/explorer-film.mp4"><b>The full film</b></a> runs 44 seconds, silent, with captions and a scrub bar.</sub></p>
+<p align="center"><sub>Seven rooms in fifteen seconds. <a href="https://nba-explorer.lorenzodarioben.workers.dev/explorer-film.mp4"><b>The full film</b></a> runs 44 seconds, silent, with captions and a scrub bar.</sub></p>
 
 **About the strips of floor.** Between the sections of this page the ball keeps moving. Together the eight strips are one real game, six minutes at a time: Raptors at Lakers, 22 January 2006. A mark goes up for every basket and free throw. Gold is Kobe Bryant, purple is every other Laker, red is Toronto. Keep an eye on the number at the right.
 
@@ -53,7 +56,8 @@ Game 7, tied at 90, 4.2 seconds left. Kawhi Leonard has already taken 38 shots a
 <p align="center"><a href="https://nba-explorer.lorenzodarioben.workers.dev/games/nba:0041800217" title="Open the box score of Game 7">
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/game-still.webp">
-  <img src="docs/media/game.webp" width="100%" alt="Leonard’s 39 attempts drawn as arcs over the court in the order he took them, 16 made and 23 missed. The last one, in gold, drops at the buzzer: Toronto 92, Philadelphia 90.">
+  <source type="image/avif" srcset="docs/media/game.avif">
+  <img src="docs/media/game-still.webp" width="100%" alt="Leonard’s 39 attempts drawn as arcs over the court in the order he took them, 16 made and 23 missed. The last one, in gold, drops at the buzzer: Toronto 92, Philadelphia 90.">
 </picture></a></p>
 
 Every arc starts where the archive says the shot was taken, and they appear in the order he took them. Red went in, gray did not. The gold one is a fadeaway from 15 feet on the right side, over a seven-footer, with 0:00 on the clock.
@@ -87,7 +91,8 @@ Here are thirty years of regular-season shots, one season after another. A talle
 <p align="center"><a href="https://nba-explorer.lorenzodarioben.workers.dev/history/eras" title="Compare the eras on the site">
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/seasons-still.webp">
-  <img src="docs/media/seasons.webp" width="100%" alt="A court covered in columns, one season at a time from 1996-97 to 2025-26. The black mid-range columns sink while red columns rise along the three-point line and tallest in the corners. Mid-range falls from 29.8 to 10.0 percent of shots, threes rise from 21.2 to 41.5 percent.">
+  <source type="image/avif" srcset="docs/media/seasons.avif">
+  <img src="docs/media/seasons-still.webp" width="100%" alt="A court covered in columns, one season at a time from 1996-97 to 2025-26. The black mid-range columns sink while red columns rise along the three-point line and tallest in the corners. Mid-range falls from 29.8 to 10.0 percent of shots, threes rise from 21.2 to 41.5 percent.">
 </picture></a></p>
 
 In 1999–2000, 38% of all shots were mid-range jumpers. Last season it was 10%. Threes went the other way, and the two lines crossed in 2014–15, the year Golden State won its first title with Stephen Curry.

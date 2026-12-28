@@ -2,155 +2,28 @@
 
 python hoop.py <out> night|day [first] [last] [step] [samples] [percent]
 
-The ball follows real gravity between four points where it touches the ring. The net is a small
-cloth simulation that the ball pushes through. Needs the `bpy` module (Blender 4.5) and numpy.
+How the ball and the net move is worked out in swish.py; this places them, lights them and takes the
+pictures, with the shutter open for half of each frame. Needs the `bpy` module (Blender 4.5) and numpy.
 """
+import json
 import math
 import os
 import sys
 
 import bpy
 import numpy as np
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from swish import AROUND, BALL, FPS, FRAMES, LEAD, PARTS, R, ROWS, SLOW, TOUCHES, TUBE, simulate  # noqa: E402
 
 OUT, WHEN = sys.argv[1], sys.argv[2]
 FIRST, LAST, STEP, SPP, PCT = [
-    int(v) for v in (sys.argv[3:] + ["0", "147", "1", "48", "100"][len(sys.argv) - 3 :])
+    int(v) for v in (sys.argv[3:] + ["0", str(FRAMES - 1), "1", "64", "80"][len(sys.argv) - 3 :])
 ]
 NIGHT = WHEN == "night"
-FPS, SLOW, FRAMES = 20, 0.62, 148
-R, TUBE, BALL, G = 0.2286, 0.0085, 0.119, 9.81
 rng = np.random.default_rng(81)
-
-
-# ---------------------------------------------------------------- the shot
-def touch(phi, lean):
-    """Centre of a ball resting against the ring at angle phi, leaning in by `lean` degrees."""
-    phi, lean = math.radians(phi), math.radians(lean)
-    out = np.array([math.cos(phi), math.sin(phi), 0])
-    return out * R + (BALL + TUBE) * (np.array([0, 0, 1]) * math.cos(lean) - out * math.sin(lean))
-
-
-HITS = [touch(-28, 8), touch(8, 12), touch(192, 16), touch(214, 34)]
-AIR = [0.66, 0.46, 0.30]  # seconds between touches
-START = 0.62  # seconds of flight before the first touch
-LEAD = 0.35  # the empty ring, before anything arrives
-ARRIVE = np.array([1.75, -0.55, 1.62])
-DROP = LEAD + START + sum(AIR)
-
-
-def arc(a, b, t, total):
-    p = a + (b - a) * (t / total)
-    p[2] += 0.5 * G * t * (total - t)
-    return p
-
-
-def ball_at(t):
-    if t < LEAD:
-        return ARRIVE + np.array([3, -1, 2.0])
-    t -= LEAD
-    if t < START:
-        return arc(ARRIVE, HITS[0], t, START)
-    t -= START
-    for i, total in enumerate(AIR):
-        if t < total:
-            return arc(HITS[i], HITS[i + 1], t, total)
-        t -= total
-    a = HITS[3]
-    inward = -a * np.array([1, 1, 0])
-    inward /= np.linalg.norm(inward)
-    k = 1 - math.exp(-t * 4.2)
-    p = a + inward * 0.15 * k
-    vz, z = 0.42, a[2]  # the net takes some speed away while the ball is inside it
-    dt = 0.002
-    for _ in range(int(t / dt)):
-        drag = 7.5 if -0.42 < z < -0.02 else 0.0
-        vz += (-G - drag * vz) * dt
-        z += vz * dt
-    p[2] = z
-    return p
-
-
-# ---------------------------------------------------------------- the net
-AROUND, ROWS = 12, 8
-DEPTH = 0.43
-
-
-def net_rest():
-    pts = np.zeros((ROWS, AROUND, 3))
-    for j in range(ROWS):
-        k = j / (ROWS - 1)
-        r = R * (1 - 0.46 * k**0.72) + (0.008 if j == ROWS - 1 else 0)
-        for i in range(AROUND):
-            a = 2 * math.pi * (i + 0.5 * (j % 2)) / AROUND
-            pts[j, i] = (r * math.cos(a), r * math.sin(a), -0.012 - DEPTH * k)
-    return pts
-
-
-def net_links():
-    out = []
-    for j in range(ROWS - 1):
-        for i in range(AROUND):
-            a = j * AROUND + i
-            shift = 0 if j % 2 == 0 else 1
-            out.append((a, (j + 1) * AROUND + (i + shift) % AROUND))
-            out.append((a, (j + 1) * AROUND + (i + shift - 1) % AROUND))
-    return np.array(out)
-
-
-LINKS = net_links()
-
-
-def simulate():
-    x = net_rest().reshape(-1, 3)
-    home, prev = x.copy(), x.copy()
-    rest = np.linalg.norm(x[LINKS[:, 0]] - x[LINKS[:, 1]], axis=1)
-    pinned = np.arange(len(x)) < AROUND
-    hoops = [(j * AROUND + i, j * AROUND + (i + 1) % AROUND) for j in range(1, ROWS) for i in range(AROUND)]
-    hoops = np.array(hoops)
-    hoop_rest = np.linalg.norm(home[hoops[:, 0]] - home[hoops[:, 1]], axis=1)
-    sub, frames = 24, []
-    dt = SLOW / FPS / sub
-    hang = []
-    for f in range(-160, FRAMES):  # it hangs still until the ball arrives
-        if f == 0:
-            x = np.mean(hang[-60:], axis=0)
-            home, prev = x.copy(), x.copy()
-        elif f < 0:
-            hang.append(x.copy())
-        if 0 <= f < int((DROP + 0.03) / SLOW * FPS):
-            frames.append(x.copy())
-            continue
-        for s in range(sub):
-            t = (f + s / sub) * SLOW / FPS
-            c = ball_at(max(t, 0))
-            v = (x - prev) * 0.982
-            prev = x.copy()
-            x = x + v
-            x[:, 2] -= G * dt * dt
-            x += (home - x) * 0.004  # stiffness of the cord
-            for _ in range(7):
-                d = x[LINKS[:, 1]] - x[LINKS[:, 0]]
-                n = np.linalg.norm(d, axis=1)
-                push = (d / n[:, None]) * ((n - rest) * 0.5)[:, None]
-                np.add.at(x, LINKS[:, 0], push * 0.9)
-                np.add.at(x, LINKS[:, 1], -push * 0.9)
-                d = x[hoops[:, 1]] - x[hoops[:, 0]]
-                n = np.linalg.norm(d, axis=1)
-                slack = np.clip(n - hoop_rest * 1.75, 0, None) + np.clip(n - hoop_rest * 0.8, None, 0)
-                push = (d / n[:, None]) * (slack * 0.3)[:, None]
-                np.add.at(x, hoops[:, 0], push)
-                np.add.at(x, hoops[:, 1], -push)
-                d = x - c
-                n = np.linalg.norm(d, axis=1)
-                hit = n < BALL + 0.006
-                x[hit] = c + d[hit] / n[hit][:, None] * (BALL + 0.006)
-                x[pinned] = home[pinned]
-        if f >= 0:
-            rest_again = np.clip((f - FRAMES + 34) / 30, 0, 1)
-            rest_again = rest_again * rest_again * (3 - 2 * rest_again)
-            frames.append(x * (1 - rest_again) + home * rest_again)
-    return frames
 
 
 # ---------------------------------------------------------------- materials
@@ -391,20 +264,40 @@ def net_object(points):
     knots = small("ico", 0.0052)
     add(knots, cord)
     mesh = bpy.data.meshes.new("knots")
-    mesh.from_pydata([tuple(p) for p in points[AROUND:]], [], [])
+    mesh.from_pydata([tuple(p) for p in points[0][AROUND:]], [], [])
     holder = bpy.data.objects.new("knots", mesh)
     bpy.context.collection.objects.link(holder)
     knots.parent = holder
     holder.instance_type = "VERTS"
+    order = np.concatenate(lines)
+    for s, idx in zip(curve.splines, lines):
+        s.points.foreach_set("co", np.c_[points[0][idx], np.ones(len(idx))].ravel())
+    timeline(obj, points[:, order])
+    timeline(holder, points[:, AROUND:])
 
-    def pose(p):
-        for s, idx in zip(curve.splines, lines):
-            s.points.foreach_set("co", np.c_[p[idx], np.ones(len(idx))].ravel())
-        curve.update_tag()
-        mesh.vertices.foreach_set("co", p[AROUND:].ravel())
-        mesh.update()
 
-    return pose
+def timeline(obj, poses):
+    """Every pose of the net, one after another, so that the camera can also see between two frames."""
+    for p in poses:
+        key = obj.shape_key_add(from_mix=False)
+        key.interpolation = "KEY_LINEAR"
+        for point, at in zip(key.data, p) if obj.type == "CURVE" else ():
+            point.co = at
+        if obj.type != "CURVE":
+            key.data.foreach_set("co", p.ravel())
+    keys = obj.data.shape_keys
+    keys.use_relative = False
+    first, last = keys.key_blocks[0].frame, keys.key_blocks[-1].frame
+    for frame, value in ((0, first), ((len(poses) - 1) / PARTS, last)):
+        keys.eval_time = value
+        keys.keyframe_insert("eval_time", frame=frame)
+    straight(keys)
+
+
+def straight(thing):
+    for curve in thing.animation_data.action.fcurves:
+        for key in curve.keyframe_points:
+            key.interpolation = "LINEAR"
 
 
 # ---------------------------------------------------------------- two places
@@ -501,8 +394,13 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     hinge = basket()
-    net = simulate()
-    pose = net_object(net[0])
+    centres, net, first = simulate()
+    times = np.arange(len(net)) * SLOW / FPS / PARTS
+    # a touch makes the ring buzz a little; the net hangs from it, so only its top goes along
+    buzz = sum(0.006 * w * np.where(times > h, np.exp(-(times - h) * 11) * np.sin((times - h) * 62), 0) for h, w in zip(TOUCHES, (1, 0.7, 0.45, 0.3)))
+    low = np.repeat(1 - np.arange(ROWS) / (ROWS - 1), AROUND) ** 3
+    net[..., 2] -= (0.381 - net[..., 1]) * np.sin(buzz)[:, None] * low
+    net_object(net)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=80, radius=BALL)
     ball = bpy.context.object
     bpy.ops.object.shade_smooth()
@@ -542,28 +440,61 @@ def main():
     scene.view_settings.exposure = 0.45 if NIGHT else -1.0
     scene.render.image_settings.file_format = "PNG"
 
-    hits = [LEAD + START + sum(AIR[:i]) for i in range(4)]
+    # it leaves the hand with backspin, and every touch changes it
+    spin = np.select([times < t for t in TOUCHES], [-11.0, 4.5, -3.0, 2.2], -5.0)
+    turn = np.concatenate([[0], np.cumsum(spin[:-1] * np.diff(times))])
+    for k, t in enumerate(times):
+        ball.location = centres[k]
+        ball.rotation_euler = (0.5 + turn[k] * 0.25, 0.35 + turn[k], 0.8)
+        ball.keyframe_insert("location", frame=k / PARTS)
+        ball.keyframe_insert("rotation_euler", frame=k / PARTS)
+        hinge.rotation_euler = (buzz[k], 0, 0)
+        hinge.keyframe_insert("rotation_euler", frame=k / PARTS)
+    straight(ball)
+    straight(hinge)
+    scene.render.use_motion_blur, scene.render.motion_blur_shutter = True, 0.5
+    for o in bpy.data.objects:
+        o.cycles.motion_steps = 2 if o.name == ball.name else 1
+
+    hidden = (times < LEAD) | (centres[:, 2] < -2.2)
+    through = int(np.argmax(centres[:, 2] < -0.62)) // PARTS  # out of the net: two points
+    bpy.context.view_layer.update()
+    boxes = [None] * FRAMES  # the part of each picture that differs from the empty basket
+    for f in range(FRAMES):
+        k = f * PARTS
+        if hidden[k] and np.abs(net[k] - net[0]).max() < 2e-5 and abs(buzz[k]) < 2e-5:
+            continue
+        box = window(scene, eye, [(x, y, z) for x in (-0.36, 0.36) for y in (-0.36, 0.30) for z in (-0.56, 0.06)])
+        if not hidden[k]:
+            near = centres[max(k - 1, 0) : k + 2]
+            ends = [c + BALL * 1.15 * np.array(d) for c in near for d in np.array(np.meshgrid([-1, 1], [-1, 1], [-1, 1])).T.reshape(-1, 3)]
+            seen = window(scene, eye, ends)
+            box = [min(box[0], seen[0]), min(box[1], seen[1]), max(box[2], seen[2]), max(box[3], seen[3])]
+        if not NIGHT:  # room for the shadows on the board
+            box = [box[0] - 0.02, box[1] - 0.16, box[2] + 0.15, box[3] + 0.02]
+        box = [min(max(v, 0.0), 1.0) for v in box]
+        boxes[f] = box if box[2] > box[0] and box[3] > box[1] else None
+    with open(os.path.join(OUT, f"{WHEN}.json"), "w") as f:
+        json.dump({"ms": round(1000 / FPS), "through": through, "boxes": boxes}, f)
+    r = scene.render
+    r.use_crop_to_border = True
     for f in range(FIRST, LAST + 1, STEP):
-        t = f * SLOW / FPS
-        p = ball_at(t)
-        ball.location = p
-        # it leaves the hand with backspin, and every touch takes some away
-        turn, spin, last = 0.0, -11.0, LEAD
-        for k, h in enumerate([*hits, 99]):
-            turn += spin * (min(t, h) - last if t > last else 0)
-            last = min(max(t, last), h)
-            spin = [4.5, -3.0, 2.2, -5.0, 0][k]
-        ball.rotation_euler = (0.5 + turn * 0.25, 0.35 + turn, 0.8)
-        ball.hide_render = bool(t < LEAD or p[2] < -2.2)
-        shake = sum(0.011 * w * math.exp(-(t - h) * 9) * math.sin((t - h) * 62) for h, w in zip(hits, (1, 0.7, 0.45, 0.3)) if t > h)
-        hinge.rotation_euler = (shake, 0, 0)
-        tilt = net[min(f, len(net) - 1)].copy()
-        away = 0.381 - tilt[:, 1]
-        tilt[:, 2] += -away * math.sin(shake)
-        pose(tilt)
-        scene.render.filepath = os.path.join(OUT, f"{WHEN}-{f:04d}.png")
+        if f and not boxes[f]:
+            continue
+        scene.frame_set(f)
+        ball.hide_render = bool(hidden[f * PARTS])
+        r.use_border = f > 0
+        if f:
+            r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = boxes[f]
+        r.filepath = os.path.join(OUT, f"{WHEN}-{f:04d}.png")
         bpy.ops.render.render(write_still=True)
         print("frame", f, flush=True)
+
+
+def window(scene, eye, points):
+    """The part of the picture that some points fall in, from the bottom left, as shares of its size."""
+    seen = np.array([world_to_camera_view(scene, eye, Vector(p))[:2] for p in points])
+    return [*(seen.min(0) - 0.012), *(seen.max(0) + 0.012)]
 
 
 main()

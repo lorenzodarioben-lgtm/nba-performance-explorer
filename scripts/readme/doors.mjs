@@ -35,8 +35,13 @@ DOORS.forEach(([id, title, sub, tone], i) => {
     `${title[0]}${title.slice(1).toLowerCase()}: ${sub}`,
     css,
     body,
-    `<clipPath id="c"><rect x="20" y="20" width="480" height="330" rx="7"/></clipPath><clipPath id="o"><rect width="${w}" height="${h}" rx="22"/></clipPath>` +
-      `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK.coal}" stop-opacity="0"/><stop offset="1" stop-color="${INK.coal}" stop-opacity=".85"/></linearGradient>` +
-      `<linearGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
+    {
+      cycle: 9,
+      wait: 0.5,
+      defs:
+        `<clipPath id="c"><rect x="20" y="20" width="480" height="330" rx="7"/></clipPath><clipPath id="o"><rect width="${w}" height="${h}" rx="22"/></clipPath>` +
+        `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK.coal}" stop-opacity="0"/><stop offset="1" stop-color="${INK.coal}" stop-opacity=".85"/></linearGradient>` +
+        `<linearGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
+    },
   );
 });

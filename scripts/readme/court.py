@@ -9,6 +9,7 @@ shot archive (which counts tenths of a foot). Facing the basket, the archive's r
 import json
 import math
 import os
+import shutil
 import sys
 
 import bpy
@@ -256,6 +257,40 @@ def ease(k):
     return k * k * (3 - 2 * k)
 
 
+def film(frames, pose):
+    """Thirty pictures a second. A moment that comes back is copied, not taken again."""
+    with open(os.path.join(OUT, "frames.json"), "w") as f:
+        json.dump(frames, f)
+    taken = {}
+    for f in range(FIRST, min(LAST, len(frames) - 1) + 1, STEP):
+        name, at = f"{f:04d}.png", round(frames[f], 6)
+        if at in taken:
+            shutil.copy(os.path.join(OUT, taken[at]), os.path.join(OUT, name))
+            continue
+        pose(at)
+        shoot(name)
+        taken[at] = name
+
+
+def flowing(rows):
+    """A smooth way through every row that never overshoots one, so growth does not jerk at each season."""
+    step = np.diff(rows, axis=0)
+    turn = step[1:] * step[:-1] > 0
+    slope = np.zeros_like(rows)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        slope[1:-1] = np.where(turn, 2 * step[1:] * step[:-1] / (step[1:] + step[:-1]), 0)
+
+    def at(t):
+        i = min(int(t), len(rows) - 2)
+        k = t - i
+        return (
+            rows[i] * (2 * k**3 - 3 * k**2 + 1) + slope[i] * (k**3 - 2 * k**2 + k)
+            + rows[i + 1] * (3 * k**2 - 2 * k**3) + slope[i + 1] * (k**3 - k**2)
+        )
+
+    return at
+
+
 # ---------------------------------------------------------------- thirty seasons
 def seasons():
     data = fact("grids")
@@ -283,24 +318,22 @@ def seasons():
         columns.append(pair)
     camera((-29, 66, 47), (5.8, 10.2, 3.0), 36)
     engine(1600, 900)
-    hold, each, last, back = 10, 4, 20, 14
+    hold, each, last, back = 16, 7, 1, 27
     frames = [0.0] * hold
     for i in range(len(grids) - 1):
         frames += [i + (n + 1) / each for n in range(each)]
     frames += [float(len(grids) - 1)] * last
     frames += [(len(grids) - 1) * (1 - ease((n + 1) / back)) for n in range(back)]
-    with open(os.path.join(OUT, "frames.json"), "w") as f:
-        json.dump(frames, f)
-    for f in range(FIRST, min(LAST, len(frames) - 1) + 1, STEP):
-        at = frames[f]
-        i = min(int(at), len(grids) - 2)
-        h = heights[i] + (heights[i + 1] - heights[i]) * (at - i)
-        for (two, three), (a, b) in zip(columns, h):
+    height = flowing(heights)
+
+    def pose(at):
+        for (two, three), (a, b) in zip(columns, height(at)):
             two.hide_render, three.hide_render = bool(a < 0.03), bool(b < 0.03)
             two.scale.z = max(a, 0.01)
             three.scale.z = max(b, 0.01)
             three.location.z = 0.0 if a < 0.03 else a
-        shoot(f"{f:04d}.png")
+
+    film(frames, pose)
 
 
 # ---------------------------------------------------------------- one night, 39 attempts
@@ -348,19 +381,18 @@ def game():
         arcs.append((curve, o, dot))
     camera((-26, 49, 17), (-5.2, 6.0, 7.7), 35.5)
     engine(1600, 900, exposure=-0.1)
-    each, wait, final, rest = 3, 6, 14, 26
-    frames = [0.0] * wait + [i / each for i in range(1, 38 * each + 1)] + [38.0] * 8
+    each, wait, final, rest = 5, 10, 24, 1
+    frames = [0.0] * wait + [i / each for i in range(1, 38 * each + 1)] + [38.0] * 14
     frames += [38 + (i + 1) / final for i in range(final)] + [39.0] * rest
-    with open(os.path.join(OUT, "frames.json"), "w") as f:
-        json.dump(frames, f)
-    for f in range(FIRST, min(LAST, len(frames) - 1) + 1, STEP):
-        at = frames[f]
+
+    def pose(at):
         for n, (curve, *parts) in enumerate(arcs):
             k = min(max(at - n, 0), 1)
             for p in parts:
                 p.hide_render = bool(k <= 0)
             curve.bevel_factor_end = max(k, 0.001)
-        shoot(f"{f:04d}.png")
+
+    film(frames, pose)
 
 
 # ---------------------------------------------------------------- pieces for the drawn pictures
@@ -384,6 +416,7 @@ def ball():
     text = open(where, encoding="utf8").read().rsplit("\nmain()", 1)[0]
     spec = util.spec_from_loader("hoop", loader=None)
     mod = util.module_from_spec(spec)
+    mod.__file__ = where
     exec(compile(text, where, "exec"), mod.__dict__)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=80, radius=1)
     o = bpy.context.object

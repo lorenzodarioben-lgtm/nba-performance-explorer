@@ -214,15 +214,38 @@ export function ticker(
   };
 }
 
+/**
+ * A moving drawing is painted again on every refresh of the screen, even where nothing changes, and a page full
+ * of them scrolls badly. One at rest costs nothing. So a drawing plays, rests on its finished state, and plays
+ * again after a pause that grows. Its clock starts with the page, not when somebody reaches it, which is why it
+ * has to come back: fourteen plays last about a quarter of an hour.
+ */
+const PLAYS = 14;
+function resting(css, cycle, wait) {
+  const starts = [];
+  for (let k = 0, t = wait; k < PLAYS; k += 1) {
+    starts.push(t);
+    t += cycle + 8 * 1.25 ** k;
+  }
+  const from = (late) => starts.map((t) => `${r(t + late)}s`).join();
+  const played = css.replace(/animation:(\w+) ([^;}]*)/g, (_, name, how) => {
+    const [, late] = [...how.matchAll(/(?:^| )(-?[\d.]+)s\b/g)];
+    const rest = how.replace(late?.[0] ?? ' infinite', '').replace(' infinite', '');
+    const delay = late ? from(Number(late[1])) : 'var(--d)';
+    return `animation:${rest};animation-name:${Array(PLAYS).fill(name).join()};animation-delay:${delay}`;
+  });
+  return `:root{--d:${from(0)}}${played}`;
+}
+
 /** Writes a picture with its description, and holds it still for visitors who ask for less motion. */
-export function write(name, w, h, label, css, body, defs = '') {
+export function write(name, w, h, label, css, body, { cycle, wait = 2.5, defs = '' }) {
   const text = label
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/"/g, '&quot;');
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${text}"><title>${text}</title>` +
-    `<style>${css}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>` +
+    `<style>${resting(css, cycle, wait)}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>` +
     `${defs && `<defs>${defs}</defs>`}${body}</svg>`;
   const folder = local('docs/media/');
   fs.mkdirSync(folder, { recursive: true });

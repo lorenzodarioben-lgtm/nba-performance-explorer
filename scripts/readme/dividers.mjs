@@ -20,6 +20,7 @@ const plays = fact('eightyone');
 const floor = embed('pieces/edge.webp');
 const ball = embed('pieces/ball.webp');
 const LONG = 13; // seconds in the loop
+const ENTER = 0.6; // seconds before it reaches the first line
 const RUN = 10.4; // seconds the ball takes over six minutes
 const [LEFT, RIGHT, TOP] = [54, 1130, 142];
 const at = (s) => LEFT + (s / 360) * (RIGHT - LEFT);
@@ -43,7 +44,7 @@ for (let part = 0; part < 8; part += 1) {
     const seconds = Math.min(p.at - from, 360);
     const x = Math.max(at(seconds), previous + 15);
     previous = x;
-    const t = (seconds / 360) * RUN;
+    const t = ENTER + (seconds / 360) * RUN;
     const tall = p.points * 17;
     const colour = p.bryant ? INK.gold : p.side === 'LAL' ? INK.violet : INK.red;
     css += `@keyframes m${i}{0%,${pc(t, LONG)}{transform:scaleY(0)}${pc(t + 0.12, LONG)}{transform:scaleY(1.35)}${pc(t + 0.3, LONG)},100%{transform:scaleY(1)}}#m${i}{transform-origin:0 ${TOP}px;animation:m${i} ${LONG}s ease-out infinite}`;
@@ -81,16 +82,31 @@ for (let part = 0; part < 8; part += 1) {
     }) +
     show('b', (s) => s[2], 1493, 52, 9.6, INK.gold, { anchor: 'middle' });
 
-  // the ball
-  const bounces = 13;
-  const beat = RUN / bounces / 2;
+  // the ball: it dribbles along the floor, takes two small bounces and stops beside the board
+  const end = ENTER + RUN;
+  const hops = Array.from({ length: 14 }, (_, i) => [(i * end) / 14, end / 14, 74]);
+  hops.push([end, 0.42, 22], [end + 0.42, 0.22, 6]);
+  const rise = 'animation-timing-function:cubic-bezier(.33,.67,.67,1)'; // a parabola, up and down
+  const fall = 'animation-timing-function:cubic-bezier(.33,0,.67,.33)';
+  let y = '';
+  let s = '';
+  for (const [t, long, high] of hops) {
+    const [low, top] = [pc(t, LONG), pc(t + long / 2, LONG)];
+    y += `${low}{transform:translateY(0);${rise}}${top}{transform:translateY(-${high}px);${fall}}`;
+    s += `${low}{transform:scale(1);opacity:.5;${rise}}${top}{transform:scale(${r(1 - high * 0.006, 2)});opacity:${r(0.5 - high * 0.0046, 2)};${fall}}`;
+  }
+  const still = pc(end + 0.64, LONG);
+  let q = '';
+  const turns = 10;
+  for (let i = 0; i < turns; i += 1)
+    q += `${pc((i * end) / turns, LONG)}{transform:translateX(0);animation-timing-function:steps(16)}${pc(((i + 1) * end) / turns - 0.004, LONG)}{transform:translateX(-896px);animation-timing-function:step-end}`;
   css +=
-    `@keyframes x{0%{transform:translateX(${r(at(0) - 90)}px)}${pc(RUN + 0.5, LONG)},100%{transform:translateX(${r(at(360) + 120)}px)}}#x{transform:translateX(${r(at(360) - 8)}px);animation:x ${LONG}s linear infinite}` +
-    `@keyframes y{0%{transform:translateY(0)}100%{transform:translateY(-74px)}}#y{animation:y ${r(beat, 3)}s cubic-bezier(.3,.62,.62,1) infinite alternate}` +
-    `@keyframes s{0%{transform:scale(1);opacity:.5}100%{transform:scale(.55);opacity:.16}}#s{animation:s ${r(beat, 3)}s cubic-bezier(.3,.62,.62,1) infinite alternate}` +
-    `@keyframes q{to{transform:translateX(-896px)}}#q{animation:q 1.1s steps(16) infinite}`;
+    `@keyframes x{0%{transform:translateX(${r(at(0) - 90)}px)}${pc(ENTER, LONG)}{transform:translateX(${r(at(0))}px)}${pc(end, LONG)}{transform:translateX(${r(at(360) - 30)}px);animation-timing-function:ease-out}${still},100%{transform:translateX(${r(at(360) - 8)}px)}}#x{transform:translateX(${r(at(360) - 8)}px);animation:x ${LONG}s linear infinite}` +
+    `@keyframes y{${y}${still},100%{transform:translateY(0)}}#y{animation:y ${LONG}s infinite}` +
+    `@keyframes s{${s}${still},100%{transform:scale(1);opacity:.5}}#s{animation:s ${LONG}s infinite}` +
+    `@keyframes q{${q}${pc(end, LONG)},100%{transform:translateX(0)}}#q{animation:q ${LONG}s infinite}`;
   const dribble =
-    `<g id="x"><ellipse id="s" cy="${TOP + 7}" rx="24" ry="5" fill="#1a0d05" opacity=".45"/>` +
+    `<g id="x"><ellipse id="s" cy="${TOP + 7}" rx="24" ry="5" fill="#1a0d05" opacity=".5"/>` +
     `<g id="y"><svg x="-28" y="${TOP - 54}" width="56" height="56" overflow="hidden"><image id="q" href="${ball}" width="896" height="56"/></svg></g></g>`;
 
   const span = `${words[quarter].toUpperCase()} QUARTER   ${early ? '12:00 – 6:00' : '6:00 – 0:00'}`;
@@ -123,5 +139,6 @@ for (let part = 0; part < 8; part += 1) {
         track: 0.14,
         fill: '#3d1c08',
       }),
+    { cycle: LONG, wait: 0.4 },
   );
 }
