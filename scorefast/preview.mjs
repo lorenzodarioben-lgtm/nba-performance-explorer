@@ -3548,8 +3548,45 @@ async function read(req, env, ctx) {
   });
 }
 
+// This small static MP4 needs byte ranges for native browser scrubbing.
+async function film(req, env) {
+  if (!['GET', 'HEAD'].includes(req.method))
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+  const asset = await env.ASSETS.fetch(new Request(req.url));
+  if (!asset.ok || !asset.headers.get('content-type')?.startsWith('video/mp4'))
+    return asset;
+  const headers = new Headers(asset.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  const range = req.headers.get('range');
+  const validator = req.headers.get('if-range');
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range || '');
+  if (
+    req.method === 'HEAD' ||
+    !match ||
+    (!match[1] && !match[2]) ||
+    (validator &&
+      validator !== headers.get('etag') &&
+      validator !== headers.get('last-modified'))
+  ) {
+    return new Response(req.method === 'HEAD' ? null : asset.body, { headers });
+  }
+  const data = await asset.arrayBuffer();
+  const size = data.byteLength;
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+  if (start > end)
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': 'bytes */' + size },
+    });
+  headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+  headers.set('Content-Length', String(end - start + 1));
+  return new Response(data.slice(start, end + 1), { status: 206, headers });
+}
+
 export default {
   fetch(req, env, ctx) {
+    if (new URL(req.url).pathname === '/explorer-film.mp4') return film(req, env);
     if (new URL(req.url).pathname.startsWith('/api/')) return read(req, env, ctx);
     return upstream.fetch(req, env);
   },

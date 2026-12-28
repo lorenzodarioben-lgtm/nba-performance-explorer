@@ -508,3 +508,32 @@ await Promise.all(wait);
 await req('league/pending', edgeEnv);
 assert.equal(refreshes, 1);
 console.log('Address migration, offline links and refresh locking passed');
+
+const movie = (range, method = 'GET') =>
+  worker.fetch(
+    new Request('https://local.test/explorer-film.mp4', {
+      method,
+      headers: range ? { range } : {},
+    }),
+    {
+      ASSETS: {
+        fetch: async () =>
+          new Response('0123456789', { headers: { 'content-type': 'video/mp4' } }),
+      },
+    },
+  );
+for (const [range, status, expected] of [
+  [null, 200, '0123456789'],
+  ['bytes=2-4', 206, '234'],
+  ['bytes=-2', 206, '89'],
+  ['bytes=8-', 206, '89'],
+  ['bytes=10-', 416, ''],
+  ['bytes=8-6', 416, ''],
+]) {
+  const response = await movie(range);
+  assert.equal(response.status, status);
+  assert.equal(await response.text(), expected);
+}
+assert.equal((await movie('bytes=2-4')).headers.get('content-range'), 'bytes 2-4/10');
+assert.equal((await movie(null, 'HEAD')).headers.get('accept-ranges'), 'bytes');
+console.log('Video range checks passed');
