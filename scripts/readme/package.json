@@ -1,0 +1,9 @@
+{
+  "name": "nba-readme-artwork",
+  "private": true,
+  "type": "module",
+  "description": "Draws the pictures on the project page. Not part of the site.",
+  "dependencies": {
+    "fontkit": "2.0.4"
+  }
+}

@@ -80,3 +80,6 @@ e2e/.artifacts/
 /calendarcheck.cjs
 /daycheck.cjs
 /scorefast/wrangler.release.jsonc
+
+# Working folder of the project-page artwork (scripts/readme)
+/.readme/
