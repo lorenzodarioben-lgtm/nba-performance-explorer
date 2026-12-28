@@ -84,6 +84,38 @@ const PlayerStintSchema = z
   })
   .strict();
 
+/**
+ * One player with a figure NBA.com's own feeds disagree about: the season table against the box
+ * scores, or one game's two box scores against each other.
+ */
+const TotalsDisputeSchema = z
+  .object({
+    playerId: NbaIdSchema,
+    name: z.string().min(1).max(80),
+    /** The season table differs materially from the box scores, not only one game's two boxes. */
+    table: z.boolean(),
+    differences: z
+      .array(
+        z
+          .object({
+            field: z.enum(LINE_FIELDS),
+            box: z.number().nullable(),
+            published: z.number(),
+          })
+          .strict(),
+      )
+      .max(LINE_FIELDS.length),
+    /** The recent games whose lines were checked against NBA.com's other feed. */
+    games: z.array(GameIdSchema).max(10),
+    /** Those whose two box scores differ for this player, or could not be compared. */
+    conflicts: z.array(GameIdSchema).max(10),
+    /** Figures nothing here can settle. They are withheld until the feeds agree. */
+    held: z.array(z.enum(LINE_FIELDS)).max(LINE_FIELDS.length),
+    reason: z.string().max(200),
+  })
+  .strict();
+export type TotalsDispute = z.infer<typeof TotalsDisputeSchema>;
+
 const ScopeSummarySchema = z
   .object({
     gameCount: z.number().int().nonnegative(),
@@ -100,6 +132,8 @@ const ScopeSummarySchema = z
         /** Same games played, every differing count within 2: NBA.com restated one feed only. */
         restatements: z.number().int().nonnegative(),
         mismatches: z.array(z.string().max(200)).max(80),
+        /** Every larger disagreement, judged one by one; absent in older snapshots. */
+        disputes: z.array(TotalsDisputeSchema).max(200).optional(),
       })
       .strict()
       .nullable(),
@@ -256,4 +290,7 @@ export type LeagueIndex = z.infer<typeof LeagueIndexSchema>;
 
 /** Reads one field from a compact line. */
 export const lineValue = (line: Line, field: LineField) =>
+  line[LINE_FIELDS.indexOf(field)] ?? null;
+
+export const value = (line: Line, field: LineField) =>
   line[LINE_FIELDS.indexOf(field)] ?? null;

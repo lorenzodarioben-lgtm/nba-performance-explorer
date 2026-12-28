@@ -22,6 +22,10 @@ const SearchOverlay = lazy(() =>
 // banner landmark and deliberately contains no heading element, so each route's own <h1> stays
 // the page heading and the focus target after client-side navigation. The identity link keeps
 // the stable accessible name "NBA Performance Explorer".
+function navigationLabel(entry: (typeof SECTIONS)[number]) {
+  return entry.id === 'predictions' ? 'AI Predictions' : entry.label;
+}
+
 function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Link
@@ -60,7 +64,11 @@ function isEditable(target: EventTarget | null) {
 }
 
 export function AppHeader() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const forecastParams = new URLSearchParams(search);
+  for (const key of [...forecastParams.keys()]) {
+    if (!['team', 'snapshot'].includes(key)) forecastParams.delete(key);
+  }
   const section = sectionForPath(pathname);
   const showSubnav = hasSubnav(pathname);
   const currentPage = pageForPath(pathname);
@@ -205,7 +213,7 @@ export function AppHeader() {
                   className={`mast__link ${on ? 'is-on' : ''}`}
                   aria-current={pathname === entry.to ? 'page' : undefined}
                 >
-                  {entry.label}
+                  {navigationLabel(entry)}
                   {on ? (
                     <motion.span
                       layoutId="mast-active"
@@ -224,6 +232,7 @@ export function AppHeader() {
           <button
             type="button"
             className="mast__search"
+            aria-label="Search players, teams, tools"
             aria-haspopup="dialog"
             aria-keyshortcuts="/ Control+K Meta+K"
             onClick={() => setSearchOpen(true)}
@@ -274,7 +283,11 @@ export function AppHeader() {
                   <Link
                     key={page.to}
                     ref={on ? activeSubRef : undefined}
-                    to={page.to}
+                    to={
+                      section.id === 'predictions' && forecastParams.size
+                        ? page.to + '?' + forecastParams
+                        : page.to
+                    }
                     className="subnav__link"
                     aria-current={on ? 'page' : undefined}
                   >
@@ -347,7 +360,7 @@ export function AppHeader() {
                     <span className="menu__num" aria-hidden="true">
                       {String(index + 1).padStart(2, '0')}
                     </span>
-                    {entry.label}
+                    {navigationLabel(entry)}
                   </Link>
                   {entry.pages.length > 1 ? (
                     <div className="menu__pages">

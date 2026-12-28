@@ -12,7 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { createNbaStatsHttpClient } from '../features/players/nba-stats/nba-stats-http-client.js';
 import {
   LINE_FIELDS,
@@ -26,7 +26,15 @@ import {
   type ScopeGames,
   type ScopeSummary,
   type TeamRating,
+  type TotalsDispute,
 } from '../features/league/league-data.js';
+import { NbaLiveClient } from '../features/league/league-live.js';
+import {
+  cdnPlayerLines,
+  compareTotals,
+  judge,
+  tooManyDisputes,
+} from '../features/league/league-totals-check.js';
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => {
@@ -56,10 +64,28 @@ const write = argv.includes('--write');
 const cacheDir = resolve(flag('--cache') ?? join(tmpdir(), 'nba-league-archive-cache'));
 const delayMs = Number(flag('--delay') ?? 1500);
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const dataDir = resolve(root, 'backend/src/features/league/data');
+const dataDir = resolve(
+  flag('--output') ?? join(root, 'backend/src/features/league/data'),
+);
 mkdirSync(cacheDir, { recursive: true });
+/** What the snapshot in `--prior` could not settle; none when there is no readable snapshot. */
+const priorDisputes = (season: string, scope: LeagueScope): TotalsDispute[] => {
+  const dir = flag('--prior');
+  if (!dir) return [];
+  try {
+    const bytes = readFileSync(join(resolve(dir), `${season}.summary.json.gz`));
+    const last = LeagueSeasonSummarySchema.parse(
+      JSON.parse(gunzipSync(bytes).toString('utf8')),
+    );
+    return last.scopes[scope]?.sourceTotalsCheck?.disputes ?? [];
+  } catch {
+    return [];
+  }
+};
 
 const client = createNbaStatsHttpClient({ timeoutMs: 45_000 });
+// NBA.com's live box scores: a separate feed, read only when the season table disagrees.
+const liveClient = new NbaLiveClient({ timeoutMs: 15_000 });
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 let lastRequest = 0;
 
@@ -394,83 +420,46 @@ const SEASON_TYPE: Record<LeagueScope, string> = {
   playoffs: 'Playoffs',
 };
 
-/** Compares NBA.com's season totals with the sum of every archived box line per player. */
-function sourceTotalsCheck(
+/** Compares NBA.com's season totals with the box lines and judges every real disagreement. */
+async function sourceTotalsCheck(
   summary: Omit<ScopeSummary, 'sourceTotalsCheck' | 'playerPossessions'>,
+  games: ScopeGames,
   rows: Record<string, unknown>[],
-): ScopeSummary['sourceTotalsCheck'] {
+  names: ReadonlyMap<number, string>,
+  prior: readonly TotalsDispute[],
+): Promise<ScopeSummary['sourceTotalsCheck']> {
   if (!rows.length) return null;
-  const combined = new Map<number, { gp: number; lines: Line[] }>();
+  const stints = new Map<number, { gp: number; lines: Line[] }>();
   for (const s of summary.players) {
-    const c = combined.get(s.playerId) ?? { gp: 0, lines: [] };
+    const c = stints.get(s.playerId) ?? { gp: 0, lines: [] };
     c.gp += s.gp;
     c.lines.push(s.totals);
-    combined.set(s.playerId, c);
+    stints.set(s.playerId, c);
   }
-  const mismatches: string[] = [];
-  let matched = 0,
-    restatements = 0;
-  for (const r of rows) {
-    const id = Number(r.PLAYER_ID);
-    const ours = combined.get(id);
-    const theirs = lineOf(r);
-    const sum = ours ? sumLines(ours.lines) : null;
-    const diffs: string[] = [];
-    let major = false;
-    if (!ours) {
-      diffs.push('absent from game logs');
-      major = true;
-    } else {
-      if (ours.gp !== num(r.GP)) {
-        diffs.push(`GP ${ours.gp}/${String(r.GP)}`);
-        major = true;
-      }
-      for (const f of [
-        'pts',
-        'reb',
-        'ast',
-        'stl',
-        'blk',
-        'fgm',
-        'fga',
-        'fg3m',
-        'ftm',
-        'fta',
-        'tov',
-      ] as const) {
-        const i = LINE_FIELDS.indexOf(f);
-        if (theirs[i] !== null && sum![i] !== theirs[i]) {
-          diffs.push(`${f} ${sum![i]}/${theirs[i]}`);
-          if (
-            sum![i] === null ||
-            Math.abs(sum![i]! - theirs[i]!) > (f === 'pts' ? 3 : 2)
-          )
-            major = true;
-        }
-      }
-      const mi = LINE_FIELDS.indexOf('min');
-      // Season minutes are published with decimals; game-log minutes are rounded per game.
-      if (
-        theirs[mi] !== null &&
-        sum![mi] !== null &&
-        Math.abs(sum![mi]! - theirs[mi]!) > ours.gp * 0.5 + 1
-      ) {
-        diffs.push(`min ${sum![mi]}/${theirs[mi]}`);
-        major = true;
-      }
-    }
-    if (diffs.length) {
-      if (!major) restatements++;
-      if (mismatches.length < 80)
-        mismatches.push(
-          `${major ? 'MAJOR' : 'restated'} ${id} ${String(r.PLAYER_NAME)}: ${diffs.join(', ')}`.slice(
-            0,
-            200,
-          ),
-        );
-    } else matched++;
-  }
-  return { compared: rows.length, matched, restatements, mismatches };
+  const { open, ...check } = compareTotals(
+    rows.map((r) => ({
+      playerId: Number(r.PLAYER_ID),
+      name: String(r.PLAYER_NAME).trim(),
+      gp: num(r.GP),
+      line: lineOf(r),
+    })),
+    new Map([...stints].map(([id, c]) => [id, { gp: c.gp, line: sumLines(c.lines) }])),
+  );
+  if (tooManyDisputes(open.length, check.compared)) return check;
+  const live = new Map<string, ReadonlyMap<number, Line> | null>();
+  const second = async (gameId: string) => {
+    if (!live.has(gameId))
+      live.set(
+        gameId,
+        await liveClient
+          .boxscore(gameId)
+          .then((r) => cdnPlayerLines(r.value))
+          .catch(() => null),
+      );
+    return live.get(gameId)!;
+  };
+  const disputes = await judge(open, games, second, names, prior);
+  return { ...check, disputes };
 }
 
 async function buildSeason(season: string) {
@@ -574,7 +563,13 @@ async function buildSeason(season: string) {
     scopes[scope] = {
       summary: {
         ...built.summary,
-        sourceTotalsCheck: sourceTotalsCheck(built.summary, seasonStats),
+        sourceTotalsCheck: await sourceTotalsCheck(
+          built.summary,
+          built.games,
+          seasonStats,
+          new Map([...playerMeta].map(([id, m]) => [id, m.name])),
+          priorDisputes(season, scope),
+        ),
         playerPossessions: possessions.length ? possessions : null,
       },
       games: built.games,
@@ -655,7 +650,10 @@ async function buildSeason(season: string) {
       `${check.restatements} of ${check.compared} players' NBA.com season totals differ from their summed box lines by at most 2 in a category (3 points) with the same games played: a correction published in one NBA.com feed only. Box lines are kept as published.`,
     );
   const major = check ? check.compared - check.matched - check.restatements : 0;
-  if (major)
+  // Each larger disagreement is judged on its own and shown beside the player it concerns. Only
+  // so many that a feed must be broken stops the season.
+  const broken = major > 0 && !check!.disputes;
+  if (broken)
     notes.push(
       `${major} of ${check!.compared} players' NBA.com season totals differ materially from their summed box lines.`,
     );
@@ -667,7 +665,7 @@ async function buildSeason(season: string) {
     reg.quarantined.length > 0 ||
     incompleteShare > 0.005 ||
     notes.some((n) => n.startsWith('Derived W-L differs')) ||
-    major > 0;
+    broken;
   const status = failed ? 'partial' : 'complete';
 
   const summary: LeagueSeasonSummary = LeagueSeasonSummarySchema.parse({
@@ -725,7 +723,7 @@ for (const season of seasons) {
       `source totals ${reg.sourceTotalsCheck ? `${reg.sourceTotalsCheck.matched}/${reg.sourceTotalsCheck.compared}` : 'n/a'}` +
       (summary.statusNotes.length ? `\n   ${summary.statusNotes.join('\n   ')}` : '') +
       (reg.sourceTotalsCheck?.mismatches.length
-        ? `\n   ${reg.sourceTotalsCheck.mismatches.slice(0, argv.includes('--verbose') ? 80 : 3).join('\n   ')}`
+        ? `\n   judged ${JSON.stringify(reg.sourceTotalsCheck.disputes?.map((d) => ({ player: d.playerId, held: d.held })) ?? 'none')}\n   ${reg.sourceTotalsCheck.mismatches.slice(0, argv.includes('--verbose') ? 80 : 3).join('\n   ')}`
         : ''),
   );
   if (write) {

@@ -1,0 +1,18 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "nba-explorer-6c",
+  "main": "redirect-6c.mjs",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true,
+  },
+  "vars": {
+    "API": "https://web--nba-api--jffwrq9mbmsm.code.run",
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PUBLIC",
+      "id": "2837368de9484b91be6be07da9988030",
+    },
+  ],
+}

@@ -7,9 +7,12 @@ import { longDate, statusLine } from './game-format';
 export function GameCard({
   game: g,
   showDate = false,
+  news = null,
 }: {
   game: LeagueGameSummary;
   showDate?: boolean;
+  /** Notable absences and doubts, before tip-off. */
+  news?: string | null;
 }) {
   const scored = g.home.score !== null && g.away.score !== null;
   const awayWon = scored && g.status === 'final' && g.away.score! > g.home.score!;
@@ -30,7 +33,7 @@ export function GameCard({
     <Link
       to={`/games/${g.id}`}
       className={`scorecard scorecard--${g.status}`}
-      aria-label={`${g.away.team.name}${scored ? ` ${g.away.score}` : ''} at ${g.home.team.name}${scored ? ` ${g.home.score}` : ''}, ${statusLine(g)}${showDate ? `, ${longDate(g.date)}` : ''}`}
+      aria-label={`${g.away.team.name}${scored ? ` ${g.away.score}` : ''} at ${g.home.team.name}${scored ? ` ${g.home.score}` : ''}, ${statusLine(g)}${showDate ? `, ${longDate(g.date)}` : ''}${news ? `. ${news}` : ''}`}
     >
       <span className="scorecard__status">
         {statusLine(g)}
@@ -42,6 +45,9 @@ export function GameCard({
       </span>
       {side(g.away, awayWon)}
       {side(g.home, homeWon)}
+      {news && g.status === 'scheduled' ? (
+        <small className="scorecard__note">{news}</small>
+      ) : null}
       {g.note && g.status !== 'final' ? (
         <small className="scorecard__note">{g.note}</small>
       ) : null}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   CAREER_METRICS,
   CareerComparisonQuerySchema,

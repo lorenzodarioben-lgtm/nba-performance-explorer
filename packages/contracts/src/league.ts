@@ -187,6 +187,8 @@ export const LeagueLeaderRowSchema = z
       .array(z.object({ label: z.string().max(30), value: z.number() }).strict())
       .max(4),
     percentile: z.number().min(0).max(100),
+    /** Set when NBA.com's own season table disagrees and the box scores were used instead. */
+    note: z.string().max(400).optional(),
   })
   .strict();
 export const LeagueLeadersResponseSchema = z
@@ -216,6 +218,19 @@ export const LeagueLeadersResponseSchema = z
         missingInputs: z.number().int().nonnegative(),
       })
       .strict(),
+    /** Players this ranking leaves out because NBA.com's feeds disagree about these figures. */
+    held: z
+      .array(
+        z
+          .object({
+            playerId: ResearchPlayerIdSchema,
+            name: z.string().min(1).max(80),
+            reason: z.string().max(400),
+          })
+          .strict(),
+      )
+      .max(200)
+      .optional(),
     /** Modes this season and metric can support, with the reason a mode is unavailable. */
     modes: z.array(
       z
@@ -573,3 +588,40 @@ export const LeagueTeamRankingsResponseSchema = z
 export type LeagueTeamRankingsResponse = z.infer<
   typeof LeagueTeamRankingsResponseSchema
 >;
+
+/** Figures of the latest season that NBA.com's own feeds disagree about, player by player. */
+export const LeaguePendingResponseSchema = z
+  .object({
+    season: LeagueSeasonLabelSchema,
+    /** The last game day the archived season includes. */
+    throughDate: z.iso.date(),
+    summary: z.string().max(400).nullable(),
+    players: z
+      .array(
+        z
+          .object({
+            playerId: ResearchPlayerIdSchema,
+            name: z.string().min(1).max(80),
+            /** Held-back figures in plain words; empty when the box scores settle everything. */
+            fields: z.array(z.string().max(40)).max(20),
+            /** NBA.com's season table is behind the box scores for this player. */
+            tableBehind: z.boolean(),
+            note: z.string().max(400),
+            games: z
+              .array(
+                z
+                  .object({
+                    id: z.string().regex(/^nba:00[1-6]\d{7}$/),
+                    date: z.iso.date(),
+                    label: z.string().max(40),
+                  })
+                  .strict(),
+              )
+              .max(10),
+          })
+          .strict(),
+      )
+      .max(200),
+  })
+  .strict();
+export type LeaguePendingResponse = z.infer<typeof LeaguePendingResponseSchema>;

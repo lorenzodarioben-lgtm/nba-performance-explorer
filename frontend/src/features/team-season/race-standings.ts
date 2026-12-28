@@ -1,6 +1,11 @@
-import type { RecordedStandingsRaceResponse } from '@nba-performance-explorer/contracts';
+import type { LeagueTeamRef } from '@nba-performance-explorer/contracts';
 
-type RaceTeam = RecordedStandingsRaceResponse['teams'][number];
+export interface RaceTeam {
+  team: LeagueTeamRef;
+  wins: readonly number[];
+  losses: readonly number[];
+  scheduled: readonly number[];
+}
 
 export interface RaceRow {
   team: RaceTeam['team'];

@@ -21,9 +21,10 @@ for (const route of routeExamples) {
     await expect(page.getByRole('banner')).toHaveCount(1);
     await expect(page.getByRole('contentinfo')).toHaveCount(1);
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
+    // Against the emulated width: on a phone, window.innerWidth grows with overflowing content.
+    const overflow =
+      (await page.evaluate(() => document.documentElement.scrollWidth)) -
+      page.viewportSize()!.width;
     expect(overflow, 'page must not scroll horizontally').toBeLessThanOrEqual(1);
     expect(errors, 'uncaught page errors').toEqual([]);
 

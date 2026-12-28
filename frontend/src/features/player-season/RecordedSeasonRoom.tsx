@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { z } from 'zod';
 import {
   RecordedPlayerSeasonResponseSchema,

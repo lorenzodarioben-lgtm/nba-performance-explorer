@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { createNbaStatsHttpClient } from '../features/players/nba-stats/nba-stats-http-client.js';
 import { LeagueArchive } from '../features/league/league-archive.js';
@@ -31,7 +31,9 @@ const write = argv.includes('--write');
 const delayMs = Number(flag('--delay') ?? 1500);
 const cacheDir = resolve(flag('--cache') ?? join(tmpdir(), 'nba-league-archive-cache'));
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const dataDir = resolve(root, 'backend/src/features/league/data');
+const dataDir = resolve(
+  flag('--output') ?? join(root, 'backend/src/features/league/data'),
+);
 mkdirSync(cacheDir, { recursive: true });
 const client = createNbaStatsHttpClient({ timeoutMs: 45_000 });
 const sha256 = (b: string | Buffer) => createHash('sha256').update(b).digest('hex');
@@ -247,7 +249,7 @@ if (argv.includes('--franchises')) {
 if (argv.includes('--rosters')) {
   const from = Number(flag('--from')?.slice(0, 4));
   const to = Number(flag('--to')?.slice(0, 4));
-  const league = new LeagueArchive();
+  const league = new LeagueArchive(pathToFileURL(dataDir + '/'));
   for (const season of league.seasons.filter(
     (s) => Number(s.slice(0, 4)) >= from && Number(s.slice(0, 4)) <= to,
   )) {

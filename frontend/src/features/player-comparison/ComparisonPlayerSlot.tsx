@@ -6,7 +6,8 @@ import type { PlayerSummary } from '@nba-performance-explorer/contracts';
 import { CourtLines } from '../foundation/CourtLines';
 import { PlayerCombobox } from '../player-search/PlayerCombobox';
 import { PlayerProfileError } from '../players/api';
-import { getPlayerImage } from '../players/playerImages';
+import { useCurrentPhotos } from '../current/current-updates';
+import { currentPlayerImage } from '../players/current-image';
 import type { usePlayerProfileQuery } from '../players/usePlayerProfileQuery';
 import type { PlayerSlotUrlState } from './comparison-state';
 
@@ -96,7 +97,8 @@ export function ComparisonPlayerSlot({
 
   const profile =
     showIdentity && profileQuery.isSuccess ? profileQuery.data : undefined;
-  const image = profile ? getPlayerImage(profile.id) : undefined;
+  const photos = useCurrentPhotos();
+  const image = profile ? currentPlayerImage(profile.id, photos) : undefined;
 
   return (
     <section

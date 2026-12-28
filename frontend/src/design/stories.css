@@ -91,6 +91,8 @@
 .story-section label,
 .story-add label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 4px;
   margin-top: 10px;
 }
@@ -125,6 +127,8 @@
 }
 .story-add {
   display: grid;
+  /* A long saved title must not widen the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
@@ -393,7 +397,7 @@
 }
 .tour__steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 10px;
   margin: 12px 0 0;
   padding: 0;

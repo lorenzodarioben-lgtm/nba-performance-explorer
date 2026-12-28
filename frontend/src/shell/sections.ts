@@ -1,7 +1,14 @@
-// The platform's information architecture: six sections plus My NBA. Every existing URL keeps
+// The platform's information architecture: seven sections plus My NBA. Every existing URL keeps
 // working; this only decides which section a route belongs to and what its sub-navigation is.
 
-export type SectionId = 'players' | 'teams' | 'games' | 'seasons' | 'compare' | 'labs';
+export type SectionId =
+  | 'players'
+  | 'teams'
+  | 'games'
+  | 'seasons'
+  | 'compare'
+  | 'labs'
+  | 'predictions';
 
 export interface SectionPage {
   to: string;
@@ -51,7 +58,7 @@ export const SECTIONS: readonly Section[] = [
     label: 'Games',
     to: '/games',
     blurb:
-      'The scoreboard, box scores and play-by-play, the 2024 playoffs and game shooting.',
+      'The scoreboard, box scores and play-by-play, playoff brackets since 1984, and game shooting.',
     pages: [
       {
         to: '/games',
@@ -71,14 +78,15 @@ export const SECTIONS: readonly Section[] = [
       {
         to: '/games/bracket',
         label: 'Playoff bracket',
-        blurb: 'The 2024 playoffs as series and a bracket, built from recorded games.',
+        blurb:
+          'Every postseason bracket from 1983–84 on, built from paired playoff games.',
         match: exact('/games/bracket'),
       },
       {
         to: '/games/series/r4-BOS-DAL',
         label: 'Series film room',
         blurb:
-          'One 2024 playoff series game by game: margins, quarters and the series score.',
+          'Any archived playoff series game by game: margins, team box scores, leaders and period scores.',
         match: (pathname) => pathname.startsWith('/games/series/'),
       },
       {
@@ -90,7 +98,7 @@ export const SECTIONS: readonly Section[] = [
       {
         to: '/games/shooting',
         label: 'Game shooting',
-        blurb: 'Team shooting splits from the archived 2018 playoff shot events.',
+        blurb: 'Every player’s twos, threes and points for one game since 1996–97.',
         match: exact('/games/shooting'),
       },
     ],
@@ -126,7 +134,8 @@ export const SECTIONS: readonly Section[] = [
       {
         to: '/standings/race',
         label: 'Standings race',
-        blurb: 'Replay the 2023-24 season date by date as the ladder reorders.',
+        blurb:
+          'Replay any archived season since 1983–84 date by date as the ladder reorders.',
         match: exact('/standings/race'),
       },
       {
@@ -271,7 +280,7 @@ export const SECTIONS: readonly Section[] = [
       {
         to: '/lab/shots',
         label: 'Shot Studio',
-        blurb: 'Archived 2018 playoff shot charts: dots, density and zones.',
+        blurb: 'Shot charts for every season since 1996–97: dots, density and zones.',
         match: exact('/lab/shots'),
       },
       {
@@ -282,8 +291,8 @@ export const SECTIONS: readonly Section[] = [
       },
       {
         to: '/lab/lineups/nba',
-        label: 'NBA.com lineups',
-        blurb: 'Five-player units and on/off splits for any team since 2007–08.',
+        label: 'Lineups since 1996–97',
+        blurb: 'Five-player units and on/off splits for any team, playoffs included.',
         match: exact('/lab/lineups/nba'),
       },
       {
@@ -330,6 +339,25 @@ export const SECTIONS: readonly Section[] = [
         match: exact('/lab/groups'),
       },
     ],
+  },
+  {
+    id: 'predictions',
+    label: 'Predictions',
+    to: '/predictions',
+    blurb: 'Title race, game forecasts, projected standings and what-if simulations.',
+    pages: [
+      ['', 'Title race', 'Explore simulated championships'],
+      ['/games', 'Games', 'Pregame forecasts and score ranges'],
+      ['/season', 'Season', 'Projected wins and playoff chances'],
+      ['/playoffs', 'Playoffs', 'Follow a simulated bracket'],
+      ['/what-if', 'What if', 'Test trades, absences and winning streaks'],
+      ['/record', 'Track record', 'Model accuracy and calibration'],
+    ].map(([path, label, blurb]) => ({
+      to: '/predictions' + path,
+      label: label!,
+      blurb: blurb!,
+      match: exact('/predictions' + path),
+    })),
   },
 ];
 

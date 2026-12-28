@@ -1,0 +1,27 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "nba-explorer",
+  "main": "preview.mjs",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "vars": {
+    "API": "https://web--nba-api--jffwrq9mbmsm.code.run",
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PUBLIC",
+      "id": "2837368de9484b91be6be07da9988030",
+    },
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*", "/_state/*"],
+  },
+}

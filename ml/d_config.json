@@ -1,0 +1,12 @@
+{
+  "model": "5d-stack-v1-a6f0d1e3be46",
+  "season": "2026-27",
+  "regular": "stack",
+  "postseason": "5a-v1-2026-f00d3d92294a",
+  "scenario": "5d-rapm-v1-624b9b4ba4ae",
+  "artifacts": {
+    "prior.json": "75a501c6769da9711c6ebe0d025fd7acf5ae6e5105ba620d2b15bbf0c14363fb",
+    "fit2026.joblib": "a6f0d1e3be46470564178f4c356ca4a40b6dd38989cd0cd7ad94492c7e88e919",
+    "impact2026.json": "624b9b4ba4ae3626a6ab5475cb546ae24e065c1e52659f41ee7af04875135e88"
+  }
+}

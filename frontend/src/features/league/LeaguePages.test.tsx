@@ -160,6 +160,10 @@ const leaders = (q: Record<string, string>): LeagueLeadersResponse => ({
 function serveLeague(requests: string[] = []) {
   server.use(
     http.get('http://localhost/api/league/seasons', () => HttpResponse.json(seasons)),
+    http.get('http://localhost/api/league/standings/current', () => {
+      requests.push('standings:current');
+      return HttpResponse.json(standings('2024-25'));
+    }),
     http.get('http://localhost/api/league/standings', ({ request }) => {
       const season = new URL(request.url).searchParams.get('season')!;
       requests.push(`standings:${season}`);
@@ -206,7 +210,7 @@ describe('league standings and leaders', () => {
       'href',
       '/teams/nba:1610612738?season=2024-25',
     );
-    expect(requests).toContain('standings:2024-25');
+    expect(requests).toContain('standings:current');
     expect(screen.getByText(/3 of 3 teams’ published W–L match/)).toBeInTheDocument();
     expect(screen.getAllByText(/Play-in 7–10/)).toHaveLength(2);
     fireEvent.change(screen.getByLabelText('Season'), { target: { value: '2018-19' } });
@@ -228,7 +232,7 @@ describe('league standings and leaders', () => {
     const table = screen.getByRole('group', { name: 'League leaders table' });
     expect(within(table).getByRole('link', { name: 'Fixture Guard' })).toHaveAttribute(
       'href',
-      '/players/1628983',
+      '/players/1628983?season=2024-25',
     );
     // Percentages are a single season ratio: the rate control is not offered.
     fireEvent.change(screen.getByLabelText('Measure'), {

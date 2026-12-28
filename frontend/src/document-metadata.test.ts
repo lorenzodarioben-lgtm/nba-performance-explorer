@@ -27,7 +27,7 @@ describe('document metadata', () => {
     expect(indexHtml).toContain('property="og:title"');
     expect(indexHtml).toContain('property="og:description"');
     expect(indexHtml).toContain('property="og:url"');
-    expect(indexHtml).toContain('https://nba-performance-explorer.onrender.com');
+    expect(indexHtml).toContain('https://nba-explorer.lorenzodarioben.workers.dev');
     expect(indexHtml).toContain('name="twitter:card"');
     expect(indexHtml).toContain('name="twitter:title"');
     expect(indexHtml).toContain('name="twitter:description"');
@@ -37,7 +37,7 @@ describe('document metadata', () => {
     const meta = (attr: string, key: string) =>
       new RegExp(`<meta\\s+${attr}="${key}"\\s+content="([^"]+)"`).exec(indexHtml)?.[1];
     const image = meta('property', 'og:image');
-    expect(image).toBe('https://nba-performance-explorer.onrender.com/og-image.jpg');
+    expect(image).toBe('https://nba-explorer.lorenzodarioben.workers.dev/og-image.jpg');
     expect(meta('property', 'og:image:width')).toBe('1200');
     expect(meta('property', 'og:image:height')).toBe('630');
     expect(meta('property', 'og:image:alt')?.length).toBeGreaterThan(20);

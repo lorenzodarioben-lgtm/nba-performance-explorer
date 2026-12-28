@@ -108,8 +108,10 @@ export function SourceNote({ provenance }: { provenance: DataProvenance }) {
       </div>
       <p>{provenance.coverage}</p>
       <p className="source-note__time">
-        Response served {new Date(provenance.servedAt).toLocaleString()}. This is not a
-        live feed.
+        Response served {new Date(provenance.servedAt).toLocaleString()}.{' '}
+        {provenance.isLive
+          ? 'The game is still being played.'
+          : 'This is not a live feed.'}
       </p>
       {provenance.retrievedAt && (
         <p className="source-note__time">

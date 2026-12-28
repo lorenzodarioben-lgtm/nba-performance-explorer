@@ -184,3 +184,13 @@
     grid-row: 1;
   }
 }
+
+/* The longest single-word names keep one line on the narrowest phones. */
+@media (max-width: 360px) {
+  .fr .sim-row__who a {
+    font-size: 14px;
+  }
+  .sim-row__who--face {
+    gap: 8px;
+  }
+}

@@ -17,6 +17,7 @@ export const DataSourceSchema = z.enum([
   'wikidata',
   'wikipedia',
   'kaggle-cc0',
+  'kaggle-nba-stats',
   'open-research',
 ]);
 export type DataSource = z.infer<typeof DataSourceSchema>;
@@ -29,8 +30,8 @@ export const DataProvenanceSchema = z
     servedAt: z.iso.datetime(),
     retrievedAt: z.iso.datetime().nullable(),
     asOf: z.iso.datetime().nullable(),
-    isLive: z.literal(false),
-    scope: z.enum(['regular-season', 'playoffs', 'directory', 'history']),
+    isLive: z.boolean(),
+    scope: z.enum(['regular-season', 'playoffs', 'play-in', 'directory', 'history']),
     coverage: z.string().max(500),
     warnings: z.array(z.string().max(500)).max(20),
   })

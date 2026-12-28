@@ -16,7 +16,10 @@ import './TeamSeasonPage';
 import './StandingsRacePage';
 
 const SEASON_URL = 'http://localhost/api/recorded/team-season';
+const LEAGUE_SEASON_URL = 'http://localhost/api/league/team-season';
 const RACE_URL = 'http://localhost/api/recorded/standings-race';
+const LEAGUE_RACE_URL = 'http://localhost/api/league/standings-race';
+const SEASONS_URL = 'http://localhost/api/league/seasons';
 
 describe('team season intelligence', () => {
   it('uses fixtures that satisfy the public contracts', () => {
@@ -36,7 +39,7 @@ describe('team season intelligence', () => {
         return HttpResponse.json(teamSeasonFixture());
       }),
     );
-    renderApp('/teams/nba:1610612747/season');
+    renderApp('/teams/nba:1610612747/season?source=recorded');
     expect(
       await screen.findByRole('heading', {
         level: 1,
@@ -76,13 +79,13 @@ describe('team season intelligence', () => {
 
   it('focuses the ribbon from the URL and opens a game card that can be closed', async () => {
     server.use(http.get(SEASON_URL, () => HttpResponse.json(teamSeasonFixture())));
-    renderApp('/teams/nba:1610612747/season?focus=close&game=3');
+    renderApp('/teams/nba:1610612747/season?source=recorded&focus=close&game=3');
     const card = (
       await screen.findByRole('heading', { level: 3, name: 'vs Boston Celtics' })
     ).closest('.intel-game') as HTMLElement;
     expect(within(card).getByText('L 110–112')).toBeInTheDocument();
     expect(
-      within(card).getByRole('link', { name: 'Compare the two teams' }),
+      within(card).getByRole('link', { name: /Compare the two teams/ }),
     ).toHaveAttribute('href', '/lab/teams?teams=nba:1610612747,nba:1610612738');
     const close = teamSeasonFixture().games.filter((g) => focusMatches(g, 'close'));
     const closeWins = close.filter((g) => g.result === 'W').length;
@@ -112,6 +115,10 @@ describe('team season intelligence', () => {
         calls++;
         return HttpResponse.json(teamSeasonFixture());
       }),
+      http.get(LEAGUE_SEASON_URL, () => {
+        calls++;
+        return new HttpResponse(null, { status: 404 });
+      }),
     );
     const { unmount } = renderApp('/teams/LAL/season');
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid team ID');
@@ -127,7 +134,7 @@ describe('team season intelligence', () => {
 
   it('shows an honest failure when the archive is unavailable', async () => {
     server.use(http.get(SEASON_URL, () => new HttpResponse(null, { status: 503 })));
-    renderApp('/teams/nba:1610612747/season');
+    renderApp('/teams/nba:1610612747/season?source=recorded');
     expect(await screen.findByRole('alert')).toHaveTextContent('Data unavailable');
   });
 });
@@ -148,15 +155,71 @@ describe('standings race', () => {
     expect(dateIndex(dates, '2023-01-01')).toBe(-1);
   });
 
-  it('replays the ladder from the scrubber and highlights a chosen team', async () => {
+  it('replays the ladder from the scrubber and highlights a chosen team (recorded & multi-season)', async () => {
     let requested = '';
     server.use(
+      http.get(SEASONS_URL, () =>
+        HttpResponse.json({
+          seasons: [],
+          provenance: {
+            source: 'nba-stats',
+            mode: 'committed-snapshot',
+            servedAt: '2026-12-22T00:00:00Z',
+            retrievedAt: '2026-12-22T00:00:00Z',
+            sourceUpdatedAt: null,
+            coverage: 'test',
+            warnings: [],
+          },
+        }),
+      ),
       http.get(RACE_URL, ({ request }) => {
         requested = new URL(request.url).search;
         return HttpResponse.json(raceFixture());
       }),
+      http.get(LEAGUE_RACE_URL, () => {
+        const f = raceFixture();
+        return HttpResponse.json({
+          season: '1997-98',
+          scope: 'regular-season',
+          officialStandings: false,
+          conference: 'West',
+          dates: f.dates,
+          teams: f.teams.map((t) => ({
+            team: {
+              id: t.team.id,
+              abbreviation: t.team.abbreviation,
+              name: t.team.name,
+            },
+            conference: t.conference,
+            wins: t.wins,
+            losses: t.losses,
+            scheduled: t.scheduled,
+            quarantinedGameIds: t.quarantinedGameIds,
+            publishedFinal: null,
+          })),
+          reconciledGames: f.reconciledGames,
+          quarantinedGameIds: f.quarantinedGameIds,
+          publishedAgreement: { teams: 2, agreeing: 2 },
+          postseasonFormat: {
+            playoffCut: 8,
+            playInCut: null,
+            firstRoundWins: 3,
+            laterRoundWins: 4,
+            label: 'Top 8 per conference',
+          },
+          provenance: {
+            source: 'nba-stats',
+            mode: 'committed-snapshot',
+            servedAt: '2026-12-22T00:00:00Z',
+            retrievedAt: '2026-12-22T00:00:00Z',
+            sourceUpdatedAt: null,
+            coverage: 'test',
+            warnings: [],
+          },
+        });
+      }),
     );
-    renderApp('/standings/race?conference=West');
+    renderApp('/standings/race?source=recorded&conference=West');
     const ladder = await screen.findByRole('region', {
       name: /Western Conference on Oct 27, 2023/,
     });
@@ -173,6 +236,63 @@ describe('standings race', () => {
     fireEvent.click(pick);
     await waitFor(() => expect(pick).toHaveAttribute('aria-pressed', 'true'));
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
+
+  it('opens the conference of the linked team when the link names only the team', async () => {
+    const f = raceFixture();
+    const provenance = {
+      source: 'nba-stats',
+      mode: 'committed-snapshot',
+      servedAt: '2026-12-22T00:00:00Z',
+      retrievedAt: '2026-12-22T00:00:00Z',
+      sourceUpdatedAt: null,
+      coverage: 'test',
+      warnings: [],
+    };
+    server.use(
+      http.get(SEASONS_URL, () => HttpResponse.json({ seasons: [], provenance })),
+      http.get(LEAGUE_RACE_URL, () =>
+        HttpResponse.json({
+          season: '2023-24',
+          scope: 'regular-season',
+          officialStandings: false,
+          conference: null,
+          dates: f.dates,
+          teams: f.teams.map((t) => ({
+            team: {
+              id: t.team.id,
+              abbreviation: t.team.abbreviation,
+              name: t.team.name,
+            },
+            conference: t.conference,
+            wins: t.wins,
+            losses: t.losses,
+            scheduled: t.scheduled,
+            quarantinedGameIds: t.quarantinedGameIds,
+            publishedFinal: null,
+          })),
+          reconciledGames: f.reconciledGames,
+          quarantinedGameIds: f.quarantinedGameIds,
+          publishedAgreement: { teams: 2, agreeing: 2 },
+          postseasonFormat: {
+            playoffCut: 6,
+            playInCut: 10,
+            firstRoundWins: 4,
+            laterRoundWins: 4,
+            label: 'Play-in',
+          },
+          provenance,
+        }),
+      ),
+    );
+    const west = f.teams.find((t) => t.conference === 'West')!;
+    renderApp(`/standings/race?season=2023-24&team=${west.team.id}`);
+    const ladder = await screen.findByRole('region', { name: /Western Conference on/ });
+    expect(
+      within(ladder).getByRole('button', {
+        name: new RegExp(west.team.abbreviation),
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('rejects an unsupported conference', async () => {
@@ -197,7 +317,7 @@ describe('standings race views', () => {
 
   it('switches the race view through the URL', async () => {
     server.use(http.get(RACE_URL, () => HttpResponse.json(raceFixture())));
-    renderApp('/standings/race?conference=West&view=rank');
+    renderApp('/standings/race?source=recorded&conference=West&view=rank');
     const views = await screen.findByRole('group', { name: 'Race view' });
     expect(within(views).getByRole('button', { name: 'Ladder rank' })).toHaveAttribute(
       'aria-pressed',

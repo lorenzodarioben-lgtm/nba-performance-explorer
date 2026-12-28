@@ -58,7 +58,7 @@ const V3_TYPES: Record<string, EventType> = {
   period: 'period',
 };
 
-interface RawEvent {
+export interface RawEvent {
   period: number;
   remaining: number;
   side: 'home' | 'away' | null;

@@ -80,16 +80,18 @@ describe('explorer portal', () => {
   it('names every source tape with its coverage, gaps and where it is used', async () => {
     renderApp('/explore');
     const tapes = await screen.findByRole('region', { name: 'The tapes' });
-    expect(within(tapes).getAllByRole('article')).toHaveLength(6);
-    const shots = within(tapes).getByRole('article', { name: '2018 playoff shots' });
-    expect(within(shots).getByText(/coverage ends June 3/)).toBeVisible();
+    expect(within(tapes).getAllByRole('article')).toHaveLength(7);
+    const shots = within(tapes).getByRole('article', { name: 'Shots since 1996–97' });
+    expect(
+      within(shots).getByText(/Every regular-season, playoff and play-in attempt/),
+    ).toBeVisible();
     expect(within(shots).getByRole('link', { name: 'Shot Studio' })).toHaveAttribute(
       'href',
       '/lab/shots',
     );
     const offTape = screen.getByRole('region', { name: 'Not on tape' });
     expect(
-      within(offTape).getByText(/Live or current-season scores/),
+      within(offTape).getByText(/Shot locations before 1996–97/),
     ).toBeInTheDocument();
   });
   it('keeps navigation available during source outage', async () => {

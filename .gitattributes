@@ -5,3 +5,7 @@
 backend/src/features/shot-archive/shot-events.csv -text
 backend/src/features/lineup-study/lineup-study-snapshot.json -text
 backend/src/features/league/data/*.gz binary
+backend/src/features/event-archive/data/*.shots binary
+backend/src/features/event-archive/data/*.plays binary
+backend/src/features/event-archive/data/*.stints binary
+backend/src/features/event-archive/data/*.index binary

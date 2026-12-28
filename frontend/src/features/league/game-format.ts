@@ -21,6 +21,8 @@ const periodLabel = (p: number) => (p <= 4 ? `Q${p}` : p === 5 ? 'OT' : `${p - 4
 /** Tip-off in the reader's own time zone, from the source's UTC time. */
 export const tipOff = (iso: string) =>
   new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
     timeZoneName: 'short',

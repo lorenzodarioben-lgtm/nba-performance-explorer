@@ -22,6 +22,11 @@ export const HistoricalSeasonSchema = z
           .strict(),
       )
       .max(10),
+    /** Named from the archived Finals when Wikidata has no champion statement for the season. */
+    archiveChampion: z
+      .object({ id: z.string().regex(/^nba:\d+$/), name: z.string().min(1).max(120) })
+      .strict()
+      .optional(),
   })
   .strict();
 export type HistoricalSeason = z.infer<typeof HistoricalSeasonSchema>;

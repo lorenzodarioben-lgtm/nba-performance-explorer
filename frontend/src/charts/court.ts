@@ -23,6 +23,10 @@ export const COURT = {
   arcBreakY: Math.sqrt(237.5 ** 2 - 220 ** 2),
 } as const;
 
+/** The NBA drew its three-point line a uniform 22 ft from the basket from 1994–95 to 1996–97. */
+export const SHORT_ARC = 220;
+export const hasShortArc = (season: string) => season === '1996-97';
+
 export type BasketSide = 'top' | 'bottom';
 
 export interface CourtProjection {
@@ -54,11 +58,13 @@ export interface CourtLine {
 }
 
 /** Path data for every court line, clipped visually by the SVG viewBox at the crop depth. */
-export function courtLines(projection: CourtProjection): CourtLine[] {
+export function courtLines(projection: CourtProjection, shortArc = false): CourtLine[] {
   const P = (x: number, y: number) => projection.point(x, y).join(' ');
   const sweepAway = projection.side === 'top' ? 0 : 1;
   const sweepToward = 1 - sweepAway;
   const c = COURT;
+  const arc = shortArc ? SHORT_ARC : c.arcRadius;
+  const breakY = shortArc ? 0 : c.arcBreakY;
   const lines: CourtLine[] = [
     {
       kind: 'boundary',
@@ -91,7 +97,7 @@ export function courtLines(projection: CourtProjection): CourtLine[] {
     },
     {
       kind: 'arc',
-      d: `M${P(-c.cornerX, c.baseline)} L${P(-c.cornerX, c.arcBreakY)} A${c.arcRadius} ${c.arcRadius} 0 0 ${sweepAway} ${P(c.cornerX, c.arcBreakY)} L${P(c.cornerX, c.baseline)}`,
+      d: `M${P(-c.cornerX, c.baseline)} L${P(-c.cornerX, breakY)} A${arc} ${arc} 0 0 ${sweepAway} ${P(c.cornerX, breakY)} L${P(c.cornerX, c.baseline)}`,
     },
     {
       kind: 'arc',
@@ -132,6 +138,7 @@ export type SourceZone =
  */
 export function zoneAreas(
   projection: CourtProjection,
+  shortArc = false,
 ): Partial<Record<SourceZone, string>> {
   const P = (x: number, y: number) => projection.point(x, y).join(' ');
   const c = COURT;
@@ -140,12 +147,25 @@ export function zoneAreas(
   const depth = Math.min(projection.depth, c.halfCourt);
   const ra = `M${P(-c.restrictedRadius, c.baseline)} L${P(-c.restrictedRadius, 0)} A${c.restrictedRadius} ${c.restrictedRadius} 0 0 ${away} ${P(c.restrictedRadius, 0)} L${P(c.restrictedRadius, c.baseline)} Z`;
   const paint = `M${P(-c.laneHalf, c.baseline)} L${P(-c.laneHalf, c.freeThrowY)} L${P(c.laneHalf, c.freeThrowY)} L${P(c.laneHalf, c.baseline)} Z ${ra}`;
+  if (shortArc) {
+    // Corner threes still end at the same depth, now on a round 22 ft line.
+    const x = Math.sqrt(SHORT_ARC ** 2 - c.arcBreakY ** 2);
+    const r = SHORT_ARC;
+    const inside = `M${P(-r, c.baseline)} L${P(-r, 0)} A${r} ${r} 0 0 ${away} ${P(r, 0)} L${P(r, c.baseline)} Z`;
+    return {
+      'Restricted Area': ra,
+      'In The Paint (Non-RA)': paint,
+      'Mid-Range': `${inside} M${P(-c.laneHalf, c.baseline)} L${P(c.laneHalf, c.baseline)} L${P(c.laneHalf, c.freeThrowY)} L${P(-c.laneHalf, c.freeThrowY)} Z`,
+      'Left Corner 3': `M${P(c.minX, c.baseline)} L${P(-r, c.baseline)} L${P(-r, 0)} A${r} ${r} 0 0 ${away} ${P(-x, c.arcBreakY)} L${P(c.minX, c.arcBreakY)} Z`,
+      'Right Corner 3': `M${P(c.maxX, c.baseline)} L${P(r, c.baseline)} L${P(r, 0)} A${r} ${r} 0 0 ${toward} ${P(x, c.arcBreakY)} L${P(c.maxX, c.arcBreakY)} Z`,
+      'Above the Break 3': `M${P(c.minX, c.arcBreakY)} L${P(-x, c.arcBreakY)} A${r} ${r} 0 0 ${away} ${P(x, c.arcBreakY)} L${P(c.maxX, c.arcBreakY)} L${P(c.maxX, depth)} L${P(c.minX, depth)} Z`,
+    };
+  }
   const insideArc = `M${P(-c.cornerX, c.baseline)} L${P(-c.cornerX, c.arcBreakY)} A${c.arcRadius} ${c.arcRadius} 0 0 ${away} ${P(c.cornerX, c.arcBreakY)} L${P(c.cornerX, c.baseline)} Z`;
   const mid = `${insideArc} M${P(-c.laneHalf, c.baseline)} L${P(c.laneHalf, c.baseline)} L${P(c.laneHalf, c.freeThrowY)} L${P(-c.laneHalf, c.freeThrowY)} Z`;
   const leftCorner = `M${P(c.minX, c.baseline)} L${P(-c.cornerX, c.baseline)} L${P(-c.cornerX, c.arcBreakY)} L${P(c.minX, c.arcBreakY)} Z`;
   const rightCorner = `M${P(c.maxX, c.baseline)} L${P(c.cornerX, c.baseline)} L${P(c.cornerX, c.arcBreakY)} L${P(c.maxX, c.arcBreakY)} Z`;
   const aboveBreak = `M${P(c.minX, c.arcBreakY)} L${P(-c.cornerX, c.arcBreakY)} A${c.arcRadius} ${c.arcRadius} 0 0 ${away} ${P(c.cornerX, c.arcBreakY)} L${P(c.maxX, c.arcBreakY)} L${P(c.maxX, depth)} L${P(c.minX, depth)} Z`;
-  void toward;
   return {
     'Restricted Area': ra,
     'In The Paint (Non-RA)': paint,

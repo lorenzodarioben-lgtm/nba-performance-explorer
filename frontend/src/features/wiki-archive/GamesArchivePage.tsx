@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { z } from 'zod';
 import {
   ArchiveGameIdSchema,
@@ -349,9 +350,8 @@ export function GamesArchivePage() {
                 Source-linked NBA recap
               </a>
               <p>
-                Full player/team box scores, shooting attempts, play-by-play, scoring
-                runs and substitution/possession data are unavailable in this source
-                slice.
+                The published table ends here. NBA.com’s box score, shots and
+                play-by-play follow below.
               </p>
             </>
           )}

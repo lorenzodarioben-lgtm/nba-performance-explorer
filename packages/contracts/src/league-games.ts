@@ -128,6 +128,8 @@ const BoxPlayerSchema = z
     playerId: ResearchPlayerIdSchema,
     name: z.string().max(80),
     starter: z.boolean().nullable(),
+    /** Live games only: on the floor at the feed's last update, whoever started. */
+    onCourt: z.boolean().optional(),
     position: z.string().max(10).nullable(),
     status: z.enum(['played', 'did-not-play', 'inactive']),
     /** The source's own did-not-play or inactive note, when it gives a readable one. */
@@ -186,7 +188,7 @@ export const LeagueGameDetailResponseSchema = z
             })
             .strict(),
         ),
-        source: z.enum(['cdn', 'scoreboard']),
+        source: z.enum(['cdn', 'scoreboard', 'archive', 'stats', 'plays']),
       })
       .strict()
       .nullable(),
@@ -293,7 +295,7 @@ export const LeaguePlayByPlayResponseSchema = z
     gameId: LeagueGameIdSchema,
     home: LeagueTeamRefSchema,
     away: LeagueTeamRefSchema,
-    source: z.enum(['cdn', 'stats']),
+    source: z.enum(['archive', 'cdn', 'stats']),
     /** The final event's score matches the game's final score. */
     complete: z.boolean(),
     events: z.array(LeaguePlayEventSchema).max(1500),

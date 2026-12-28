@@ -101,7 +101,7 @@ describe('masthead', () => {
     expect(option).toHaveAttribute('aria-selected', 'true');
     expect(
       within(dialog).getByRole('option', {
-        name: /Golden State Warriors · 2023–24 season/,
+        name: /Golden State Warriors · season intelligence/,
       }),
     ).toBeInTheDocument();
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -141,6 +141,15 @@ describe('masthead', () => {
     );
     // Dismissing without a choice gives focus back to the trigger.
     expect(trigger).toHaveFocus();
+
+    // It closes as well when focus has left the field, such as after a tap beside it.
+    fireEvent.click(trigger);
+    const again = await screen.findByRole('dialog', { name: 'Search' });
+    within(again).getByRole('combobox').blur();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Search' })).not.toBeInTheDocument(),
+    );
   });
 });
 
@@ -177,7 +186,8 @@ describe('landings and fallbacks', () => {
     const main = screen.getByRole('main');
     for (const name of [
       'Shot Studio',
-      'Lineups',
+      'Lineups .2017–18 study',
+      'Lineups .1996–97',
       'Group analytics',
       'Group discovery',
     ]) {

@@ -174,7 +174,7 @@ export function SeasonResearchHub() {
                   { to: '/games/bracket', label: 'The whole bracket' },
                   { to: `/teams/${champion.id}/season`, label: 'Their regular season' },
                 ]
-              : [{ to: '/games', label: 'Recorded playoff games' }]
+              : [{ to: '/games/recorded', label: 'Recorded playoff games' }]
           }
         />
         <Path

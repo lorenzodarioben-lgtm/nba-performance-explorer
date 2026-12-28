@@ -24,12 +24,14 @@ describe('league record book', () => {
     }),
   );
 
-  it('covers exactly the seasons whose box scores add up, and lists the rest with a reason', () => {
+  it('covers exactly the seasons whose box scores add up, and lists any excluded season with a reason', () => {
     const playerSeasons = service.archive.seasons.filter(
       (s) => capabilities(service.archive.summary(s)).playerStats,
     );
     expect(steals.coverage.included).toEqual(playerSeasons);
-    expect(steals.coverage.excluded.map((e) => e.season)).toContain('1992-93');
+    expect(steals.coverage.included).toContain('1983-84');
+    expect(steals.coverage.included).toContain('1984-85');
+    expect(steals.coverage.included).toContain('1985-86');
     expect(
       steals.coverage.excluded.every((e) => /box scores do not add up/.test(e.reason)),
     ).toBe(true);
@@ -104,8 +106,9 @@ describe('background warm-up', () => {
     // Other work ran while the seasons were read.
     expect(ticks).toBeGreaterThan(0);
     const top = served.records[0]!;
-    expect(top).toMatchObject({ value: 57, playerId: '1628378' });
-    expect(top.game?.date).toBe('2020-08-17');
+    // With 1985-86 reconciled, Michael Jordan's 63-point playoff record leads the archive.
+    expect(top).toMatchObject({ value: 63, playerId: '893' });
+    expect(top.game?.date).toBe('1986-04-20');
   });
 });
 

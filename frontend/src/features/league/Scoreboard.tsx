@@ -92,7 +92,7 @@ export function GameHero({ game }: { game: ArchiveGame }) {
       transition={{ duration: 0.7, ease: easings.arena, delay }}
     >
       <span className="gamehero__mark">
-        <TeamLogo team={team} season={season} size={64} fallback="blank" priority />
+        <TeamLogo team={team} season={season} size={64} priority />
         <span className="gamehero__abbr">{team.abbreviation}</span>
       </span>
       <span className="gamehero__name">{team.name}</span>
@@ -118,8 +118,16 @@ export function GameHero({ game }: { game: ArchiveGame }) {
   );
 }
 
+export interface LineScoreGameLike {
+  home: { abbreviation: string };
+  away: { abbreviation: string };
+  homeScore: number;
+  awayScore: number;
+  quarters: readonly { period: number; home: number; away: number }[];
+}
+
 /** Quarter-by-quarter line score with totals; the column of the leading side is emphasised. */
-export function LineScore({ game }: { game: ArchiveGame }) {
+export function LineScore({ game }: { game: LineScoreGameLike }) {
   return (
     <div className="linescore" aria-hidden="true">
       <div className="linescore__row linescore__row--head">
@@ -155,7 +163,7 @@ export function LineScore({ game }: { game: ArchiveGame }) {
  * Margin flow (calculated from the published period scores): the home side's lead after each
  * period. Above the line the home team leads, below it the away team leads.
  */
-export function MarginFlow({ game }: { game: ArchiveGame }) {
+export function MarginFlow({ game }: { game: LineScoreGameLike }) {
   const allowed = useMotionAllowed();
   const [ref, seen] = useSeen<HTMLDivElement>();
   // Running home lead after each period, from the published period scores.

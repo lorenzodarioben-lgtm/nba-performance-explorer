@@ -8,7 +8,12 @@ import {
 import { value } from './league-archive.js';
 import type { Line, LineField } from './league-data.js';
 import { LeagueExtras } from './league-extras.js';
-import { LeagueRequestError, teamRef, type LeagueService } from './league-service.js';
+import {
+  disputesOf,
+  LeagueRequestError,
+  teamRef,
+  type LeagueService,
+} from './league-service.js';
 
 const TOTAL_ROWS: [LineField, string][] = [
   ['pts', 'Points'],
@@ -236,11 +241,17 @@ export class LeagueTeams {
       const rating =
         s.teamRatings?.['regular-season'].find((x) => x.teamId === teamId) ?? null;
       const stints = reg.players.filter((p) => p.teamId === teamId);
+      const disputes = disputesOf(reg);
       const leaders = LEADER_ROWS.map(([key, lbl]) => ({
         key,
         label: lbl,
         rows: stints
-          .map((p) => ({ p, total: value(p.totals, key) }))
+          .map((p) => ({
+            p,
+            total: disputes.get(p.playerId)?.held.includes(key)
+              ? null
+              : value(p.totals, key),
+          }))
           .filter(
             (x): x is { p: (typeof stints)[number]; total: number } => x.total !== null,
           )

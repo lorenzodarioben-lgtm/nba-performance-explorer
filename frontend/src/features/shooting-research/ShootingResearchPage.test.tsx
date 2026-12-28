@@ -77,9 +77,8 @@ describe('shooting counts page', () => {
     expect(within(table).getByText('Two-point field goals')).toBeInTheDocument();
     expect(within(table).getByText('55.56%')).toBeInTheDocument();
     expect(within(table).getByText('Separate from field goals')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Shot locations, distances, court zones/),
-    ).toBeInTheDocument();
+    // The season has shot locations, so its chart stands above the counts.
+    expect(screen.getByRole('heading', { name: /Shot chart/ })).toBeInTheDocument();
     expect(
       (screen.getByLabelText('Shareable shooting URL') as HTMLInputElement).value,
     ).toContain('season=2023-24');

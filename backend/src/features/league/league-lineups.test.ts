@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { LeagueLineupsResponseSchema } from '@nba-performance-explorer/contracts';
+import {
+  LeagueLineupsQuerySchema,
+  LeagueLineupsResponseSchema,
+} from '@nba-performance-explorer/contracts';
 import { createApp } from '../../app.js';
-import { LeagueArchive } from './league-archive.js';
+import { LeagueArchive, value } from './league-archive.js';
 import { NbaLiveClient } from './league-live.js';
+import { LeagueLineups } from './league-lineups.js';
 import { LeagueService } from './league-service.js';
+import { EventArchive } from '../event-archive/event-archive.js';
+import { teamStints } from '../event-archive/lineup-book.js';
 
 const service = new LeagueService(new LeagueArchive());
 const BOS = 1610612738;
@@ -165,12 +171,12 @@ describe('NBA.com lineups', () => {
     expect(calls).toHaveLength(2);
   });
 
-  it('refuses seasons before NBA.com published lineups, teams not in the season and bad input', async () => {
+  it('refuses seasons before lineup records, teams not in the season and bad input', async () => {
     const { live, calls } = liveClient();
     const app = createApp(undefined, { leagueService: service, leagueLive: live });
     const early = await request(app)
       .get('/api/league/lineups')
-      .query({ season: '2005-06', team: `nba:${BOS}` })
+      .query({ season: '1995-96', team: `nba:${BOS}` })
       .expect(404);
     expect(early.body.error.code).toBe('LEAGUE_LINEUPS_NOT_PUBLISHED');
     // A well-formed team ID that played no 2007-08 games is refused before NBA.com is asked.
@@ -203,5 +209,110 @@ describe('NBA.com lineups', () => {
       .query({ season: '2023-24', team: `nba:${BOS}` })
       .expect(404);
     expect(disabled.body.error.code).toBe('LEAGUE_LIVE_DISABLED');
+  });
+});
+
+describe('lineups rebuilt from recorded stints', () => {
+  const LAL = 1610612747;
+  const archive = new LeagueArchive();
+  const events = new EventArchive();
+  const lineups = new LeagueLineups(
+    new LeagueService(archive),
+    undefined,
+    () => events,
+  );
+  const ask = (over: Record<string, string>) =>
+    lineups.lineups(LeagueLineupsQuerySchema.parse({ team: `nba:${LAL}`, ...over }));
+
+  it('serves the 2000–01 Lakers in the regular season and the playoffs without NBA.com', async () => {
+    for (const [scope, games] of [
+      ['regular-season', 82],
+      ['playoffs', 16],
+    ] as const) {
+      const body = await ask({ season: '2000-01', scope, minMinutes: '0' });
+      expect(body.basis).toBe('rebuilt');
+      expect(body.scopes).toEqual(['regular-season', 'playoffs']);
+      expect(body.games).toEqual({ eligible: games, used: games, excluded: [] });
+      // The points of every stint add up to the team's own results in the box archive.
+      const own = teamStints(events.stints('2000-01')!, scope, LAL);
+      const results = archive
+        .seasonGames('2000-01')
+        .scopes[scope]!.games.filter((g) => g[2] === LAL || g[3] === LAL);
+      expect(results).toHaveLength(games);
+      const sum = (of: (g: (typeof results)[number]) => number) =>
+        results.reduce((a, g) => a + of(g), 0);
+      expect(own.reduce((a, s) => a + s.pointsFor, 0)).toBe(
+        sum((g) => (g[2] === LAL ? g[4] : g[5])),
+      );
+      expect(own.reduce((a, s) => a + s.pointsAgainst, 0)).toBe(
+        sum((g) => (g[2] === LAL ? g[5] : g[4])),
+      );
+      // Shaquille O'Neal's on-court time is his box-score time, to a minute a game or better.
+      const shaq = body.onOff.find((p) => p.playerId === '406')!;
+      const box = archive
+        .playerLines('2000-01', scope, 406)
+        .reduce((a, l) => a + (value(l.line, 'min') ?? 0), 0);
+      expect(Math.abs(shaq.on.minutes - box)).toBeLessThan(box * 0.02);
+    }
+  });
+
+  it('opens a unit onto stints that add up to its totals', async () => {
+    const body = await ask({ season: '2000-01', scope: 'playoffs', player: '977' });
+    const top = body.lineups[0]!;
+    expect(body.lineups.every((l) => l.players.some((p) => p.playerId === '977'))).toBe(
+      true,
+    );
+    const unit = lineups.stints({
+      season: '2000-01',
+      scope: 'playoffs',
+      team: `nba:${LAL}`,
+      // Any order names the same five.
+      unit: top.players
+        .map((p) => p.playerId)
+        .reverse()
+        .join('-'),
+    });
+    const all = unit.games.flatMap((g) => g.stints);
+    expect(unit.games).toHaveLength(top.gamesPlayed);
+    expect(all.reduce((a, s) => a + s.seconds, 0) / 60).toBeCloseTo(
+      top.ratings.minutes,
+      0,
+    );
+    expect(all.reduce((a, s) => a + s.pointsFor, 0)).toBe(unit.pointsFor);
+    expect(all.reduce((a, s) => a + s.possessions, 0)).toBe(top.ratings.possessions);
+    expect(unit.ratings).toEqual(top.ratings);
+  });
+
+  it('lists the games it had to leave out and says why', async () => {
+    const table = events.stints('1996-97')!;
+    const bad = table.header.games.find((g) => g[4])!;
+    const body = await ask({ season: '1996-97', team: `nba:${bad[2]}` });
+    expect(body.games!.used).toBe(body.games!.eligible - body.games!.excluded.length);
+    expect(body.games!.excluded.map((g) => g.gameId)).toContain(`nba:${bad[0]}`);
+    expect(body.games!.excluded.every((g) => g.reason.length > 0)).toBe(true);
+  });
+
+  it('falls back to rebuilt figures, and says so, when NBA.com is down', async () => {
+    const { live } = liveClient(false);
+    const down = new LeagueLineups(service, live, () => events);
+    const body = await down.lineups(
+      LeagueLineupsQuerySchema.parse({ season: '2023-24', team: `nba:${BOS}` }),
+    );
+    expect(body.basis).toBe('rebuilt');
+    expect(body.basisNote).toContain('could not be reached');
+  });
+
+  it('answers 404 for a competition a team missed and a five that never played', async () => {
+    await expect(
+      ask({ season: '2000-01', scope: 'playoffs', team: 'nba:1610612741' }),
+    ).rejects.toMatchObject({ code: 'LEAGUE_LINEUPS_NONE' });
+    expect(() =>
+      lineups.stints({
+        season: '2000-01',
+        scope: 'playoffs',
+        team: `nba:${LAL}`,
+        unit: '1-2-3-4-5',
+      }),
+    ).toThrow(/never played together/);
   });
 });

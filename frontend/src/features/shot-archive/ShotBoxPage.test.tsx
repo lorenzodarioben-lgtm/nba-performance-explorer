@@ -1,28 +1,13 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  type ShotBoxResponse,
-  type ShotDirectory,
-} from '@nba-performance-explorer/contracts';
+import { type ShotBoxResponse } from '@nba-performance-explorer/contracts';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
+import { directory as shots, source } from './shot-fixtures';
 import { homeTeam, awayTeam, leagueFixture } from '../wiki-archive/archive-fixtures';
 // Compile the subject before assertion timers; the app still renders its actual lazy route.
 import './ShotBoxPage';
-const source: ShotBoxResponse['source'] = {
-  title: 'NBA Playoff Shots 2018',
-  creator: 'Boon P',
-  version: 1,
-  url: 'https://www.kaggle.com/datasets/boonpalipatana/nba-playoff-shots-2018',
-  licence: 'CC0: Public Domain',
-  licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-  sourceUpdatedAt: '2018-06-06T22:04:48.633Z',
-  retrievedAt: '2026-10-14T07:43:50.166Z',
-  sha256: '1e97afe9574d133e3f2e5db20130604605c10a6763b0516a58051aab78274cf6',
-  originalSource:
-    'stats.nba.com; downloaded from public Kaggle dataset, no new NBA requests',
-};
 const counts = {
   attempts: 4,
   makes: 2,
@@ -34,10 +19,11 @@ const counts = {
   threePercentage: 0.5,
   efgPercentage: 0.625,
   fieldGoalPoints: 5,
-  freeThrows: null,
-  totalPoints: null,
-  minutes: null,
-  rebounds: null,
+  freeThrows: 3,
+  freeThrowAttempts: 4,
+  totalPoints: 8,
+  minutes: 31.4,
+  rebounds: 6,
   assists: null,
 };
 const game = 'nba:0041700402';
@@ -48,6 +34,10 @@ const data: ShotBoxResponse = {
   away: awayTeam,
   minAttempts: 1,
   observedAttempts: 8,
+  season: '2017-18',
+  scope: 'playoffs',
+  reconciled: true,
+  difference: null,
   players: [
     { ...counts, playerId: '2544', name: 'Fixture Shooter A', team: homeTeam },
     { ...counts, playerId: '201939', name: 'Fixture Shooter B', team: awayTeam },
@@ -59,39 +49,99 @@ const data: ShotBoxResponse = {
   source,
   provenance: leagueFixture.provenance,
 };
-const dir: ShotDirectory = {
-  players: [],
-  teams: [homeTeam, awayTeam],
-  games: [{ id: game, date: data.date, home: homeTeam, away: awayTeam, attempts: 8 }],
-  source,
-};
-function directory() {
+function directory(seen: string[] = []) {
   server.use(
-    http.get('http://localhost/api/shots/directory', () => HttpResponse.json(dir)),
+    http.get('http://localhost/api/shots/directory', ({ request }) => {
+      const q = new URL(request.url).searchParams;
+      seen.push(q.toString());
+      const listed = q.get('scope') === 'playoffs' || q.has('team');
+      return HttpResponse.json({
+        ...shots,
+        season: q.get('season'),
+        scope: q.get('scope'),
+        gamesListed: listed,
+        games: listed
+          ? [
+              {
+                id: game,
+                date: data.date,
+                home: homeTeam.abbreviation,
+                away: awayTeam.abbreviation,
+                attempts: 8,
+              },
+            ]
+          : [],
+      });
+    }),
   );
 }
 describe('observed game shooting view', () => {
-  it('shows observed counts and missing full totals with exact-event evidence and saved game URL', async () => {
+  it('shows shooting, free throws and points for each player, with links to the chart and the game', async () => {
     directory();
     server.use(
       http.get('http://localhost/api/shots/box', () => HttpResponse.json(data)),
     );
     renderApp(`/games/shooting?game=${game}`);
-    await screen.findByRole('group', { name: 'Observed player shooting' });
+    const table = await screen.findByRole('group', {
+      name: 'Observed player shooting',
+    });
     expect(screen.getAllByText('2/4')).toHaveLength(4);
+    const row = within(table).getByRole('row', { name: /^Fixture Shooter A/ });
     expect(
-      screen.getByText(/Full points\/FT\/minutes\/REB\/AST: unavailable/),
+      within(row)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual([
+      homeTeam.abbreviation,
+      '2/4',
+      '1/2',
+      '1/2',
+      '50.0%',
+      '50.0%',
+      '62.5%',
+      '5',
+      '3/4',
+      '8',
+      '31',
+      '6',
+      '—',
+    ]);
+    expect(
+      screen.getByText(/attempts, makes and threes equal the box score/),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Inspect exact source shot events' }),
-    ).toHaveAttribute('href', `/lab/shots?game=${game}`);
+    expect(screen.getByRole('link', { name: 'Shot chart' })).toHaveAttribute(
+      'href',
+      `/lab/shots?season=2017-18&scope=playoffs&game=${encodeURIComponent(game)}`,
+    );
+    expect(screen.getByRole('link', { name: 'Game page' })).toHaveAttribute(
+      'href',
+      `/games/${game}`,
+    );
+    // The picker lands on the season and competition of the game being read.
+    expect(screen.getByLabelText('Shooting season')).toHaveValue('2017-18');
+    expect(screen.getByLabelText('Shooting competition')).toHaveValue('playoffs');
     fireEvent.click(screen.getByRole('button', { name: 'Save to My NBA' }));
     expect(
       await screen.findByText('Saved in My NBA on this device.'),
     ).toBeInTheDocument();
   });
-  it('keeps game/minimum controls editable and requires explicit game selection', async () => {
+  it('says how a game’s shots differ from its box score', async () => {
     directory();
+    server.use(
+      http.get('http://localhost/api/shots/box', () =>
+        HttpResponse.json({
+          ...data,
+          reconciled: false,
+          difference: 'The box score has 7 attempts.',
+        }),
+      ),
+    );
+    renderApp(`/games/shooting?game=${game}`);
+    expect(await screen.findByText(/The box score has 7 attempts/)).toBeInTheDocument();
+  });
+  it('finds a game by season, competition and team', async () => {
+    const asked: string[] = [];
+    directory(asked);
     const requests: string[] = [];
     server.use(
       http.get('http://localhost/api/shots/box', ({ request }) => {
@@ -101,18 +151,26 @@ describe('observed game shooting view', () => {
     );
     renderApp('/games/shooting');
     expect(
-      await screen.findByText(/Choose a recorded game to inspect/),
+      await screen.findByText('Choose a game to see its shooting.'),
     ).toBeInTheDocument();
     expect(requests).toEqual([]);
-    await screen.findByRole('option', { name: /2018-06-03.*nba:0041700402/ });
-    fireEvent.change(screen.getByLabelText('Recorded shooting game'), {
-      target: { value: game },
+    await waitFor(() =>
+      expect(screen.getByLabelText('Shooting season')).toHaveValue('2018-19'),
+    );
+    const games = screen.getByLabelText('Recorded shooting game');
+    await waitFor(() => expect(games).toHaveTextContent('Choose a team first'));
+    expect(games).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Shooting team'), {
+      target: { value: homeTeam.id },
     });
+    await waitFor(() => expect(games).toBeEnabled());
+    expect(asked.at(-1)).toContain('season=2018-19&scope=regular-season&team=');
+    fireEvent.change(games, { target: { value: game } });
     await screen.findByRole('group', { name: 'Observed team shooting' });
     fireEvent.change(screen.getByLabelText('Shooting box minimum attempts'), {
       target: { value: '1001' },
     });
-    expect(screen.getByRole('alert')).toHaveTextContent('Invalid');
+    expect(screen.getByRole('alert')).toHaveTextContent('minimum from 1 to 1000');
     fireEvent.change(screen.getByLabelText('Shooting box minimum attempts'), {
       target: { value: '5' },
     });
@@ -123,7 +181,7 @@ describe('observed game shooting view', () => {
     const read = vi.fn(() => new HttpResponse(null, { status: 503 }));
     server.use(http.get('http://localhost/api/shots/box', read));
     const view = renderApp(`/games/shooting?game=${game}&game=${game}`);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid');
+    expect(await screen.findByRole('alert')).toHaveTextContent('does not name a game');
     expect(read).not.toHaveBeenCalled();
     view.unmount();
     renderApp(`/games/shooting?game=${game}`);

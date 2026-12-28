@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 
 import type { PlayerSummary } from '@nba-performance-explorer/contracts';
 
@@ -32,6 +33,8 @@ import { getSceneImage } from '../../ui/sceneImages';
 import { easings } from '../../motion/tokens';
 import { Notice } from '../../ui/DataState';
 import { Icon } from '../../ui/Icon';
+import { PlayerPending } from '../league/PendingFigures';
+import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { motion } from 'motion/react';
 
 type ActiveSlot = 'player1' | 'player2' | null;
@@ -363,6 +366,14 @@ export function PlayerComparisonPage() {
     ) {
       return (
         <>
+          {[player1QueryId, player2QueryId].map((id) => (
+            <PlayerPending
+              key={id}
+              playerId={id}
+              season={effectiveSeason}
+              source="season-table"
+            />
+          ))}
           <ComparisonStatGraph
             season={effectiveSeason}
             playerA={{ fullName: name1, stats: stats1.data }}
@@ -376,6 +387,15 @@ export function PlayerComparisonPage() {
             season={effectiveSeason}
             playerA={{ playerId: player1QueryId, fullName: name1, stats: stats1.data }}
             playerB={{ playerId: player2QueryId, fullName: name2, stats: stats2.data }}
+          />
+          <SaveResearchButton
+            kind="comparison"
+            label={`${name1} vs ${name2} (${effectiveSeason})`}
+            path={`/compare?${buildComparisonParams({
+              player1: player1QueryId,
+              player2: player2QueryId,
+              season: effectiveSeason,
+            })}`}
           />
         </>
       );

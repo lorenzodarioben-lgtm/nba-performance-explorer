@@ -6,7 +6,16 @@ import { Icon } from '../ui/Icon';
 import { Tape, type TapeSpec } from '../ui/Tape';
 
 const QUERIED: TapeSpec = { code: 'NBA.com', source: 'Queried', variant: 'queried' };
-const SHOTS: TapeSpec = { code: '18 PO', source: 'Kaggle · CC0', variant: 'partial' };
+const LEAGUE_ARCHIVE: TapeSpec = {
+  code: 'NBA.com',
+  source: 'Archive',
+  variant: 'archive',
+};
+const SHOTS: TapeSpec = {
+  code: 'NBA.com',
+  source: 'Shots since 1996–97',
+  variant: 'archive',
+};
 const RECORDED: TapeSpec = {
   code: '23–24',
   source: 'Wikipedia · CC BY-SA',
@@ -30,19 +39,19 @@ const BENCHES: readonly {
 }[] = [
   {
     title: 'Shooting',
-    blurb: 'Archived playoff shot events, drawn on an accurate court.',
+    blurb: 'Every attempt since 1996–97, drawn on an accurate court.',
     tools: [
       {
         to: '/lab/shots',
         name: 'Shot Studio',
         blurb:
-          'Dots, density and zones for one or two players, with a linked shot table.',
+          'Dots, density and zones for one or two players, teams or games, across seasons.',
         tapes: [SHOTS],
       },
       {
         to: '/games/shooting',
         name: 'Game shooting',
-        blurb: 'Team shooting by zone for one archived playoff game.',
+        blurb: 'Every player’s twos, threes and points for one game.',
         tapes: [SHOTS],
       },
     ],
@@ -53,9 +62,16 @@ const BENCHES: readonly {
     tools: [
       {
         to: '/lab/lineups',
-        name: 'Lineups',
+        name: 'Lineups (2017–18 study)',
         blurb: 'Researcher-derived unit minutes and plus-minus from the 2017–18 study.',
         tapes: [LINEUPS],
+      },
+      {
+        to: '/lab/lineups/nba',
+        name: 'Lineups (1996–97+)',
+        blurb:
+          'Five-player units, net ratings and on/off splits for any team since 1996–97, playoffs included.',
+        tapes: [QUERIED],
       },
       {
         to: '/lab/groups',
@@ -67,9 +83,17 @@ const BENCHES: readonly {
     ],
   },
   {
-    title: 'Distributions',
-    blurb: 'Where a player sits within a group, and how statistics move together.',
+    title: 'Distributions & methodology',
+    blurb:
+      'Where a player sits within a group, how statistics move together, and how each metric is defined.',
     tools: [
+      {
+        to: '/lab/workbench',
+        name: 'Research workbench',
+        blurb:
+          'Rank, distribute or relate any recorded player or team metric with the cohort stated.',
+        tapes: [RECORDED],
+      },
       {
         to: '/lab/analytics',
         name: 'Analytics',
@@ -82,12 +106,26 @@ const BENCHES: readonly {
         blurb: 'Distributions and correlations inside a recorded group.',
         tapes: [RECORDED],
       },
+      {
+        to: '/lab/formulas',
+        name: 'Formula lab',
+        blurb:
+          'Every derived formula, missing-data rule and worked example written out.',
+        tapes: [{ code: 'Calc', variant: 'derived' }],
+      },
     ],
   },
   {
     title: 'Discovery',
-    blurb: 'Find the seasons that match what you are looking for.',
+    blurb:
+      'Find the seasons and comparable players that match what you are looking for.',
     tools: [
+      {
+        to: '/discover/similar',
+        name: 'Similarity finder',
+        blurb: 'Find archived seasons nearest to any player, back to 1983–84.',
+        tapes: [LEAGUE_ARCHIVE],
+      },
       {
         to: '/discover',
         name: 'Discover',

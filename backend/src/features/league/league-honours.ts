@@ -56,6 +56,17 @@ export class LeagueHonours {
     return step.value;
   }
 
+  /** An earlier result with one season worked out again, without reading the others. */
+  withSeason(previous: LeagueHonoursResponse, season: string): LeagueHonoursResponse {
+    const franchises = this.extras.franchises();
+    if (!this.file || !franchises) return previous;
+    const it = this.derive(this.file, franchises, { previous, season });
+    let step = it.next();
+    while (!step.done) step = it.next();
+    shared.set(this.league.archive, step.value);
+    return step.value;
+  }
+
   /** Derives the champions in the background, yielding between seasons. */
   async warm() {
     const archive = this.league.archive;
@@ -74,12 +85,22 @@ export class LeagueHonours {
   private *derive(
     file: HonoursFile,
     franchises: NonNullable<ReturnType<LeagueExtras['franchises']>>,
+    only?: { previous: LeagueHonoursResponse; season: string },
   ): Generator<void, LeagueHonoursResponse> {
     const archive = this.league.archive;
     const champions: LeagueHonoursResponse['champions'] = [];
     const unsettled: string[] = [];
     for (const season of archive.seasons) {
       yield;
+      if (only && season !== only.season) {
+        const kept = only.previous.champions.find((c) => c.season === season);
+        if (kept) champions.push(kept);
+        else
+          unsettled.push(
+            ...only.previous.unsettled.filter((u) => u.startsWith(`${season}:`)),
+          );
+        continue;
+      }
       const po = archive.seasonGames(season).scopes.playoffs;
       // Older game IDs do not encode the round. The Finals are the playoffs' last pairing:
       // the two teams in the last game, from different conferences, meet in no other round.
@@ -180,13 +201,18 @@ export class LeagueHonours {
       })),
       notes: file.notes,
       sources: [
+        {
+          label: 'NBA.com Sixth Man history (1988-89, Eddie Johnson)',
+          url: 'https://www.nba.com/news/history-sixth-man-of-the-year-winners',
+          retrievedAt: '2026-12-22T12:35:21Z',
+        },
         ...file.sources.map((s) => ({
           label: `Wikipedia: ${s.title} (revision ${s.revision})`,
           url: `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(s.title.replaceAll(' ', '_'))}&oldid=${s.revision}`,
           retrievedAt: s.retrievedAt,
         })),
         {
-          label: 'NBA.com Stats playerawards (one request per confirmed winner)',
+          label: 'NBA.com Stats playerawards (individual award records)',
           url: 'https://stats.nba.com/stats/playerawards',
           retrievedAt: file.builtAt,
         },
@@ -197,7 +223,7 @@ export class LeagueHonours {
         servedAt: new Date().toISOString(),
         retrievedAt: file.builtAt,
         sourceUpdatedAt: null,
-        coverage: `${champions.length} champions from the archived Finals games, ${archive.seasons[0]} to ${archive.seasons.at(-1)}; ${file.winners.length} award winners agreed by NBA.com and Wikipedia.`,
+        coverage: `${champions.length} champions from the archived Finals games, ${archive.seasons[0]} to ${champions[0]?.season}; ${file.winners.length} award winners agreed by NBA.com and Wikipedia.`,
         warnings: [
           'Award winners appear only when NBA.com and Wikipedia agree on player and season; anything else is listed under the notes, not guessed.',
         ],

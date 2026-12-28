@@ -139,7 +139,9 @@ export function LiquidVersus() {
     function tick(time: number) {
       frame = 0;
       if (!visible || document.hidden) return;
-      const elapsed = Math.min(0.05, (time - (lastTime || time - 16.67)) / 1000);
+      // The liquid follows the clock, not the frame count: a busy device draws fewer frames but
+      // settles just as soon. Each step stays at 1/120 s or less, so a long frame is still stable.
+      const elapsed = Math.min(1, (time - (lastTime || time - 16.67)) / 1000);
       lastTime = time;
       const steps = Math.max(1, Math.ceil(elapsed * 120));
       for (let i = 0; i < steps; i++) model.step(elapsed / steps);

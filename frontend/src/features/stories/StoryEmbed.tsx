@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import {
+  LeagueSeriesFilmRoomResponseSchema,
+  LeagueTeamSeasonResponseSchema,
   PlayoffSeriesFilmRoomResponseSchema,
   RecordedPlayerComparisonResponseSchema,
   RecordedSimilarityResponseSchema,
@@ -8,6 +10,7 @@ import {
   ShotResponseSchema,
   WorkbenchResponseSchema,
   type DataProvenance,
+  type LeagueProvenance,
 } from '@nba-performance-explorer/contracts';
 import type { ReactNode } from 'react';
 
@@ -17,16 +20,20 @@ import { formatValue } from '../workbench/workbench-config';
 import { SIM_LABEL } from '../similarity/similarity-config';
 import { embedPlan } from './embed-plan';
 import { paced } from './embed-pacing';
+import { courtNames, describeFilters, scopeName } from '../shot-archive/shot-names';
+import { seasonDisplay } from '../league/league-api';
 import { describeRegion } from '../shot-archive/shot-region';
 import { Tape } from '../../ui/Tape';
 
 const PARSE = {
   series: PlayoffSeriesFilmRoomResponseSchema.parse,
+  'league-series': LeagueSeriesFilmRoomResponseSchema.parse,
   comparison: RecordedPlayerComparisonResponseSchema.parse,
   similarity: RecordedSimilarityResponseSchema.parse,
   workbench: WorkbenchResponseSchema.parse,
   shots: ShotResponseSchema.parse,
   'team-season': RecordedTeamSeasonResponseSchema.parse,
+  'league-team-season': LeagueTeamSeasonResponseSchema.parse,
 };
 
 /**
@@ -89,22 +96,30 @@ export function StoryEmbed({ path }: { path: string }) {
   const data = query.data as never;
   return (
     <figure className="story-embed">
-      {plan.kind === 'series' ? <SeriesSummary data={data} /> : null}
+      {plan.kind === 'series' || plan.kind === 'league-series' ? (
+        <SeriesSummary data={data} />
+      ) : null}
       {plan.kind === 'comparison' ? <ComparisonSummary data={data} /> : null}
       {plan.kind === 'similarity' ? <SimilaritySummary data={data} /> : null}
       {plan.kind === 'workbench' ? <WorkbenchSummary data={data} /> : null}
-      {plan.kind === 'shots' ? <ShotSummary data={data} /> : null}
-      {plan.kind === 'team-season' ? <TeamSeasonSummary data={data} /> : null}
+      {plan.kind === 'shots' ? <ShotSummary data={data} path={path} /> : null}
+      {plan.kind === 'team-season' || plan.kind === 'league-team-season' ? (
+        <TeamSeasonSummary data={data} />
+      ) : null}
       <figcaption className="story-embed__cap">
         <Tape code="LIVE FROM THE TOOL" variant="derived" />
-        <SourceLine provenance={(data as { provenance: DataProvenance }).provenance} />
+        <SourceLine
+          provenance={
+            (data as { provenance: DataProvenance | LeagueProvenance }).provenance
+          }
+        />
         {open}
       </figcaption>
     </figure>
   );
 }
 
-function SourceLine({ provenance }: { provenance: DataProvenance }) {
+function SourceLine({ provenance }: { provenance: DataProvenance | LeagueProvenance }) {
   return (
     <span className="story-embed__src">
       {provenance.source === 'fixture' ? 'Demo fixtures, not NBA results · ' : ''}
@@ -126,14 +141,19 @@ function Grid({ cells }: { cells: [string, ReactNode][] }) {
   );
 }
 
-function SeriesSummary({ data }: { data: ReturnType<typeof PARSE.series> }) {
+function SeriesSummary({
+  data,
+}: {
+  data: ReturnType<typeof PARSE.series> | ReturnType<(typeof PARSE)['league-series']>;
+}) {
   const { series, analysis } = data;
   const [a, b] = series.teams;
   const max = Math.max(...analysis.games.map((g) => Math.abs(g.margin)), 1);
   return (
     <>
       <p className="story-embed__head">
-        {a.abbreviation} {series.wins[0]}–{series.wins[1]} {b.abbreviation} ·{' '}
+        {data.season.replace('-', '–')} · {a.abbreviation} {series.wins[0]}–
+        {series.wins[1]} {b.abbreviation} ·{' '}
         {series.winner
           ? `${series.winner.name} won in ${series.games.length}`
           : 'undecided in the record'}
@@ -169,7 +189,12 @@ function SeriesSummary({ data }: { data: ReturnType<typeof PARSE.series> }) {
           ],
           ['Closest game', `${analysis.closest.margin} pts`],
           ['Largest margin', `${analysis.largest.margin} pts`],
-          ['Won after trailing at Q3', String(analysis.comebacksAfterThree)],
+          [
+            'Won after trailing at Q3',
+            analysis.comebacksAfterThree === null
+              ? '—'
+              : String(analysis.comebacksAfterThree),
+          ],
         ]}
       />
     </>
@@ -251,20 +276,42 @@ function WorkbenchSummary({ data }: { data: ReturnType<typeof PARSE.workbench> }
   );
 }
 
-function ShotSummary({ data }: { data: ReturnType<typeof PARSE.shots> }) {
+function ShotSummary({
+  data,
+  path,
+}: {
+  data: ReturnType<typeof PARSE.shots>;
+  path: string;
+}) {
+  const names = courtNames(data.groups);
+  const params = new URLSearchParams(path.split('?')[1] ?? '');
+  // The numbers mean nothing without the filters that made them.
+  const filters = [
+    describeFilters(params),
+    params.get('team') ? data.groups[0]?.teams.map((t) => t.name).join(', ') : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const [a, b] = data.groups;
+  const sameSeason = !a || !b || (a.season === b.season && a.scope === b.scope);
   const pct = (v: number | null) => (v === null ? '—' : `${(v * 100).toFixed(1)}%`);
   return (
     <>
       <p className="story-embed__head">
-        {data.filteredAttempts} recorded attempts · partial 2018 playoffs
+        {data.filteredAttempts.toLocaleString('en-US')} attempts
+        {sameSeason
+          ? ` · ${seasonDisplay(data.season)} ${scopeName(data.scope).toLowerCase()}`
+          : ''}
+        {filters ? ` · ${filters}` : ''}
         {data.region ? ` · region ${describeRegion(data.region)}` : ''}
       </p>
-      {data.groups.map((g) => (
-        <div key={g.playerId ?? 'all'}>
-          <h4 className="story-embed__sub">{g.label}</h4>
+      {data.groups.map((g, i) => (
+        <div key={`${g.playerId ?? 'all'}:${g.season}:${g.scope}`}>
+          <h4 className="story-embed__sub">{names[i]}</h4>
           <Grid
             cells={[
-              ['Attempts', String(g.attempts)],
+              ['Attempts', g.attempts.toLocaleString('en-US')],
+              ['Makes', g.makes.toLocaleString('en-US')],
               ['FG', pct(g.fgPercentage)],
               ['eFG', pct(g.efgPercentage)],
               ['Points / attempt', g.pointsPerAttempt?.toFixed(3) ?? '—'],
@@ -279,14 +326,16 @@ function ShotSummary({ data }: { data: ReturnType<typeof PARSE.shots> }) {
 function TeamSeasonSummary({
   data,
 }: {
-  data: ReturnType<(typeof PARSE)['team-season']>;
+  data:
+    | ReturnType<(typeof PARSE)['team-season']>
+    | ReturnType<(typeof PARSE)['league-team-season']>;
 }) {
   const overall = data.splits.find((s) => s.group === 'overall');
   return (
     <>
       <p className="story-embed__head">
-        {data.team.name} · 2023–24 regular season ({data.verifiedGames} of 82 games
-        verified)
+        {data.team.name} · {data.season.replace('-', '–')} regular season (
+        {data.verifiedGames} of {data.games.length} games verified)
       </p>
       <Grid
         cells={[
@@ -295,7 +344,7 @@ function TeamSeasonSummary({
             'Longest win streak',
             data.longestWinStreak ? String(data.longestWinStreak.length) : '—',
           ],
-          ['Conference', data.conference],
+          ['Conference', data.conference ?? '—'],
           ['Points for / game', overall?.pointsFor?.toFixed(1) ?? '—'],
         ]}
       />

@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 
 import { ResearchShell } from '../research/ResearchShell';
 import { fold } from '../../shell/fold';

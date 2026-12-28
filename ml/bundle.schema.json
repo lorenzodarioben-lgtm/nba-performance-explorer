@@ -1,0 +1,668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "snapshot": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{20}$"
+    },
+    "version": {
+      "type": "string",
+      "const": "nba.predictions.v1"
+    },
+    "generated": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "cutoff": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "model": {
+      "type": "string"
+    },
+    "season": {
+      "type": "string"
+    },
+    "through": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "paths": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^00[245]\\d{7}$"
+          },
+          "home": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "away": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "homeWin": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "awayWin": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "elo": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "tip": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "scores": {
+            "type": "object",
+            "properties": {
+              "home": {
+                "type": "object",
+                "properties": {
+                  "mean": {
+                    "type": "number"
+                  },
+                  "interval": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "mean",
+                  "interval"
+                ]
+              },
+              "away": {
+                "type": "object",
+                "properties": {
+                  "mean": {
+                    "type": "number"
+                  },
+                  "interval": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "mean",
+                  "interval"
+                ]
+              },
+              "total": {
+                "type": "object",
+                "properties": {
+                  "mean": {
+                    "type": "number"
+                  },
+                  "interval": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "mean",
+                  "interval"
+                ]
+              },
+              "margin": {
+                "type": "object",
+                "properties": {
+                  "mean": {
+                    "type": "number"
+                  },
+                  "interval": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "mean",
+                  "interval"
+                ]
+              },
+              "level": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "home",
+              "away",
+              "total",
+              "margin",
+              "level"
+            ]
+          },
+          "experimentalHome": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issued": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issued": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                "homeWin": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "tip": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                }
+              },
+              "required": [
+                "issued",
+                "homeWin",
+                "tip"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "home",
+          "away",
+          "homeWin",
+          "awayWin",
+          "elo",
+          "tip",
+          "date",
+          "scores",
+          "experimentalHome",
+          "issued",
+          "history"
+        ]
+      }
+    },
+    "teams": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "wins": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 82
+          },
+          "losses": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 82
+          },
+          "ranks": {
+            "minItems": 15,
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "seeds": {
+            "minItems": 8,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "direct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "playIn": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "topTen": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "playoffs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "semis": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "confFinals": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "finals": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "title": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "champion": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "series": {
+                    "minItems": 21,
+                    "maxItems": 21,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "round": {
+                          "type": "string"
+                        },
+                        "host": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "visitor": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "winner": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "games": {
+                          "minItems": 1,
+                          "maxItems": 7,
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "round",
+                        "host",
+                        "visitor",
+                        "winner",
+                        "games"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "path",
+                  "champion",
+                  "series"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opponents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "team": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "paths": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "givenPlayoffs": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "team",
+                "paths",
+                "givenPlayoffs"
+              ]
+            }
+          },
+          "swing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "game": {
+                    "type": "string",
+                    "pattern": "^00[245]\\d{7}$"
+                  },
+                  "deltaPP": {
+                    "type": "number"
+                  },
+                  "sePP": {
+                    "type": "number"
+                  },
+                  "winN": {
+                    "type": "number"
+                  },
+                  "lossN": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "game",
+                  "deltaPP",
+                  "sePP",
+                  "winN",
+                  "lossN"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "wins",
+          "losses",
+          "ranks",
+          "seeds",
+          "direct",
+          "playIn",
+          "topTen",
+          "playoffs",
+          "semis",
+          "confFinals",
+          "finals",
+          "title",
+          "route",
+          "opponents",
+          "swing"
+        ]
+      }
+    },
+    "bracket": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "champion": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "series": {
+              "minItems": 21,
+              "maxItems": 21,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "round": {
+                    "type": "string"
+                  },
+                  "host": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "visitor": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "winner": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "games": {
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "round",
+                  "host",
+                  "visitor",
+                  "winner",
+                  "games"
+                ]
+              }
+            }
+          },
+          "required": [
+            "path",
+            "champion",
+            "series"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "teams": {
+            "minItems": 2,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "paths": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "winner": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "givenMatch": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "winner",
+                "count",
+                "givenMatch"
+              ]
+            }
+          }
+        },
+        "required": [
+          "teams",
+          "paths",
+          "probability",
+          "results"
+        ]
+      }
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "frozen": {
+          "type": "object",
+          "properties": {}
+        },
+        "scores": {
+          "type": "object",
+          "properties": {}
+        },
+        "live": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "required": [
+        "frozen",
+        "scores",
+        "live"
+      ]
+    }
+  },
+  "required": [
+    "snapshot",
+    "version",
+    "generated",
+    "cutoff",
+    "model",
+    "season",
+    "through",
+    "paths",
+    "games",
+    "teams",
+    "bracket",
+    "series",
+    "performance"
+  ]
+}

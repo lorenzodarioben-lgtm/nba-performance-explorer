@@ -1,8 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
-const evidence =
-  process.env.POLISH_EVIDENCE_DIR ?? 'docs/visual-polish/screenshots/final';
+const evidence = process.env.POLISH_EVIDENCE_DIR ?? 'e2e/.artifacts/evidence/final';
 mkdirSync(evidence, { recursive: true });
 
 test('polished search keeps shortcuts, Escape, keyboard selection and focus', async ({
@@ -143,6 +142,8 @@ test('game and career disclosures show seven rows and retain keyboard expansion'
     await route.fulfill({ response, json: data });
   });
   await page.goto('/players/2544');
+  // Career can load before games; positions below hold only once both tables are there.
+  await expect(page.locator('.rollup')).toHaveCount(2);
   for (const noun of ['games', 'seasons']) {
     const rollup = page.locator('.rollup').nth(noun === 'games' ? 0 : 1);
     const body = rollup.locator('tbody tr:visible');

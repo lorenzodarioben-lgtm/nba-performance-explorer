@@ -1,13 +1,14 @@
-import { ShotDirectorySchema } from '@nba-performance-explorer/contracts';
+import { studioPath, useShotSeasons } from '../shot-archive/ShotChartCard';
+import { seasonDisplay } from '../league/league-api';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
-import { Link, Outlet, useLocation, useParams, useSearchParams } from 'react-router';
+import { Link, Outlet, useLocation, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 
 import { springs, transitions } from '../../motion/tokens';
 import { useMotionAllowed } from '../../motion/MotionPreference';
 import { Icon } from '../../ui/Icon';
-import { fetchResearch } from '../research/api';
 import { fetchPlayerProfile } from '../players/api';
 import { isValidPlayerId } from '../players/usePlayerProfileQuery';
 import { HubContext, type HubIdentity } from './hub-context';
@@ -65,17 +66,6 @@ const ROOMS = [
   { key: 'archive', label: '2023–24', suffix: '/archive' },
 ] as const;
 
-function useShotArchivePlayers() {
-  return useQuery({
-    queryKey: ['research', 'shots', 'directory'],
-    queryFn: ({ signal }) =>
-      fetchResearch('/api/shots/directory', signal, ShotDirectorySchema.parse),
-    staleTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-}
-
 function HubBar({
   playerId,
   identity,
@@ -93,14 +83,19 @@ function HubBar({
   const isOverview = current === 'overview';
   const showBug = Boolean(identity) && !(isOverview && heroInView);
   const season = params.get('season');
-  const shots = useShotArchivePlayers();
-  const shotEntry = shots.data?.players.find((player) => player.id === playerId);
+  const shotSeasons = useShotSeasons(playerId).data?.seasons ?? [];
+  // The season being studied when it has shots, otherwise the newest one that does.
+  const shotEntry = shotSeasons.find((s) => s.season === season) ?? shotSeasons[0];
 
   const hrefFor = (room: (typeof ROOMS)[number]) => {
-    // Season-scoped rooms keep the season being studied; Game research needs one.
+    // Season-scoped rooms keep the season being studied across Overview, Form, Games, Records and Shooting.
     if (
       season &&
-      (room.key === 'form' || room.key === 'games' || room.key === 'shooting')
+      (room.key === 'overview' ||
+        room.key === 'form' ||
+        room.key === 'games' ||
+        room.key === 'records' ||
+        room.key === 'shooting')
     ) {
       return `${base}${room.suffix}?season=${encodeURIComponent(season)}`;
     }
@@ -163,11 +158,17 @@ function HubBar({
             })}
             {shotEntry ? (
               <Link
-                to={`/lab/shots?players=${encodeURIComponent(playerId)}`}
+                to={studioPath({
+                  players: playerId,
+                  season: shotEntry.season,
+                  scope: shotEntry.scope,
+                })}
                 className="hubbar__tab hubbar__tab--out"
               >
                 Shot map
-                <span className="hubbar__tag">2018 PO</span>
+                <span className="hubbar__tag">
+                  {seasonDisplay(shotEntry.season).slice(2)}
+                </span>
                 <Icon name="arrowUpRight" size={13} />
               </Link>
             ) : null}

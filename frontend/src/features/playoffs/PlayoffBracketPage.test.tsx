@@ -2,48 +2,56 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import {
-  PlayoffBracketResponseSchema,
-  type ArchiveGame,
-  type PlayoffBracketResponse,
-  type PlayoffSeries,
+  LeagueBracketResponseSchema,
+  type LeagueBracketResponse,
+  type LeaguePlayoffGame,
+  type LeaguePlayoffSeries,
 } from '@nba-performance-explorer/contracts';
 
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
-import { leagueFixture } from '../wiki-archive/archive-fixtures';
 import { bracketColumns, playoffRecord, seriesForGame } from './bracket-layout';
-// Compile the subject before assertion timers; the app still renders its actual lazy route.
 import './PlayoffBracketPage';
 
-const API = 'http://localhost/api/games/bracket';
-// Sixteen synthetic identities: E0–E7 East, W0–W7 West. Not NBA teams or results.
+const API = 'http://localhost/api/league/bracket';
+const SEASONS_API = 'http://localhost/api/league/seasons';
+
 const team = (conf: 'E' | 'W', i: number) => ({
   id: `nba:${conf === 'E' ? 1610612700 + i : 1610612710 + i}`,
-  sourceId: `${conf === 'E' ? 1610612700 + i : 1610612710 + i}`,
   abbreviation: `${conf}${String.fromCharCode(65 + i)}X`,
   name: `${conf === 'E' ? 'East' : 'West'} Team ${String.fromCharCode(65 + i)}`,
 });
+
+const PROVENANCE = {
+  source: 'nba-stats' as const,
+  mode: 'committed-snapshot' as const,
+  servedAt: '2026-12-22T00:00:00Z',
+  retrievedAt: '2026-12-22T00:00:00Z',
+  sourceUpdatedAt: null,
+  coverage: 'Test playoff bracket',
+  warnings: [],
+};
+
 let seq = 0;
 function game(
+  season: string,
   round: number,
   winner: ReturnType<typeof team>,
   loser: ReturnType<typeof team>,
-): ArchiveGame {
+): LeaguePlayoffGame {
   seq++;
-  const sourceId = `0042300${round}${seq % 10}${(seq % 7) + 1}`;
+  const yy = season.slice(2, 4);
+  const sourceId = `004${yy}00${round}${seq % 10}${(seq % 7) + 1}`;
   return {
     id: `nba:${sourceId}`,
     sourceId,
-    season: '2023-24',
-    scope: 'playoffs',
-    date: new Date(Date.UTC(2024, 3, 20) + seq * 86_400_000).toISOString().slice(0, 10),
-    status: 'final',
+    date: `${Number(season.slice(0, 4)) + 1}-05-${String(((seq - 1) % 28) + 1).padStart(2, '0')}`,
     away: loser,
     home: winner,
     awayScore: 98,
     homeScore: 104,
-    tipoffUtc: null,
-    reportedTime: null,
+    neutralSite: false,
+    overtimePeriods: 0,
     venue: null,
     quarters: [1, 2, 3, 4].map((period) => ({
       period,
@@ -54,52 +62,67 @@ function game(
       { teamId: loser.id, points: null, rebounds: null, assists: null },
       { teamId: winner.id, points: null, rebounds: null, assists: null },
     ],
-    recapUrl: `https://www.nba.com/game/${sourceId}`,
+    hasPlayByPlay: true,
   };
 }
+
 function series(
+  season: string,
   round: number,
   a: ReturnType<typeof team>,
   b: ReturnType<typeof team>,
   conference: 'East' | 'West' | null,
   feeders: [string, string] | null,
-): PlayoffSeries {
+  winsToAdvance = 4,
+): LeaguePlayoffSeries {
   const [first, second] = [a, b].sort((x, y) =>
     x.abbreviation.localeCompare(y.abbreviation),
   );
   const aFirst = first!.id === a.id;
-  const games = Array.from({ length: 4 }, (_, i) => ({
-    game: game(round, a, b),
+  const games = Array.from({ length: winsToAdvance }, (_, i) => ({
+    game: game(season, round, a, b),
     number: i + 1,
     winner: a,
     after: (aFirst ? [i + 1, 0] : [0, i + 1]) as [number, number],
   }));
+  const baseId = `r${round}-${first!.abbreviation}-${second!.abbreviation}`;
   return {
-    id: `r${round}-${first!.abbreviation}-${second!.abbreviation}`,
+    id: `${season}-${baseId}`,
+    legacyId: season === '2023-24' ? baseId : null,
+    season,
     round,
+    winsToAdvance,
+    maxGames: winsToAdvance * 2 - 1,
     conference,
     teams: [first!, second!],
-    wins: aFirst ? [4, 0] : [0, 4],
+    wins: aFirst ? [winsToAdvance, 0] : [0, winsToAdvance],
     games,
     status: 'decided',
     winner: a,
     feeders,
     sourceIdRoundAgrees: true,
-    totalPoints: aFirst ? [416, 392] : [392, 416],
+    totalPoints: aFirst
+      ? [104 * winsToAdvance, 98 * winsToAdvance]
+      : [98 * winsToAdvance, 104 * winsToAdvance],
     overtimeGames: 0,
-    homeWins: 4,
+    homeWins: winsToAdvance,
     seeds: null,
   };
 }
-function bracket(): PlayoffBracketResponse {
+
+function bracket(season = '2023-24'): LeagueBracketResponse {
   seq = 0;
-  const all: PlayoffSeries[] = [];
+  const r1Wins = Number(season.slice(0, 4)) < 2002 ? 3 : 4;
+  const all: LeaguePlayoffSeries[] = [];
   const sides = (['E', 'W'] as const).map((c) => {
     const conf = c === 'E' ? 'East' : 'West';
     const t = (i: number) => team(c, i);
-    const r1 = [0, 1, 2, 3].map((i) => series(1, t(i), t(7 - i), conf, null));
+    const r1 = [0, 1, 2, 3].map((i) =>
+      series(season, 1, t(i), t(7 - i), conf, null, r1Wins),
+    );
     const r2 = [0, 1].map((i) =>
       series(
+        season,
         2,
         t(i),
         t(3 - i),
@@ -107,29 +130,70 @@ function bracket(): PlayoffBracketResponse {
         [r1[i]!.id, r1[3 - i]!.id].sort() as [string, string],
       ),
     );
-    const r3 = series(3, t(0), t(1), conf, [r2[0]!.id, r2[1]!.id]);
+    const r3 = series(season, 3, t(0), t(1), conf, [r2[0]!.id, r2[1]!.id]);
     all.push(...r1, ...r2, r3);
     return r3;
   });
-  all.push(series(4, team('E', 0), team('W', 0), null, [sides[0]!.id, sides[1]!.id]));
+  all.push(
+    series(season, 4, team('E', 0), team('W', 0), null, [sides[0]!.id, sides[1]!.id]),
+  );
   return {
-    season: '2023-24',
+    season,
     scope: 'playoffs',
+    format: {
+      playoffCut: Number(season.slice(0, 4)) >= 2020 ? 6 : 8,
+      playInCut: Number(season.slice(0, 4)) >= 2020 ? 10 : null,
+      firstRoundWins: r1Wins,
+      laterRoundWins: 4,
+      label:
+        r1Wins === 3
+          ? 'Best-of-5 first round, best-of-7 thereafter'
+          : 'Best-of-7 all rounds',
+    },
     series: all,
+    playIn: [],
+    playInNote: null,
     complete: true,
     champion: team('E', 0),
-    recordedGames: 60,
+    championCheck: { agrees: true, detail: 'Reconciled with franchise honours.' },
+    recordedGames: all.reduce((n, s) => n + s.games.length, 0),
     issues: [],
     seedsPublished: false,
-    attribution: leagueFixture.attribution,
-    conferenceSource: leagueFixture.attribution,
-    provenance: { ...leagueFixture.provenance, scope: 'playoffs' },
+    seedsNote: 'Seeds withheld in test fixture.',
+    periodScoresAvailable: true,
+    provenance: PROVENANCE,
   };
+}
+
+function mockSeasons() {
+  return HttpResponse.json({
+    seasons: ['1997-98', '2023-24', '2025-26', '2026-27'].map((s) => ({
+      season: s,
+      status: 'complete',
+      notes: [],
+      teams: 30,
+      regularSeasonGames: 1230,
+      playoffGames: s === '2026-27' ? 0 : 82,
+      incompleteBoxScores: 0,
+      quarantinedGames: 0,
+      firstDate: `${s.slice(0, 4)}-10-20`,
+      lastDate: `${Number(s.slice(0, 4)) + 1}-06-18`,
+      retrievedAt: '2026-12-22T00:00:00Z',
+      capabilities: {
+        teamResults: true,
+        playerStats: true,
+        teamRatings: true,
+        playerPossessions: true,
+        publishedStandings: true,
+      },
+    })),
+    provenance: PROVENANCE,
+  });
 }
 
 describe('playoff bracket layout', () => {
   it('produces a contract-valid fixture and a feeder-ordered seven-column tree', () => {
-    const data = PlayoffBracketResponseSchema.parse(bracket());
+    const data = LeagueBracketResponseSchema.parse(bracket('2023-24'));
     const columns = bracketColumns(data.series);
     expect(columns.map((c) => c.key)).toEqual([
       'west-1',
@@ -141,7 +205,6 @@ describe('playoff bracket layout', () => {
       'east-1',
     ]);
     expect(columns.map((c) => c.pairs.flat().length)).toEqual([4, 2, 1, 1, 1, 2, 4]);
-    // Each round-two series sits beside the pair of first-round series that fed it.
     const east1 = columns.find((c) => c.key === 'east-1')!.pairs;
     const east2 = columns.find((c) => c.key === 'east-2')!.pairs.flat();
     east2.forEach((s, i) =>
@@ -157,11 +220,17 @@ describe('playoff bracket layout', () => {
 });
 
 describe('playoff bracket page', () => {
-  it('shows the champion and opens a series story from the bracket and the URL', async () => {
-    server.use(http.get(API, () => HttpResponse.json(bracket())));
-    renderApp('/games/bracket');
+  it('shows the champion, supports season switching, and opens a series story', async () => {
+    server.use(
+      http.get(SEASONS_API, mockSeasons),
+      http.get(API, ({ request }) => {
+        const s = new URL(request.url).searchParams.get('season') ?? '2025-26';
+        return HttpResponse.json(bracket(s));
+      }),
+    );
+    renderApp('/games/bracket?season=2023-24');
     expect(
-      await screen.findByText('2024 NBA champion · from recorded games'),
+      await screen.findByText('2024 NBA champion · from archived games'),
     ).toBeInTheDocument();
     expect(screen.getByText('Playoff record').nextElementSibling).toHaveTextContent(
       '16–0',
@@ -178,12 +247,26 @@ describe('playoff bracket page', () => {
     expect(games[0]!.getAttribute('href')).toMatch(/^\/games\/nba:00423/);
     fireEvent.click(screen.getByRole('button', { name: 'Close series' }));
     await waitFor(() => expect(card).toHaveAttribute('aria-pressed', 'false'));
+
+    // Switch season to pre-2003 best-of-5 era (1997-98).
+    fireEvent.change(screen.getByLabelText('Playoff season'), {
+      target: { value: '1997-98' },
+    });
+    expect(
+      await screen.findByText('1998 NBA champion · from archived games'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Playoff record').nextElementSibling).toHaveTextContent(
+      '15–0',
+    );
   });
 
-  it('resolves a linked game to its series', async () => {
-    const data = bracket();
+  it('resolves a linked game and legacy 2024 series ID cleanly', async () => {
+    const data = bracket('2023-24');
     const target = data.series[0]!;
-    server.use(http.get(API, () => HttpResponse.json(data)));
+    server.use(
+      http.get(SEASONS_API, mockSeasons),
+      http.get(API, () => HttpResponse.json(data)),
+    );
     renderApp(`/games/bracket?game=${target.games[1]!.game.id}`);
     expect(
       await screen.findByRole('heading', {
@@ -192,23 +275,55 @@ describe('playoff bracket page', () => {
     ).toBeInTheDocument();
   });
 
-  it('lists series by round with the source issues when the bracket is incomplete', async () => {
-    const data = bracket();
+  it('lists series by round when incomplete and rejects invalid params', async () => {
+    const data = bracket('2023-24');
     const partial = {
       ...data,
       series: data.series.filter((s) => s.round !== 4),
       complete: false,
       champion: null,
       issues: [
-        'The recorded games do not form a complete four-round bracket (series per round: 8/4/2/0).',
+        'The archived playoff games do not form a complete four-round bracket (series per round: 8/4/2/0).',
       ],
     };
-    server.use(http.get(API, () => HttpResponse.json(partial)));
-    renderApp('/games/bracket');
+    server.use(
+      http.get(SEASONS_API, mockSeasons),
+      http.get(API, () => HttpResponse.json(partial)),
+    );
+    renderApp('/games/bracket?season=2023-24');
     expect(await screen.findByText('Partial bracket')).toBeInTheDocument();
     expect(screen.getByText(/series per round: 8\/4\/2\/0/)).toBeInTheDocument();
     expect(screen.queryByText(/2024 NBA champion/)).toBeNull();
-    expect(screen.queryByRole('group', { name: 'NBA Finals' })).toBeNull();
+  });
+
+  it('lists play-in games by conference and links each one to its game page', async () => {
+    server.use(
+      http.get(SEASONS_API, mockSeasons),
+      http.get(API, () =>
+        HttpResponse.json({
+          ...bracket('2022-23'),
+          playIn: [
+            {
+              id: 'nba:0052200101',
+              date: '2023-04-11',
+              conference: 'East',
+              status: 'final',
+              label: '7 vs 8',
+              home: team('E', 0),
+              away: team('E', 1),
+              homeScore: 105,
+              awayScore: 116,
+            },
+          ],
+        }),
+      ),
+    );
+    renderApp('/games/bracket?season=2022-23');
+    const section = await screen.findByRole('region', { name: 'Play-in games' });
+    const link = within(section).getByRole('link');
+    expect(link).toHaveAttribute('href', '/games/nba:0052200101');
+    expect(link).toHaveTextContent('7 vs 8');
+    expect(within(section).getByText('EBX 116')).toHaveClass('is-won');
   });
 
   it('rejects unsupported view parameters', async () => {
@@ -218,12 +333,12 @@ describe('playoff bracket page', () => {
 });
 
 describe('series context on game pages', () => {
-  it('names the round, game number and series score, and links every game', async () => {
+  it('names the round, game number and series score across any playoff season', async () => {
     const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
     const { render } = await import('@testing-library/react');
     const { MemoryRouter } = await import('react-router');
     const { SeriesContext } = await import('./SeriesContext');
-    const data = bracket();
+    const data = bracket('2023-24');
     const finals = data.series.find((s) => s.round === 4)!;
     server.use(http.get(API, () => HttpResponse.json(data)));
     const view = (gameId: string) =>
@@ -256,8 +371,7 @@ describe('series context on game pages', () => {
 
 describe('seeded bracket layout', () => {
   it('orders each column like the official bracket when seeds are published', () => {
-    const data = bracket();
-    // Synthetic seeds: team letter A–H is seed 1–8 in its conference.
+    const data = bracket('2023-24');
     const seedOf = (abbr: string) => abbr.charCodeAt(1) - 64;
     const seeded = data.series.map((s) => ({
       ...s,

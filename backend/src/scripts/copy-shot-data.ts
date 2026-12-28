@@ -7,16 +7,23 @@ const sourceRoot = new URL(
 );
 const files = [
   'shot-archive/shot-events.csv',
+  'shot-archive/finals-2018.csv',
   'shot-archive/league-zone-averages.json',
   'lineup-study/lineup-study-snapshot.json',
   // The league archive: its index pins every file's digest, so copy the bytes unchanged.
   ...readdirSync(new URL('league/data/', sourceRoot))
     .filter((name) =>
-      /^((extras-)?index\.json|honours\.json|franchises\.json\.gz|\d{4}-\d{2}\.(summary|games|rosters)\.json\.gz)$/.test(
+      /^((extras-)?index\.json|honours\.json|(franchises|postseason)\.json\.gz|\d{4}-\d{2}\.(summary|games|rosters)\.json\.gz)$/.test(
         name,
       ),
     )
     .map((name) => `league/data/${name}`),
+  // The event archive (shots, play-by-play, lineup stints): its index pins every file too.
+  ...readdirSync(new URL('event-archive/data/', sourceRoot))
+    .filter((name) =>
+      /^(index\.json|players\.index|\d{4}-\d{2}\.(shots|plays|stints))$/.test(name),
+    )
+    .map((name) => `event-archive/data/${name}`),
 ];
 for (const path of files) {
   const source = new URL(path, sourceRoot);

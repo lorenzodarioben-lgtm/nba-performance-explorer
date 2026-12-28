@@ -57,3 +57,11 @@ export const newestFirst = <T extends { season: string }>(list: readonly T[]) =>
   [...list].sort((a, b) => b.season.localeCompare(a.season));
 
 export const seasonDisplay = (season: string) => season.replace('-', '–');
+
+/** NBA seasons end in June (2019–20 and 2020–21 ran later and are long over). */
+export const seasonOver = (season: string, now = new Date()) =>
+  now >= new Date(Date.UTC(Number(season.slice(0, 4)) + 1, 6, 1));
+
+/** A season name that says when its figures can still change. */
+export const seasonSoFar = (season: string, now = new Date()) =>
+  seasonOver(season, now) ? seasonDisplay(season) : `${seasonDisplay(season)}, so far`;

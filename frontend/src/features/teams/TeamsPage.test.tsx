@@ -13,14 +13,6 @@ const team = {
   abbreviation: 'GSW',
   name: 'Golden State Warriors',
 };
-const leagueAttribution = {
-  title: '2023–24 Golden State Warriors season',
-  revision: 1,
-  url: 'https://en.wikipedia.org/w/index.php?oldid=1',
-  license: 'CC BY-SA 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-  adapted: true,
-};
 const provenance = {
   source: 'nba-api-static',
   servedAt: '2026-10-13T16:00:00.000Z',
@@ -52,6 +44,33 @@ describe('team pages', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Find teams' }));
     await waitFor(() => expect(search).toBe('GSW'));
   });
+  it('sums up the season the visitor chose, not another one', async () => {
+    const asked: (string | null)[] = [];
+    server.use(
+      http.get('http://localhost/api/teams/:teamId', () =>
+        HttpResponse.json({
+          team,
+          provenance,
+          availability: {
+            roster: false,
+            schedule: false,
+            statistics: false,
+            reason: 'No rights-cleared season source.',
+          },
+        }),
+      ),
+      http.get('http://localhost/api/league/team-season', ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('season'));
+        return HttpResponse.json(
+          { error: { code: 'X', message: 'x' } },
+          { status: 503 },
+        );
+      }),
+    );
+    renderApp('/teams/nba:1610612744?season=1997-98');
+    await waitFor(() => expect(asked).toContain('1997-98'));
+    expect(asked.every((s) => s === '1997-98')).toBe(true);
+  });
   it('discloses missing rosters/schedules instead of rendering fake records', async () => {
     server.use(
       http.get('http://localhost/api/teams/:teamId', () =>
@@ -69,7 +88,7 @@ describe('team pages', () => {
     );
     renderApp('/teams/nba:1610612744');
     await screen.findByRole('heading', { name: team.name, level: 1 });
-    expect(screen.getByText('Live season data unavailable')).toBeInTheDocument();
+    expect(screen.getByText('Season intelligence')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save to My NBA' })).toBeInTheDocument();
   });
   it('handles empty matches and source failures', async () => {
@@ -97,75 +116,59 @@ describe('team pages', () => {
 describe('team wall records', () => {
   const directory = { teams: [team], provenance };
   const rankings = {
-    season: '2023-24',
-    scope: 'regular-season',
-    officialStandings: false,
-    metric: 'winPercentage',
-    order: 'desc',
-    minGames: 1,
-    completeOnly: false,
-    conference: null,
-    rows: [
+    season: '2026-27',
+    basis: 'published',
+    conferences: [
       {
-        team,
         conference: 'West',
-        observedGames: 82,
-        wins: 46,
-        losses: 36,
-        completeSeason: true,
-        missingGameIds: [],
-        winPercentage: 46 / 82,
-        pointsPerGame: 117.8,
-        opponentPointsPerGame: 115.2,
-        finalMarginPerGame: 2.6,
-        home: { games: 41, wins: 21, losses: 20 },
-        away: { games: 41, wins: 25, losses: 16 },
-        lastTen: {
-          expectedGames: 10,
-          observedGames: 10,
-          complete: true,
-          wins: 7,
-          losses: 3,
-          from: '2024-03-25',
-          to: '2024-04-14',
-        },
-        streak: { kind: 'L', length: 1, through: '2024-04-14' },
-        source: leagueAttribution,
-        rank: 12,
-        value: 46 / 82,
+        rows: [
+          {
+            team: { id: team.id, name: team.name, abbreviation: team.abbreviation },
+            rank: 3,
+            wins: 18,
+            losses: 9,
+            winPercentage: 18 / 27,
+            gamesBehind: 2,
+            division: null,
+            home: null,
+            road: null,
+            lastTen: null,
+            streak: null,
+            clinch: null,
+          },
+        ],
       },
     ],
-    rankingPopulation: 30,
-    belowMinimumTeams: 0,
-    incompleteExcludedTeams: 0,
-    missingMetricTeams: 0,
-    reconciledGames: 1219,
-    quarantinedGameIds: [],
-    snapshotCreatedAt: '2026-10-13T22:00:00.000Z',
-    attributions: Array.from({ length: 30 }, () => leagueAttribution),
-    conferenceSource: leagueAttribution,
-    provenance: { ...provenance, source: 'wikipedia', scope: 'regular-season' },
+    resultsAgreement: null,
+    provenance: {
+      source: 'nba-stats',
+      mode: 'live',
+      servedAt: provenance.servedAt,
+      retrievedAt: provenance.servedAt,
+      sourceUpdatedAt: null,
+      coverage: 'Current standings',
+      warnings: [],
+    },
   };
-
-  it('adds each recorded 2023–24 record to its plate and its accessible name', async () => {
+  it('adds each 2026-27 record to its plate and its accessible name', async () => {
     server.use(
       http.get('http://localhost/api/teams', () => HttpResponse.json(directory)),
-      http.get('http://localhost/api/recorded/team-rankings', () =>
+      http.get('http://localhost/api/league/standings/current', () =>
         HttpResponse.json(rankings),
       ),
     );
     renderApp('/teams');
     const plate = await screen.findByRole('link', {
-      name: 'Golden State Warriors team hub, recorded 2023–24 record 46–36',
+      name: 'Golden State Warriors team hub, 2026-27 record 18–9',
     });
-    expect(plate).toHaveTextContent('46–36');
+    expect(plate).toHaveTextContent('18–9');
   });
 
-  it('keeps plain plates when the recorded rankings are unavailable', async () => {
+  it('keeps plain plates when the current standings are unavailable', async () => {
     server.use(
       http.get('http://localhost/api/teams', () => HttpResponse.json(directory)),
       http.get(
-        'http://localhost/api/recorded/team-rankings',
+        'http://localhost/api/league/standings/current',
         () => new HttpResponse(null, { status: 503 }),
       ),
     );

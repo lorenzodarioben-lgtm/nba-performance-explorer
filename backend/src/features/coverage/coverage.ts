@@ -1,12 +1,15 @@
+import type { z } from 'zod';
 import {
   CoverageResponseSchema,
+  type CoverageDatasetSchema,
   type CoverageDataset,
   type CoverageResponse,
   type DataSource,
 } from '@nba-performance-explorer/contracts';
 import type { RecordedArchiveProvider } from '../recorded-archive/recorded-provider.js';
 import type { ShotArchiveProvider } from '../shot-archive/shot-provider.js';
-import { shotSource } from '../shot-archive/shot-provider.js';
+import { STUDY_SCOPE, STUDY_SEASON, studySource } from '../shot-archive/shot-sources.js';
+import { EVENT_SCOPES } from '../event-archive/event-manifest.js';
 import type { LineupStudyProvider } from '../lineup-study/lineup-study-provider.js';
 import { archiveSnapshot } from '../wiki-archive/archive-provider.js';
 import { buildPlayoffBracket } from '../wiki-archive/playoff-series.js';
@@ -41,13 +44,210 @@ export interface CoverageInputs {
   archiveMode: 'live' | 'bundled';
 }
 
+const sumBy = <T>(rows: readonly T[], of: (row: T) => number) =>
+  rows.reduce((a, r) => a + of(r), 0);
+const n = (v: number) => v.toLocaleString('en-US');
+
+/**
+ * Shots, play-by-play and lineup stints, from the counts measured when each season was built and
+ * checked against its box scores. The missing records are listed with the season they belong to.
+ */
+function eventDatasets(shots: ShotArchiveProvider): CoverageDataset[] {
+  const { events, league } = shots;
+  const seasons = events.manifest.seasons;
+  if (!seasons.length) return [];
+  const from = seasons[0]!.season,
+    to = seasons.at(-1)!.season;
+  const rows = seasons.flatMap((s) =>
+    EVENT_SCOPES.flatMap((scope) =>
+      s.shotCoverage[scope]
+        ? [
+            {
+              season: s.season,
+              scope,
+              shots: s.shotCoverage[scope],
+              plays: s.playCoverage[scope],
+              stints: s.stintCoverage[scope],
+            },
+          ]
+        : [],
+    ),
+  );
+  const times = seasons.flatMap((s) => s.sources.map((x) => x.retrievedAt));
+  const eligible = sumBy(rows, (r) => r.shots.eligible);
+  const allGames = sumBy(league.seasons, (s) => {
+    const x = league.summary(s).scopes;
+    return x['regular-season'].gameCount + (x.playoffs?.gameCount ?? 0);
+  });
+  const playIn = sumBy(
+    rows.filter((r) => r.scope === 'play-in'),
+    (r) => r.shots.eligible,
+  );
+  const bySeason = (
+    pick: (r: (typeof rows)[number]) => [available: number, total: number],
+  ) =>
+    [...rows].reverse().map((r) => {
+      const [available, total] = pick(r);
+      return { season: r.season, scope: r.scope, available, total };
+    });
+  const early = `Games before 1996–97 (${n(allGames - (eligible - playIn))} archived box scores): NBA.com publishes no shot locations or play-by-play for them, checked with a regular-season and a playoff game from every one of those seasons`;
+  const common = {
+    season: to,
+    seasonFrom: from,
+    scope: 'all' as const,
+    storage: 'committed-with-app' as const,
+    ...span(times),
+    sourceUpdatedAt: null,
+  };
+  const attempts = sumBy(rows, (r) => r.shots.attempts);
+  const withShots = sumBy(rows, (r) => r.shots.withShots);
+  const reconciled = sumBy(rows, (r) => r.shots.reconciled);
+  const located = sumBy(rows, (r) => r.shots.located);
+  const atRim = sumBy(rows, (r) => r.shots.atRim);
+  const plays = sumBy(rows, (r) => r.plays?.withPlays ?? 0);
+  const finals = sumBy(rows, (r) => r.plays?.finalMatches ?? 0);
+  const verified = sumBy(rows, (r) => r.stints?.verified ?? 0);
+  const lineupGames = sumBy(rows, (r) => r.stints?.eligible ?? 0);
+  const study = events.entry(STUDY_SEASON)?.shotCoverage[STUDY_SCOPE];
+  return [
+    {
+      ...common,
+      id: 'shots',
+      title: 'Shot locations',
+      completeness: withShots === eligible ? 'complete-scope' : 'partial-scope',
+      completenessNote: `${n(withShots)} of ${n(eligible)} games since ${from} have shots. In ${n(reconciled)} every player’s attempts, makes and threes equal the box score.`,
+      source: {
+        name: 'NBA.com shot charts, compiled by Vladislav Shufinskiy; the current season read from NBA.com',
+        url: 'https://github.com/shufinskiy/nba_data',
+        licence: 'Apache-2.0 (compiled files)',
+        licenceUrl: 'https://github.com/shufinskiy/nba_data/blob/main/LICENSE',
+        version: null,
+      },
+      counts: [
+        { label: 'Field-goal attempts', value: attempts },
+        { label: 'Games', value: withShots },
+        { label: 'Games equal to the box score', value: reconciled },
+        {
+          label: 'Attempts restored from play-by-play',
+          value: sumBy(rows, (r) => r.shots.recovered),
+        },
+      ],
+      fields: [
+        {
+          field: 'coordinates',
+          label: 'Measured court spot',
+          available: located,
+          total: attempts,
+          note: `${n(atRim)} more are layups, dunks and tips NBA.com files at the basket without a spot.`,
+        },
+      ],
+      unavailable: [early, 'Free throws have no location', 'Defender and shot clock'],
+      bySeason: bySeason((r) => [r.shots.reconciled, r.shots.eligible]),
+      bySeasonLabel: 'Games whose shots equal every box score',
+      tools: [
+        { label: 'Shot studio', to: `/lab/shots?season=${to}&scope=regular-season` },
+        { label: 'Game shooting', to: '/games/shooting' },
+      ],
+    },
+    {
+      ...common,
+      id: 'play-by-play',
+      title: 'Play-by-play',
+      completeness: plays === eligible ? 'complete-scope' : 'partial-scope',
+      completenessNote: `${n(plays)} of ${n(eligible)} games since ${from}. In ${n(finals)} the plays end on the official final score.`,
+      source: {
+        name: 'NBA.com play-by-play, compiled by Vladislav Shufinskiy; missing games read from NBA.com',
+        url: 'https://github.com/shufinskiy/nba_data',
+        licence: 'Apache-2.0 (compiled files)',
+        licenceUrl: 'https://github.com/shufinskiy/nba_data/blob/main/LICENSE',
+        version: null,
+      },
+      counts: [
+        { label: 'Plays', value: sumBy(rows, (r) => r.plays?.events ?? 0) },
+        { label: 'Games', value: plays },
+        { label: 'Games ending on the official score', value: finals },
+      ],
+      fields: [],
+      unavailable: [early],
+      bySeason: bySeason((r) => [r.plays?.finalMatches ?? 0, r.shots.eligible]),
+      bySeasonLabel: 'Games whose plays reach the official final',
+      tools: [{ label: 'Games', to: '/games' }],
+    },
+    {
+      ...common,
+      id: 'lineups',
+      title: 'Five-player lineups',
+      completeness: verified === lineupGames ? 'complete-scope' : 'partial-scope',
+      completenessNote: `${n(verified)} of ${n(lineupGames)} games since ${from} passed every check: five a side throughout, no gaps, minutes and points equal to the box score. The rest are left out, not guessed.`,
+      source: {
+        name: 'Lineup stints reconstructed from NBA.com play-by-play by Ramiro Bentes',
+        url: 'https://github.com/ramirobentes/nba_pbp_data',
+        licence: 'No licence stated',
+        licenceUrl: null,
+        version: null,
+      },
+      counts: [
+        { label: 'Stints', value: sumBy(rows, (r) => r.stints?.stints ?? 0) },
+        { label: 'Games', value: verified },
+      ],
+      fields: [],
+      unavailable: [early],
+      bySeason: bySeason((r) => [r.stints?.verified ?? 0, r.stints?.eligible ?? 0]),
+      bySeasonLabel: 'Games with verified lineups',
+      tools: [{ label: 'Lineups', to: `/lab/lineups/nba?season=${to}` }],
+    },
+    ...(study
+      ? [
+          {
+            id: 'shots-2018' as const,
+            title: '2018 playoff shot study',
+            season: STUDY_SEASON,
+            seasonFrom: null,
+            scope: 'playoffs' as const,
+            completeness: 'complete-scope' as const,
+            completenessNote: `The studio’s original study: all ${study.withShots} games, 14 April to 8 June 2018. Its rows equal NBA.com’s shot by shot.`,
+            storage: 'committed-with-app' as const,
+            source: {
+              name: `${studySource.title} by ${studySource.creator} (Kaggle), with Finals Games 3 and 4 from NBA.com`,
+              url: studySource.url,
+              licence: 'CC0 for the first 80 games',
+              licenceUrl: studySource.licenceUrl,
+              version: `version 1, sha256 ${studySource.sha256.slice(0, 12)}…`,
+            },
+            ...span(studySource.files.map((f) => f.retrievedAt)),
+            sourceUpdatedAt: '2018-06-06T22:04:48.633Z',
+            counts: [
+              { label: 'Field-goal attempts', value: study.attempts },
+              { label: 'Games', value: study.withShots },
+            ],
+            fields: [
+              {
+                field: 'coordinates',
+                label: 'Measured court spot',
+                available: study.located,
+                total: study.attempts,
+                note: null,
+              },
+            ],
+            unavailable: ['Free throws have no location', 'Defender and shot clock'],
+            bySeason: [],
+            bySeasonLabel: null,
+            tools: [
+              { label: 'Shot studio', to: '/lab/shots?season=2017-18&scope=playoffs' },
+            ],
+          },
+        ]
+      : []),
+  ];
+}
+
 /**
  * Coverage of every committed dataset, measured from the data the tools read: counts, the share
  * of records with each field, revisions and retrieval times. A dataset whose provider is
  * disabled on this server is simply absent.
  */
 export function buildCoverage(inputs: CoverageInputs): CoverageResponse {
-  const datasets: CoverageDataset[] = [];
+  const datasets: z.input<typeof CoverageDatasetSchema>[] = [];
   if (inputs.recorded) {
     const data = inputs.recorded.dataset;
     const regular = data.snapshots.flatMap((s) => s.statistics['regular-season']);
@@ -148,7 +348,10 @@ export function buildCoverage(inputs: CoverageInputs): CoverageResponse {
       field('gamesBehind', 'Games behind (as published)', league.standings, (r: { gamesBehind: number | null }) => r.gamesBehind !== null, null),
     ],
     unavailable: ['Division standings', 'Official tie-breaker detail'],
-    tools: [{ label: 'Standings', to: '/standings' }, { label: 'Leaders', to: '/leaders' }],
+    tools: [
+      { label: 'Wikipedia standings', to: '/standings/wikipedia' },
+      { label: 'Wikipedia leaders', to: '/leaders/wikipedia' },
+    ],
   });
   const playoffs = snapshot.playoffs;
   const bracket = buildPlayoffBracket(
@@ -195,51 +398,12 @@ export function buildCoverage(inputs: CoverageInputs): CoverageResponse {
       'UTC tip-off times',
     ],
     tools: [
-      { label: 'Bracket', to: '/games/bracket' },
+      { label: 'Bracket', to: '/games/bracket?season=2023-24' },
       { label: 'Finals film room', to: '/games/series/r4-BOS-DAL' },
-      { label: 'Playoff games', to: '/games' },
+      { label: 'Recorded playoff games', to: '/games/recorded' },
     ],
   });
-  if (inputs.shots) {
-    const shots = inputs.shots.shots;
-    const dates = shots.map((s) => s.date).sort();
-    datasets.push({
-      id: 'shots-2018',
-      title: '2018 playoff shot locations',
-      season: '2017-18',
-      scope: 'playoffs',
-      completeness: 'partial-scope',
-      completenessNote: `${inputs.shots.directory.games.length} games from ${dates[0]} to ${dates.at(-1)}: the archive ends before the playoffs finished and covers ${inputs.shots.directory.teams.length} teams.`,
-      storage: 'committed-with-app',
-      source: {
-        name: `${shotSource.title} by ${shotSource.creator} (Kaggle)`,
-        url: shotSource.url,
-        licence: shotSource.licence,
-        licenceUrl: shotSource.licenceUrl,
-        version: `version ${shotSource.version}, sha256 ${shotSource.sha256.slice(0, 12)}…`,
-      },
-      retrievedFrom: shotSource.retrievedAt,
-      retrievedTo: shotSource.retrievedAt,
-      sourceUpdatedAt: shotSource.sourceUpdatedAt,
-      counts: [
-        { label: 'Field-goal attempts', value: shots.length },
-        { label: 'Games', value: inputs.shots.directory.games.length },
-        { label: 'Players', value: inputs.shots.directory.players.length },
-        { label: 'Teams', value: inputs.shots.directory.teams.length },
-      ],
-      fields: [
-        field('coordinates', 'Court coordinates', shots, (s: { x: number | null; y: number | null }) => s.x !== null && s.y !== null),
-        field('zone', 'Source shot zone', shots, (s: { zone: string }) => Boolean(s.zone)),
-        field('distanceFeet', 'Shot distance', shots, (s: { distanceFeet: number }) => Number.isFinite(s.distanceFeet)),
-      ],
-      unavailable: [
-        'Free throws (the archive holds field goals only)',
-        'Shot events for Finals Games 3 and 4 (NBA.com’s league zone baseline covers all 82 games)',
-        'Defender and shot-clock context',
-      ],
-      tools: [{ label: 'Shot studio', to: '/lab/shots' }, { label: 'Game shooting', to: '/games/shooting' }],
-    });
-  }
+  if (inputs.shots) datasets.push(...eventDatasets(inputs.shots));
   if (inputs.lineups) {
     const d = inputs.lineups.data;
     datasets.push({

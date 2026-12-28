@@ -1,12 +1,14 @@
+import { OutlookLink } from '../predictions/Entry';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   CanonicalTeamIdSchema,
-  RecordedTeamRankingsResponseSchema,
+  LeagueSeasonLabelSchema,
+  LeagueStandingsResponseSchema,
   TeamDetailResponseSchema,
   TeamDirectoryResponseSchema,
 } from '@nba-performance-explorer/contracts';
-
 import { fetchResearch } from '../research/api';
 import {
   QueryFeedback,
@@ -19,9 +21,23 @@ import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { TeamArchivePanel } from '../wiki-archive/TeamArchivePanel';
 import { LeagueTeamSections } from '../league/LeagueTeamSections';
 import { TeamSeasonArchivePanel } from '../wiki-archive/TeamSeasonArchivePanel';
-import { Stagger, StaggerItem } from '../../motion/choreography';
 import { TeamSeasonGlance } from '../team-season/TeamSeasonGlance';
 import { TeamLogo } from '../../ui/TeamLogo';
+import { TeamNow } from '../current/TeamNow';
+// The hosted build captures the identity-only API at build time. Records
+// remain a separate dated snapshot and refresh independently.
+const snapshot = import.meta.env.VITE_DIRECTORY
+  ? JSON.parse(import.meta.env.VITE_DIRECTORY)
+  : null;
+const directory = snapshot
+  ? TeamDirectoryResponseSchema.parse({
+      teams: snapshot.teams,
+      provenance: snapshot.provenance,
+    })
+  : undefined;
+const savedRecords = import.meta.env.VITE_SAVED_RECORDS
+  ? LeagueStandingsResponseSchema.parse(JSON.parse(import.meta.env.VITE_SAVED_RECORDS))
+  : undefined;
 
 export function TeamsPage() {
   const [params, setParams] = useSearchParams();
@@ -35,30 +51,49 @@ export function TeamsPage() {
       fetchResearch(`/api/teams?${params}`, signal, (v) =>
         TeamDirectoryResponseSchema.parse(v),
       ),
-    enabled: !invalid,
+    initialData: () => {
+      if (invalid || !directory) return undefined;
+      const term = (params.get('search') ?? '').trim().toLowerCase();
+      return {
+        ...directory,
+        teams: directory.teams.filter((team) =>
+          (team.name + ' ' + team.abbreviation).toLowerCase().includes(term),
+        ),
+      };
+    },
+    enabled: !invalid && !directory,
     retry: false,
     staleTime: 24 * 60 * 60_000,
     refetchOnWindowFocus: false,
   });
-  // Recorded 2023-24 records for the plates: optional decoration, the directory works without it.
+  // Current records for the plates: optional decoration, the directory works without it.
   const records = useQuery({
-    queryKey: ['research', 'recorded-team-rankings', 'metric=winPercentage'],
+    queryKey: ['league', 'standings', 'current'],
+    initialData: () => savedRecords,
+    initialDataUpdatedAt: 1,
     queryFn: ({ signal }) =>
       fetchResearch(
-        '/api/recorded/team-rankings?metric=winPercentage',
+        '/api/league/standings/current',
         signal,
-        RecordedTeamRankingsResponseSchema.parse,
+        LeagueStandingsResponseSchema.parse,
       ),
     retry: false,
-    staleTime: 60 * 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: 60_000,
+    refetchInterval: 300_000,
+    refetchOnWindowFocus: true,
   });
-  const recordOf = new Map(records.data?.rows.map((r) => [r.team.id, r]));
+  const recordOf = new Map(
+    records.data?.conferences.flatMap((c) => c.rows).map((r) => [r.team.id, r]),
+  );
   return (
     <ResearchShell title="NBA teams">
       <p>
-        Current team identity directory. Historical aliases, season rosters, records and
-        schedules are outside this data snapshot.
+        Current team identity directory.{' '}
+        {records.data
+          ? `${records.data.provenance.mode === 'committed-snapshot' ? 'Archived standings · ' : ''}${records.data.season} regular season - ${records.data.provenance.coverage} ${records.data.provenance.retrievedAt ? 'Retrieved ' + new Date(records.data.provenance.retrievedAt).toLocaleString() : ''}${records.isError ? ' · Live update unavailable.' : ''}`
+          : records.isError
+            ? 'Current records unavailable. Open a team for season history.'
+            : ''}
       </p>
       <form
         className={styles.controls}
@@ -94,15 +129,15 @@ export function TeamsPage() {
           {query.data.teams.length === 0 ? (
             <p role="status">No current teams match this search.</p>
           ) : (
-            <Stagger as="ul" className="teamwall" gap={0.02}>
-              {query.data.teams.map((team) => (
-                <StaggerItem as="li" key={team.id}>
+            <ul className="teamwall">
+              {query.data.teams.map((team, index) => (
+                <li key={team.id}>
                   <Link
                     to={`/teams/${team.id}`}
                     className="teamwall__plate"
                     aria-label={`${team.name} team hub${
                       recordOf.get(team.id)
-                        ? `, recorded 2023–24 record ${recordOf.get(team.id)!.wins}–${recordOf.get(team.id)!.losses}`
+                        ? `, ${records.data?.season} record ${recordOf.get(team.id)!.wins}–${recordOf.get(team.id)!.losses}`
                         : ''
                     }`}
                   >
@@ -110,6 +145,7 @@ export function TeamsPage() {
                       team={team}
                       size={62}
                       fallback="none"
+                      priority={index < 15}
                       className="teamwall__logo"
                     />
                     <b>{team.abbreviation}</b>
@@ -123,13 +159,13 @@ export function TeamsPage() {
                           }}
                         />
                         {recordOf.get(team.id)!.wins}–{recordOf.get(team.id)!.losses}
-                        <small> 2023–24</small>
+                        <small> {records.data?.season}</small>
                       </span>
                     ) : null}
                   </Link>
-                </StaggerItem>
+                </li>
               ))}
-            </Stagger>
+            </ul>
           )}
           {query.data.teams.length === 0 ? null : (
             <ResearchTable label="Team directory">
@@ -164,17 +200,32 @@ export function TeamsPage() {
     </ResearchShell>
   );
 }
-
 export function TeamDetailPage() {
   const { teamId } = useParams();
+  const [params] = useSearchParams();
+  const rawSeason = params.get('season');
+  const selectedSeason =
+    rawSeason && LeagueSeasonLabelSchema.safeParse(rawSeason).success
+      ? rawSeason
+      : null;
   const valid = CanonicalTeamIdSchema.safeParse(teamId).success;
   const query = useQuery({
     queryKey: ['research', 'team', teamId],
+    initialData: () => {
+      const team = directory?.teams.find((item) => item.id === teamId);
+      return team && directory
+        ? TeamDetailResponseSchema.parse({
+            team,
+            provenance: directory.provenance,
+            availability: snapshot.availability,
+          })
+        : undefined;
+    },
     queryFn: ({ signal }) =>
       fetchResearch(`/api/teams/${encodeURIComponent(teamId ?? '')}`, signal, (v) =>
         TeamDetailResponseSchema.parse(v),
       ),
-    enabled: valid,
+    enabled: valid && !directory,
     retry: false,
     staleTime: 24 * 60 * 60_000,
     refetchOnWindowFocus: false,
@@ -205,27 +256,40 @@ export function TeamDetailPage() {
       )}
       {query.data && (
         <>
+          {/* A page opened on an earlier season stays in that season. */}
+          <TeamNow teamId={query.data.team.id} season={selectedSeason} />
           <p>
             {query.data.team.abbreviation} · {query.data.team.id} · NBA source ID{' '}
             {query.data.team.sourceId}
+            <OutlookLink season={selectedSeason} team={query.data.team.abbreviation} />
           </p>
           <SourceNote provenance={query.data.provenance} />
           <SaveResearchButton
             kind="team"
-            label={query.data.team.name}
-            path={`/teams/${query.data.team.id}`}
+            label={
+              selectedSeason
+                ? `${query.data.team.name} (${selectedSeason})`
+                : query.data.team.name
+            }
+            path={`/teams/${query.data.team.id}${selectedSeason ? `?season=${selectedSeason}` : ''}`}
           />
-          <p className="notlive">
-            <span>Live season data unavailable</span>
-            {query.data.availability.reason}
-          </p>
-          <Link to={`/teams/${query.data.team.id}/season`} className="intel-cta">
-            <span className="intel-cta__kicker">Recorded 2023–24 season</span>
+          <Link
+            to={`/teams/${query.data.team.id}/season${selectedSeason ? `?season=${selectedSeason}` : ''}`}
+            className="intel-cta"
+          >
+            <span className="intel-cta__kicker">
+              {selectedSeason
+                ? `${selectedSeason.replace('-', '–')} season · all archived seasons`
+                : 'All archived seasons since 1983–84'}
+            </span>
             <b>Season intelligence</b>
-            <TeamSeasonGlance team={query.data.team.id} />
+            <TeamSeasonGlance
+              team={query.data.team.id}
+              {...(selectedSeason ? { season: selectedSeason } : {})}
+            />
             <span className="intel-cta__blurb">
-              All 82 games, streaks, rest and margin splits, and the season series
-              against every opponent.
+              Game-by-game timeline, streaks, rest and margin splits, and the season
+              series against every opponent.
             </span>
           </Link>
           <LeagueTeamSections teamId={query.data.team.id} />

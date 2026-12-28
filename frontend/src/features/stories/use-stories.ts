@@ -77,28 +77,28 @@ export const STARTERS: readonly {
   },
   {
     key: 'curry',
-    title: "Stephen Curry's archived 2018 playoff shots",
+    title: "Stephen Curry's 2015–16 shots",
     dek: 'Where the recorded attempts came from, and how the paint compares with everything else.',
     sections: () => [
       {
         id: newId(),
         kind: 'analysis',
         title: 'Every recorded attempt',
-        path: '/lab/shots?players=201939&view=zones',
+        path: '/lab/shots?players=201939&season=2015-16&scope=regular-season&view=zones',
         note: '',
       },
       {
         id: newId(),
         kind: 'analysis',
         title: 'Inside the paint box',
-        path: '/lab/shots?players=201939&view=density&region=-8,-6,8,8',
+        path: '/lab/shots?players=201939&season=2015-16&scope=regular-season&view=density&region=-8,-6,8,8',
         note: '',
       },
       {
         id: newId(),
         kind: 'text',
         heading: 'Scope',
-        body: 'These are attempts from part of the 2018 playoffs only (the archive ends on June 3, before the playoffs finished). They describe this sample, not a full season.',
+        body: 'Every field-goal attempt of his 2015–16 regular season. Free throws are not shots on this chart.',
       },
     ],
   },

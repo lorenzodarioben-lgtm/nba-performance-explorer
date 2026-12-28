@@ -1,9 +1,10 @@
-import type { ShotAttempt, ShotResponse } from '@nba-performance-explorer/contracts';
+import type { ShotResponse } from '@nba-performance-explorer/contracts';
 import { useState, type PointerEvent, type Ref } from 'react';
 
 import { BasketballCourt } from '../../charts/BasketballCourt';
 import {
   COURT,
+  hasShortArc,
   zoneAreas,
   type CourtProjection,
   type SourceZone,
@@ -33,13 +34,51 @@ const ZONE_LABEL: Partial<Record<SourceZone, [number, number]>> = {
 
 const ratio = (n: number | null) => (n === null ? '—' : `${(n * 100).toFixed(0)}%`);
 
-export function beyondCrop(shots: readonly ShotAttempt[]) {
-  return shots.filter((shot) => shot.y !== null && shot.y > CROP).length;
+const cross = (x: number, y: number, r: number) =>
+  `M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}`;
+export const periodLabel = (p: number) =>
+  p <= 4 ? `Q${p}` : p === 5 ? 'OT' : `${p - 4}OT`;
+const markTitle = (m: ShotMark) =>
+  `${m.made ? 'Made' : 'Missed'} ${m.three ? '3' : '2'}, ${m.feet} ft, ${periodLabel(m.period)} ${m.clock}, ${m.matchup}, ${m.date}`;
+
+/** One drawn attempt, unpacked from the group's compact marks. */
+export interface ShotMark {
+  id: string;
+  gameId: string;
+  date: string;
+  matchup: string;
+  x: number;
+  y: number;
+  made: boolean;
+  three: boolean;
+  period: number;
+  clock: string;
+  feet: number;
+}
+export function marksOf(group: Group): ShotMark[] {
+  if (!group.marks) return [];
+  const { games, shots } = group.marks;
+  return shots.map(([g, event, x, y, made, three, period, clock]) => {
+    const game = games[g]!;
+    return {
+      id: `${game.id}:${event}`,
+      gameId: game.id,
+      date: game.date,
+      matchup: `${game.away} at ${game.home}`,
+      x,
+      y,
+      made: made === 1,
+      three: three === 1,
+      period,
+      clock: `${Math.floor(clock / 60)}:${String(clock % 60).padStart(2, '0')}`,
+      feet: Math.floor(Math.hypot(x, y) / 10),
+    };
+  });
 }
 
 export function ShotCourt({
-  view,
-  shots,
+  view: asked,
+  marks,
   group,
   maxDensity,
   activeShot,
@@ -53,7 +92,8 @@ export function ShotCourt({
   onRegion,
 }: {
   view: ShotView;
-  shots: readonly ShotAttempt[];
+  /** Every filtered attempt with a measured spot. */
+  marks: readonly ShotMark[];
   group: Group;
   /** Shared across every panel so equal shading means equal counts. */
   maxDensity: number;
@@ -81,7 +121,8 @@ export function ShotCourt({
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
     return feetFromSvg(p.x, p.y, CROP);
   };
-  const located = shots.filter((shot) => shot.x !== null && shot.y !== null);
+  // Too many attempts to draw one by one: the density view says the same thing legibly.
+  const view = asked === 'dots' && !group.marks ? 'density' : asked;
   const zoneTotal = group.zones.reduce((sum, zone) => sum + zone.attempts, 0);
   return (
     <BasketballCourt
@@ -90,6 +131,7 @@ export function ShotCourt({
       svgRef={svgRef}
       aria-hidden="true"
       className="shotcourt"
+      shortArc={hasShortArc(group.season)}
       data-view={view}
       data-title={title}
     >
@@ -103,6 +145,7 @@ export function ShotCourt({
         return (
           <>
             {layer(projection)}
+            {view !== 'zones' && group.rim.attempts ? rimCount(projection) : null}
             {region ? (
               <rect
                 {...box(region)}
@@ -154,6 +197,46 @@ export function ShotCourt({
       }}
     </BasketballCourt>
   );
+  /** Attempts at the basket whose exact spot was never recorded, as one number at the rim. */
+  function rimCount(projection: CourtProjection) {
+    const [x, y] = projection.point(0, 0);
+    const { attempts, makes } = group.rim;
+    return (
+      <g className="shotcourt__rim" data-rim-attempts={attempts}>
+        <title>
+          {attempts} layups, dunks and tips at the basket, {makes} made. NBA.com did not
+          record their exact spot.
+        </title>
+        <circle
+          cx={x}
+          cy={y}
+          r={25}
+          fill="rgba(10,10,11,0.88)"
+          stroke="#fbbf24"
+          strokeWidth={2}
+        />
+        <text
+          x={x}
+          y={y - 1}
+          textAnchor="middle"
+          fill="#f4f3f1"
+          fontSize={15}
+          fontWeight={700}
+        >
+          {makes}/{attempts}
+        </text>
+        <text
+          x={x}
+          y={y + 13}
+          textAnchor="middle"
+          fill="rgba(244,243,241,0.75)"
+          fontSize={10}
+        >
+          at rim
+        </text>
+      </g>
+    );
+  }
   function layer(projection: CourtProjection) {
     const P = projection.point;
     if (view === 'density') {
@@ -246,7 +329,7 @@ export function ShotCourt({
       );
     }
     if (view === 'zones') {
-      const areas = zoneAreas(projection);
+      const areas = zoneAreas(projection, hasShortArc(group.season));
       return (
         <g className="shotcourt__zones">
           {group.zones.map((zone) => {
@@ -305,8 +388,10 @@ export function ShotCourt({
         </g>
       );
     }
-    const drawn = located.filter((shot) => (shot.y as number) <= CROP);
-    const beyond = located.length - drawn.length;
+    const drawn = marks.filter((shot) => shot.y <= CROP);
+    const beyond = marks.length - drawn.length;
+    // A whole season's dots shrink so they stay readable as a pattern.
+    const size = drawn.length > 900 ? 3 : drawn.length > 350 ? 4 : 5.5;
     return (
       <g className="shotcourt__marks">
         {beyond > 0 ? (
@@ -318,21 +403,21 @@ export function ShotCourt({
             fontSize={12}
             className="shotcourt__edge"
           >
-            +{beyond} beyond half court (in the table, not drawn)
+            +{beyond} beyond half court (counted, not drawn)
           </text>
         ) : null}
         {drawn.map((shot, index) => {
-          const [x, y] = P(shot.x as number, shot.y as number);
+          const [x, y] = P(shot.x, shot.y);
           const on = activeShot === shot.id;
           const common = {
             'data-shot': shot.id,
             'data-result': shot.made ? 'made' : 'missed',
-            'data-raw-x': shot.x as number,
-            'data-raw-y': shot.y as number,
+            'data-raw-x': shot.x,
+            'data-raw-y': shot.y,
             className: `shot-mark ${on ? 'is-on' : ''}`,
             style: { ['--i' as string]: Math.min(index, 60) },
             onPointerEnter: () => onActiveShot(shot.id),
-            onPointerLeave: () => onActiveShot(null),
+            onClick: () => onActiveShot(shot.id),
           };
           return shot.made ? (
             <circle
@@ -340,23 +425,23 @@ export function ShotCourt({
               {...common}
               cx={x}
               cy={y}
-              r={on ? 8 : 5.5}
+              r={on ? 8 : size}
               fill={MADE}
               stroke="#0a0a0b"
-              strokeWidth={1.5}
+              strokeWidth={size > 4 ? 1.5 : 0.8}
             >
-              <title>{shot.id}: made</title>
+              <title>{markTitle(shot)}</title>
             </circle>
           ) : (
             <path
               key={shot.id}
               {...common}
-              d={`M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x - 5} ${y + 5}L${x + 5} ${y - 5}`}
+              d={cross(x, y, on ? 6 : size * 0.9)}
               stroke={MISS}
-              strokeWidth={on ? 3.4 : 2.4}
+              strokeWidth={on ? 3.4 : size > 4 ? 2.4 : 1.5}
               strokeLinecap="round"
             >
-              <title>{shot.id}: missed</title>
+              <title>{markTitle(shot)}</title>
             </path>
           );
         })}

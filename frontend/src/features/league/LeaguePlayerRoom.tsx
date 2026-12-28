@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   LeagueDistributionResponseSchema,
   LeaguePlayerResponseSchema,
@@ -14,6 +15,7 @@ import { PlayerBackdrop } from '../players/PlayerBackdrop';
 import { fetchLeague, seasonDisplay } from './league-api';
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
 import { longDate } from './game-format';
+import { PlayerPending } from './PendingFigures';
 
 const TAPES = [{ code: 'NBA.com', source: 'Archived', variant: 'archive' as const }];
 type Mark = LeaguePlayerResponse['careerHighs']['regularSeason'][number];
@@ -21,6 +23,7 @@ type Mark = LeaguePlayerResponse['careerHighs']['regularSeason'][number];
 /** The player hub's Records room: the NBA.com archive's view of one career. */
 export function LeaguePlayerRoom() {
   const { playerId = '' } = useParams();
+  const [params] = useSearchParams();
   const valid = ResearchPlayerIdSchema.safeParse(playerId).success;
   const query = useQuery({
     queryKey: ['league', 'player', playerId],
@@ -44,7 +47,7 @@ export function LeaguePlayerRoom() {
         <p>
           Every archived game since 1983–84: team stints and trades, availability,
           season highs and lows, career highs and the exact games in which milestones
-          fell. The coverage note says whether the archive holds the whole career.
+          fell. The coverage note says which seasons and games the archive covers.
         </p>
       }
     >
@@ -56,6 +59,11 @@ export function LeaguePlayerRoom() {
       {data ? (
         <>
           <Coverage data={data} />
+          <PlayerPending
+            playerId={playerId}
+            season={data.coverage.lastSeason}
+            source="box-scores"
+          />
           <Timeline data={data} />
           <Highs
             title="Career highs"
@@ -68,8 +76,8 @@ export function LeaguePlayerRoom() {
           <Profile playerId={playerId} seasons={data.seasons.map((s) => s.season)} />
           <SaveResearchButton
             kind="player"
-            label={`${data.name} records`}
-            path={`/players/${playerId}/records`}
+            label={`${data.name} records${params.get('season') ? ` (${params.get('season')})` : ''}`}
+            path={`/players/${playerId}/records${params.get('season') ? `?season=${encodeURIComponent(params.get('season')!)}` : ''}`}
           />
           <LeagueSourceNote provenance={data.provenance} />
         </>
@@ -84,7 +92,7 @@ function Coverage({ data }: { data: LeaguePlayerResponse }) {
     <p className={`coverage-statement ${c.wholeCareer ? 'is-whole' : ''}`}>
       <strong>
         {c.wholeCareer
-          ? `The archive holds every game of this career to date (${seasonDisplay(c.firstSeason)} to ${seasonDisplay(c.lastSeason)}).`
+          ? `The archive shows no known gaps within these seasons (${seasonDisplay(c.firstSeason)} to ${seasonDisplay(c.lastSeason)}).`
           : `The archive covers ${seasonDisplay(c.firstSeason)} to ${seasonDisplay(c.lastSeason)}, but not necessarily the whole career.`}
       </strong>{' '}
       {c.mayPredateArchive
@@ -361,7 +369,14 @@ function Profile({ playerId, seasons }: { playerId: string; seasons: string[] })
       />
       <label className="team-season-pick">
         Season
-        <select value={season} onChange={(e) => setParams({ season: e.target.value })}>
+        <select
+          value={season}
+          onChange={(e) => {
+            const copy = new URLSearchParams(params);
+            copy.set('season', e.target.value);
+            setParams(copy);
+          }}
+        >
           {[...seasons].reverse().map((s) => (
             <option key={s} value={s}>
               {seasonDisplay(s)}

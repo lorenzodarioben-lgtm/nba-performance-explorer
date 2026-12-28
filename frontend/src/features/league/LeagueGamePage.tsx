@@ -1,12 +1,17 @@
-import { Link, useParams } from 'react-router';
+import { GameForecast } from '../predictions/Entry';
+import { useQuery } from '@tanstack/react-query';
+import { Link, Navigate, useParams } from 'react-router';
 import {
   ArchiveGameIdSchema,
   LeagueGameIdSchema,
+  type LeagueGameDetailResponse,
 } from '@nba-performance-explorer/contracts';
 import { ResearchShell } from '../research/ResearchShell';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { GamesArchivePage } from '../wiki-archive/GamesArchivePage';
+import { SeriesContext } from '../playoffs/SeriesContext';
 import { LeagueGameDetail } from './LeagueGameDetail';
+import { longDate } from './game-format';
 
 /**
  * /games/:gameId. Recorded 2024 playoff games keep their Wikipedia film-room page, with NBA.com's
@@ -28,17 +33,29 @@ export function GameRoute() {
 
 function LeagueGamePage({ gameId }: { gameId: string }) {
   const valid = LeagueGameIdSchema.safeParse(gameId).success;
+  // Reads what LeagueGameDetail below has loaded, so the page is titled by its matchup.
+  const game = useQuery<LeagueGameDetailResponse>({
+    queryKey: ['league', 'game', gameId],
+    enabled: false,
+  }).data?.game;
+  const title = game
+    ? `${game.away.team.abbreviation} ${game.neutralSite ? 'vs' : 'at'} ${game.home.team.abbreviation}`
+    : 'Game';
+  // The league gave this game a new ID: the old link moves on to it.
+  if (game && game.id !== gameId) return <Navigate to={`/games/${game.id}`} replace />;
   return (
-    <ResearchShell title="Game">
+    <ResearchShell title={title}>
       <p>
         <Link to="/games">Scoreboard</Link>
+        {game && /^nba:002/.test(gameId) && <GameForecast id={gameId} />}
       </p>
       {valid ? (
         <>
+          {/^nba:004\d{7}$/.test(gameId) ? <SeriesContext gameId={gameId} /> : null}
           <LeagueGameDetail gameId={gameId} />
           <SaveResearchButton
             kind="analysis"
-            label={`Game ${gameId}`}
+            label={game ? `${title}, ${longDate(game.date)}` : `Game ${gameId}`}
             path={`/games/${gameId}`}
           />
         </>

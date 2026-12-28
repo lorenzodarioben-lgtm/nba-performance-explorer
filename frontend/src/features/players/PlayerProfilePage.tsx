@@ -8,7 +8,10 @@ import { LoadingLine, Notice } from '../../ui/DataState';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { useHubIdentity } from '../player-hub/hub-context';
 import { PlayerProfileError } from './api';
+import { PlayerForecast } from '../predictions/Entry';
+import { PlayerNow } from '../current/PlayerNow';
 import { PlayerCareerTrends } from './PlayerCareerTrends';
+import { useCurrentPlayer } from '../current/current-queries';
 import { PlayerProfileHero } from './PlayerProfileHero';
 import { PlayerSeasonStatistics } from './PlayerSeasonStatistics';
 import { isValidPlayerId, usePlayerProfileQuery } from './usePlayerProfileQuery';
@@ -93,6 +96,7 @@ function ProfileLoading() {
 
 function ProfileView({ profile }: { profile: PlayerProfile }) {
   const headingRef = useHeadingFocus();
+  const team = useCurrentPlayer(profile.id).data?.team;
   useHubIdentity({
     playerId: profile.id,
     name: profile.fullName,
@@ -104,6 +108,9 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
     <main className="pprofile">
       <PlayerProfileHero
         profile={profile}
+        teamId={
+          team?.abbreviation === profile.team?.abbreviation ? team?.id : undefined
+        }
         headingRef={headingRef}
         actions={
           <>
@@ -124,6 +131,10 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
       />
 
       <div className="wrap pprofile__body">
+        <PlayerNow playerId={profile.id} />
+        {team?.abbreviation && (
+          <PlayerForecast player={profile.id} team={team.abbreviation} />
+        )}
         <PlayerSeasonStatistics playerId={profile.id} />
 
         <PlayerCareerTrends playerId={profile.id} />

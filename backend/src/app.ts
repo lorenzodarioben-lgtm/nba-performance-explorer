@@ -1,3 +1,4 @@
+import { predictionRouter } from './predictions.js';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -14,7 +15,10 @@ import { SourceWorkBudget } from './features/research/source-work-budget.js';
 import { createCareerRouter } from './features/research/career-router.js';
 import { createGameResearchRouter } from './features/research/game-research-router.js';
 import type { GameResearchProvider } from './features/research/game-research-provider.js';
-import { createHistoryRouter } from './features/history/history-router.js';
+import {
+  createHistoryRouter,
+  type ArchiveChampions,
+} from './features/history/history-router.js';
 import type { HistoryProvider } from './features/history/history-provider.js';
 import type { PlayerBioProvider } from './features/research/player-bio-provider.js';
 import { createArchiveRouter } from './features/wiki-archive/archive-router.js';
@@ -38,12 +42,17 @@ import {
   notFoundHandler,
   sendApiError,
 } from './middleware/errors.js';
+import { takeTurns } from './middleware/turns.js';
 import { healthRouter } from './routes/health.js';
 import { createLeagueRouter } from './features/league/league-router.js';
 import type { LeagueService } from './features/league/league-service.js';
 import type { NbaLiveClient } from './features/league/league-live.js';
 import type { DerivedLeagueCache } from './features/league/league-derived-cache.js';
 import { buildCoverage } from './features/coverage/coverage.js';
+import {
+  createCurrentRouter,
+  type CurrentParts,
+} from './features/current/current-router.js';
 
 // Optional same-origin static hosting for the built frontend. When `FRONTEND_DIST` points to a
 // built frontend, serve its assets and an SPA fallback from the same origin as the API; this is
@@ -64,7 +73,17 @@ function configureFrontend(application: Express): void {
     );
   }
 
-  application.use(express.static(distDir));
+  application.use(
+    express.static(distDir, {
+      setHeaders(res, filePath) {
+        if (/[\\/](?:assets|fonts|images)[\\/]/.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    }),
+  );
 
   // SPA fallback: a GET/HEAD request for a non-API path that matched no static file returns
   // index.html so client-side routes load on refresh. API paths are excluded so unknown `/api`
@@ -91,28 +110,40 @@ export function createApp(
     totalsProvider?: SeasonTotalsProvider;
     gamesProvider?: GameResearchProvider;
     historyProvider?: HistoryProvider;
+    archiveChampions?: ArchiveChampions;
     bioProvider?: PlayerBioProvider;
     archiveProvider?: ArchiveProvider;
     teamArchiveProvider?: TeamArchiveProvider;
     recordedArchiveProvider?: RecordedArchiveProvider;
-    shotArchiveProvider?: ShotArchiveProvider;
+    /** A function when a season refresh can replace the provider while the server runs. */
+    shotArchiveProvider?: ShotArchiveProvider | (() => ShotArchiveProvider);
     awardsProvider?: HistoricalAwardsProvider;
     lineupStudyProvider?: LineupStudyProvider;
     draftProvider?: DraftProvider;
     leagueService?: LeagueService;
+    leagueHandler?: ReturnType<typeof createLeagueRouter>;
     leagueDerivedCache?: DerivedLeagueCache;
     /** NBA.com live sources for current games; omitted, game pages use the archive only. */
     leagueLive?: NbaLiveClient;
+    /** Current rosters, reports and starting groups; omitted, pages show the archive only. */
+    current?: CurrentParts;
     /** How the Wikipedia archives are served (reported by the coverage explorer). */
     archiveMode?: 'live' | 'bundled';
   } = {},
 ): Express {
   const application = express();
   const researchBudget = new SourceWorkBudget();
+  const shots = () =>
+    typeof options.shotArchiveProvider === 'function'
+      ? options.shotArchiveProvider()
+      : options.shotArchiveProvider;
 
   application.disable('x-powered-by');
+  application.use('/api/predictions/scenarios', express.json({ limit: '2kb' }));
   application.use(express.json());
   application.use('/api/health', healthRouter);
+  application.use('/api/predictions', predictionRouter());
+  application.use('/api', takeTurns());
   application.get('/api/coverage', (request, response) => {
     if (Object.keys(request.query).length)
       return sendApiError(
@@ -124,7 +155,7 @@ export function createApp(
     response.json(
       buildCoverage({
         recorded: options.recordedArchiveProvider,
-        shots: options.shotArchiveProvider,
+        shots: shots(),
         lineups: options.lineupStudyProvider,
         playerSource: options.playerSource ?? (playerProvider ? 'unknown' : 'fixture'),
         archiveMode: options.archiveMode ?? 'live',
@@ -134,13 +165,15 @@ export function createApp(
   application.all('/api/coverage', methodNotAllowedHandler);
   application.use(
     '/api/league',
-    createLeagueRouter(
-      options.leagueService,
-      options.leagueLive,
-      options.leagueDerivedCache,
-    ),
+    options.leagueHandler ??
+      createLeagueRouter(
+        options.leagueService,
+        options.leagueLive,
+        options.leagueDerivedCache,
+      ),
   );
-  application.use('/api/shots', createShotRouter(options.shotArchiveProvider));
+  application.use('/api/current', createCurrentRouter(options.current));
+  application.use('/api/shots', createShotRouter(shots));
   application.use(
     '/api/history',
     createDraftRouter(options.draftProvider, researchBudget),
@@ -166,7 +199,11 @@ export function createApp(
   application.use('/api', createArchiveRouter(options.archiveProvider, researchBudget));
   application.use(
     '/api/history',
-    createHistoryRouter(options.historyProvider, researchBudget),
+    createHistoryRouter(
+      options.historyProvider,
+      researchBudget,
+      options.archiveChampions,
+    ),
   );
   application.use(
     '/api',

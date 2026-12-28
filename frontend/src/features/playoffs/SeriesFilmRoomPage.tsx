@@ -1,47 +1,41 @@
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef, type KeyboardEvent } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
-import { TeamLogo } from '../../ui/TeamLogo';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
-  PlayoffSeriesFilmRoomResponseSchema,
-  PlayoffSeriesIdSchema,
-  type PlayoffSeriesFilmRoomResponse,
-  type SeriesGameAnalysis,
+  LeagueGameDetailResponseSchema,
+  LeagueSeriesFilmRoomResponseSchema,
+  LeagueSeriesIdSchema,
+  type LeagueSeriesFilmRoomResponse,
+  type LeagueSeriesGameAnalysis,
 } from '@nba-performance-explorer/contracts';
 
-import { fetchResearch } from '../research/api';
-import {
-  QueryFeedback,
-  ResearchShell,
-  ResearchTable,
-  SourceNote,
-} from '../research/ResearchShell';
+import { ResearchShell, ResearchTable } from '../research/ResearchShell';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
-import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import { calendarLabel, LineScore, MarginFlow } from '../league/Scoreboard';
+import { fetchLeague, seasonDisplay } from '../league/league-api';
+import { LeagueFeedback, LeagueSourceNote } from '../league/LeagueSourceNote';
 import { BarChart } from '../../charts/BarChart';
 import { MirrorBars } from '../../charts/MirrorBars';
 import { useMotionAllowed } from '../../motion/MotionPreference';
 import { springs } from '../../motion/tokens';
 import { Slate } from '../../ui/Slate';
+import { TeamLogo } from '../../ui/TeamLogo';
 import { ROUND_NAMES } from './bracket-layout';
-import { LeaderText } from '../wiki-archive/LeaderText';
 
-const TAPES = [
-  { code: 'ARCHIVE', source: 'WIKIPEDIA · CC BY-SA', variant: 'archive' as const },
-  { code: 'FROM FINAL + PERIOD SCORES', variant: 'derived' as const },
-];
 const periodName = (p: number) => (p <= 4 ? `Q${p}` : p === 5 ? 'OT' : `${p - 4}OT`);
 const signed = (v: number, digits = 0) => {
   const text = Math.abs(v).toFixed(digits);
   return Number(text) === 0 ? text : `${v > 0 ? '+' : '−'}${text}`;
 };
+const pct = (v: number | null) => (v === null ? '—' : `${(v * 100).toFixed(1)}%`);
+const endYearOf = (season: string) => String(Number(season.slice(0, 4)) + 1);
 
 export function SeriesFilmRoomPage() {
   const { seriesId = '' } = useParams();
   const [params, setParams] = useSearchParams();
-  const id = PlayoffSeriesIdSchema.safeParse(seriesId);
+  const id = LeagueSeriesIdSchema.safeParse(seriesId);
   const gameParam = params.get('game');
   const validGame =
     gameParam === null ||
@@ -49,12 +43,12 @@ export function SeriesFilmRoomPage() {
   const extra = [...params.keys()].some((k) => k !== 'game');
   const valid = id.success && validGame && !extra;
   const query = useQuery({
-    queryKey: ['research', 'playoff-series', seriesId],
+    queryKey: ['league', 'series', seriesId],
     queryFn: ({ signal }) =>
-      fetchResearch(
-        `/api/games/series/${seriesId}`,
+      fetchLeague(
+        `/api/league/series/${encodeURIComponent(seriesId)}`,
         signal,
-        PlayoffSeriesFilmRoomResponseSchema.parse,
+        LeagueSeriesFilmRoomResponseSchema.parse,
       ),
     enabled: valid,
     retry: false,
@@ -70,25 +64,35 @@ export function SeriesFilmRoomPage() {
       title={title}
       lede={
         <p>
-          One 2024 playoff series, game by game: every recorded final, the series score
-          as it stood, and how each game was won quarter by quarter. Built only from
-          published final and period scores.
+          {data
+            ? `${endYearOf(data.season)} NBA playoffs, game by game: every archived final, series progression, box-score totals, game leaders and period breakdowns where available.`
+            : 'One NBA playoff series, game by game: every archived final, the series score as it stood, box-score profiles and period breakdowns where available.'}
         </p>
       }
     >
       <nav className="intel-links" aria-label="Related playoff research">
-        <Link to={data ? `/games/bracket?series=${data.series.id}` : '/games/bracket'}>
+        <Link
+          to={
+            data
+              ? `/games/bracket?season=${data.season}&series=${data.series.id}`
+              : '/games/bracket'
+          }
+        >
           Back to the bracket
         </Link>
-        <Link to="/games/recorded">Playoff games by date</Link>
+        {data ? (
+          <Link to={`/standings/race?season=${data.season}`}>
+            {seasonDisplay(data.season)} standings race
+          </Link>
+        ) : null}
       </nav>
       {!valid ? (
         <p role="alert">
           This series link is not supported. Choose a series from{' '}
-          <Link to="/games/bracket">the 2024 bracket</Link>.
+          <Link to="/games/bracket">the playoff bracket</Link>.
         </p>
       ) : (
-        <QueryFeedback pending={query.isPending} failed={query.isError} />
+        <LeagueFeedback pending={query.isPending} error={query.error} />
       )}
       {data ? (
         <FilmRoom
@@ -98,9 +102,7 @@ export function SeriesFilmRoomPage() {
             data.series.games.length,
           )}
           onSelect={(n) =>
-            setParams(n === data.series.games.length ? {} : { game: String(n) }, {
-              replace: true,
-            })
+            setParams(n === data.series.games.length ? {} : { game: String(n) })
           }
         />
       ) : null}
@@ -113,7 +115,7 @@ function FilmRoom({
   selectedNumber,
   onSelect,
 }: {
-  data: PlayoffSeriesFilmRoomResponse;
+  data: LeagueSeriesFilmRoomResponse;
   selectedNumber: number;
   onSelect: (n: number) => void;
 }) {
@@ -124,14 +126,25 @@ function FilmRoom({
   const teamOf = (teamId: string) => (teamId === a.id ? a : b);
   const roundName = series.round ? ROUND_NAMES[series.round] : 'Playoff series';
   const seed = (i: 0 | 1) => (series.seeds ? series.seeds[i] : null);
-  // The saved and shared link keeps the game being studied (Game 5 by default is the clinch).
+  const year = endYearOf(data.season);
+  const tapes = [
+    { code: 'NBA.com', source: 'Archived', variant: 'archive' as const },
+    {
+      code: analysis.periodBreakdownAvailable
+        ? 'FINAL + PERIOD SCORES'
+        : 'FINAL + BOX SCORES',
+      variant: 'derived' as const,
+    },
+  ];
+  // New saved/shared links always use the canonical season-specific ID so repeated matchups cannot collide.
   const path = `/games/series/${series.id}${selectedNumber === series.games.length ? '' : `?game=${selectedNumber}`}`;
   return (
     <>
       <section className="fr-hero" aria-label="Series result">
         <span className="fr-hero__kicker">
           Film room · {roundName}
-          {series.conference ? ` · ${series.conference}ern Conference` : ''} · 2024
+          {series.conference ? ` · ${series.conference}ern Conference` : ''} · {year} (
+          {seasonDisplay(data.season)})
         </span>
         <div className="fr-hero__board">
           {([0, 1] as const).map((i) => {
@@ -146,13 +159,7 @@ function FilmRoom({
                   <span className="fr-hero__seed">Seed {seed(i)}</span>
                 ) : null}
                 <span className="fr-hero__abbr fr-hero__abbr--logo">
-                  <TeamLogo
-                    team={team}
-                    season="2023-24"
-                    size={56}
-                    fallback="blank"
-                    priority
-                  />
+                  <TeamLogo team={team} season={data.season} size={56} priority />
                   {team.abbreviation}
                 </span>
                 <span className="fr-hero__name">{team.name}</span>
@@ -163,10 +170,10 @@ function FilmRoom({
         </div>
         <p className="fr-hero__result">
           {series.winner
-            ? `${series.winner.name} won the series ${Math.max(...series.wins)}–${Math.min(...series.wins)}, clinching in Game ${series.games.length}.`
-            : `Undecided in the record: ${a.abbreviation} ${series.wins[0]}–${series.wins[1]} ${b.abbreviation} after ${series.games.length} recorded games.`}
+            ? `${series.winner.name} won the series ${Math.max(...series.wins)}–${Math.min(...series.wins)}, clinching in Game ${series.games.length} (best of ${series.maxGames}).`
+            : `Undecided in the record: ${a.abbreviation} ${series.wins[0]}–${series.wins[1]} ${b.abbreviation} after ${series.games.length} archived games.`}
           {data.champion && series.round === 4
-            ? ` ${data.champion.name} are the 2024 champions.`
+            ? ` ${data.champion.name} are the ${year} NBA champions.`
             : ''}
         </p>
         <nav className="fr-hero__nav" aria-label="Neighbouring series">
@@ -189,9 +196,9 @@ function FilmRoom({
         <Slate
           id="fr-tape"
           title="The series, game by game"
-          tapes={TAPES}
+          tapes={tapes}
           meta={[
-            `${series.games.length} recorded games`,
+            `${series.games.length} archived games`,
             `Home team won ${series.homeWins}`,
             series.overtimeGames ? `${series.overtimeGames} overtime` : 'No overtime',
           ]}
@@ -237,23 +244,35 @@ function FilmRoom({
         />
       </AnimatePresence>
 
-      <SeriesIntelligence data={data} />
+      <SeriesIntelligence data={data} tapes={tapes} />
 
       <p className="intel-game__links">
-        <Link to={`/teams/${a.id}/season`}>{a.abbreviation} regular season</Link>
-        <Link to={`/teams/${b.id}/season`}>{b.abbreviation} regular season</Link>
-        <Link to={`/lab/teams?teams=${a.id},${b.id}`}>
-          Compare their regular seasons
+        <Link to={`/teams/${a.id}/season?season=${data.season}`}>
+          {a.abbreviation} {seasonDisplay(data.season)} season
         </Link>
-        <Link to={`/games/bracket?series=${series.id}`}>Series on the bracket</Link>
+        <Link to={`/teams/${b.id}/season?season=${data.season}`}>
+          {b.abbreviation} {seasonDisplay(data.season)} season
+        </Link>
+        {Number(data.season.slice(0, 4)) >= 1996
+          ? [a, b].map((t) => (
+              <Link
+                key={t.id}
+                to={`/lab/lineups/nba?season=${data.season}&team=${t.id}&scope=playoffs`}
+              >
+                {t.abbreviation} playoff lineups
+              </Link>
+            ))
+          : null}
+        <Link to={`/games/bracket?season=${data.season}&series=${series.id}`}>
+          Series on the bracket
+        </Link>
       </p>
       <SaveResearchButton
         kind="analysis"
-        label={`2024 ${roundName}: ${a.abbreviation}–${b.abbreviation} film room`}
+        label={`${year} ${roundName}: ${a.abbreviation}–${b.abbreviation} film room`}
         path={path}
       />
-      <SourceNote provenance={data.provenance} />
-      <WikiAttribution data={data.attribution} />
+      <LeagueSourceNote provenance={data.provenance} />
     </>
   );
 }
@@ -264,7 +283,7 @@ function GameTape({
   selectedNumber,
   onSelect,
 }: {
-  data: PlayoffSeriesFilmRoomResponse;
+  data: LeagueSeriesFilmRoomResponse;
   selectedNumber: number;
   onSelect: (n: number) => void;
 }) {
@@ -296,6 +315,7 @@ function GameTape({
         const on = g.number === selectedNumber;
         const winner = g.winnerId === a.id ? a : b;
         const after = series.games[i]!.after;
+        const hasOt = (g.overtimePeriods ?? 0) > 0 || g.periods.length > 4;
         return (
           <li key={g.gameId}>
             <button
@@ -308,7 +328,7 @@ function GameTape({
               tabIndex={on ? 0 : -1}
               onClick={() => onSelect(g.number)}
               onKeyDown={(e) => move(e, i)}
-              aria-label={`Game ${g.number}, ${calendarLabel(game.date)}: ${winner.name} won ${Math.max(game.homeScore, game.awayScore)}–${Math.min(game.homeScore, game.awayScore)}${g.periods.length > 4 ? ' in overtime' : ''}; series ${a.abbreviation} ${after[0]}–${after[1]} ${b.abbreviation}${g.clinching ? ', series clinched' : ''}`}
+              aria-label={`Game ${g.number}, ${calendarLabel(game.date)}: ${winner.name} won ${Math.max(game.homeScore, game.awayScore)}–${Math.min(game.homeScore, game.awayScore)}${hasOt ? ' in overtime' : ''}; series ${a.abbreviation} ${after[0]}–${after[1]} ${b.abbreviation}${g.clinching ? ', series clinched' : ''}`}
             >
               <span className="fr-card__no">G{g.number}</span>
               <span className="fr-card__date">{calendarLabel(game.date)}</span>
@@ -331,7 +351,7 @@ function GameTape({
               <span className="fr-card__after num">
                 {after[0]}–{after[1]}
                 {g.clinching ? <b>clinched</b> : null}
-                {g.periods.length > 4 ? <em> · OT</em> : null}
+                {hasOt ? <em> · OT</em> : null}
               </span>
             </button>
           </li>
@@ -346,17 +366,78 @@ function GamePanel({
   analysis,
   entry,
 }: {
-  data: PlayoffSeriesFilmRoomResponse;
-  analysis: SeriesGameAnalysis;
-  entry: PlayoffSeriesFilmRoomResponse['series']['games'][number];
+  data: LeagueSeriesFilmRoomResponse;
+  analysis: LeagueSeriesGameAnalysis;
+  entry: LeagueSeriesFilmRoomResponse['series']['games'][number];
 }) {
   const allowed = useMotionAllowed();
   const { series } = data;
   const [a, b] = series.teams;
   const game = entry.game;
-  const leaders = game.leaders;
-  const afterThree = analysis.periods[2]!.cumulativeMargin;
-  const leaderAfterThree = afterThree > 0 ? a : afterThree < 0 ? b : null;
+  // Archived period scores cover almost every playoff game; the game page's own lookup fills a gap.
+  const liveDetail = useQuery({
+    queryKey: ['league', 'game', game.id],
+    queryFn: ({ signal }) =>
+      fetchLeague(
+        `/api/league/games/${encodeURIComponent(game.id)}`,
+        signal,
+        LeagueGameDetailResponseSchema.parse,
+      ),
+    enabled: analysis.periods.length < 4,
+    retry: false,
+    staleTime: 60 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+
+  const livePeriods = liveDetail.data?.lineScore?.periods ?? [];
+  const effectiveQuarters = game.quarters.length >= 4 ? game.quarters : livePeriods;
+  const aHome = game.home.id === a.id;
+  let running = 0;
+  const effectivePeriods =
+    analysis.periods.length >= 4
+      ? analysis.periods
+      : effectiveQuarters.map((q) => {
+          const pts: [number, number] = aHome ? [q.home, q.away] : [q.away, q.home];
+          running += pts[0] - pts[1];
+          return { period: q.period, points: pts, cumulativeMargin: running };
+        });
+
+  const hasPeriods = effectivePeriods.length >= 4;
+  const sumRange = (from: number, to: number): [number, number] =>
+    effectivePeriods
+      .filter((p) => p.period >= from && p.period <= to)
+      .reduce<
+        [number, number]
+      >((t, p) => [t[0] + p.points[0], t[1] + p.points[1]], [0, 0]);
+  const halves =
+    analysis.halves ??
+    (hasPeriods
+      ? {
+          first: sumRange(1, 2),
+          second: sumRange(3, 4),
+          overtime: effectivePeriods.length > 4 ? sumRange(5, 10) : null,
+        }
+      : null);
+  const afterThree = hasPeriods ? effectivePeriods[2]!.cumulativeMargin : null;
+  const leaderAfterThree =
+    afterThree === null ? null : afterThree > 0 ? a : afterThree < 0 ? b : null;
+  const wonFromBehindAfterThree =
+    analysis.wonFromBehindAfterThree ??
+    (afterThree !== null &&
+      afterThree !== 0 &&
+      Math.sign(afterThree) !== Math.sign(analysis.margin));
+
+  const lineScoreGame = {
+    home: game.home,
+    away: game.away,
+    homeScore: game.homeScore,
+    awayScore: game.awayScore,
+    quarters: effectiveQuarters,
+  };
+  const otCount = hasPeriods
+    ? Math.max(0, effectivePeriods.length - 4)
+    : (game.overtimePeriods ?? 0);
+
   return (
     <motion.section
       className="pmod fr-game"
@@ -370,146 +451,182 @@ function GamePanel({
       <Slate
         id="fr-game-title"
         title={`Game ${analysis.number}: ${game.away.abbreviation} ${game.awayScore} @ ${game.home.abbreviation} ${game.homeScore}`}
-        tapes={[TAPES[0]!]}
+        tapes={[{ code: 'NBA.com', source: 'Archived', variant: 'archive' }]}
         meta={[
           calendarLabel(game.date),
-          game.venue ?? 'Venue not recorded',
+          game.venue ??
+            (liveDetail.data?.venue?.arena
+              ? [liveDetail.data.venue.arena, liveDetail.data.venue.city]
+                  .filter(Boolean)
+                  .join(', ')
+              : otCount > 0
+                ? `${otCount} OT`
+                : 'Regulation'),
           `Series after: ${a.abbreviation} ${entry.after[0]}–${entry.after[1]} ${b.abbreviation}`,
         ]}
         actions={
           <Link className="btn btn--sm" to={`/games/${game.id}`}>
-            Open the game page
+            {game.hasPlayByPlay
+              ? 'Open box score & play-by-play'
+              : 'Open full box score'}
           </Link>
         }
       />
-      <div className="fr-game__grid">
-        <div>
-          <h3 className="fr-sub">Line score</h3>
-          <LineScore game={game} />
-          <h3 className="fr-sub">Margin at each period&rsquo;s end</h3>
-          <MarginFlow game={game} />
+      {hasPeriods ? (
+        <>
+          <div className="fr-game__grid">
+            <div>
+              <h3 className="fr-sub">Line score</h3>
+              <LineScore game={lineScoreGame} />
+              <h3 className="fr-sub">Margin at each period&rsquo;s end</h3>
+              <MarginFlow game={lineScoreGame} />
+            </div>
+            <div>
+              <h3 className="fr-sub">Points by period</h3>
+              <MirrorBars
+                nameA={a.abbreviation}
+                nameB={b.abbreviation}
+                sharedMax={Math.max(...effectivePeriods.flatMap((p) => p.points), 1)}
+                rows={effectivePeriods.map((p) => ({
+                  label: periodName(p.period),
+                  a: p.points[0],
+                  b: p.points[1],
+                  displayA: String(p.points[0]),
+                  displayB: String(p.points[1]),
+                }))}
+              />
+              {halves ? (
+                <dl className="statgrid fr-game__facts">
+                  <div className="statgrid__cell">
+                    <dt>First half</dt>
+                    <dd>
+                      {halves.first[0]}–{halves.first[1]}
+                    </dd>
+                  </div>
+                  <div className="statgrid__cell">
+                    <dt>Second half</dt>
+                    <dd>
+                      {halves.second[0]}–{halves.second[1]}
+                    </dd>
+                  </div>
+                  {halves.overtime ? (
+                    <div className="statgrid__cell">
+                      <dt>Overtime</dt>
+                      <dd>
+                        {halves.overtime[0]}–{halves.overtime[1]}
+                      </dd>
+                    </div>
+                  ) : null}
+                  <div className="statgrid__cell">
+                    <dt>After three</dt>
+                    <dd>
+                      {leaderAfterThree
+                        ? `${leaderAfterThree.abbreviation} +${Math.abs(afterThree!)}`
+                        : 'Level'}
+                    </dd>
+                  </div>
+                </dl>
+              ) : null}
+              {wonFromBehindAfterThree ? (
+                <p className="fr-note">
+                  {(analysis.margin > 0 ? a : b).name} trailed after three quarters and
+                  won. Quarter totals only — play-by-play is separate on the game page.
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <ResearchTable label={`Game ${analysis.number} period scores`}>
+            <table>
+              <caption>
+                Points per period and {a.abbreviation}&rsquo;s running margin
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Period</th>
+                  <th scope="col">{a.abbreviation}</th>
+                  <th scope="col">{b.abbreviation}</th>
+                  <th scope="col">{a.abbreviation} running margin</th>
+                </tr>
+              </thead>
+              <tbody>
+                {effectivePeriods.map((p) => (
+                  <tr key={p.period}>
+                    <th scope="row">{periodName(p.period)}</th>
+                    <td>{p.points[0]}</td>
+                    <td>{p.points[1]}</td>
+                    <td>{signed(p.cumulativeMargin)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ResearchTable>
+        </>
+      ) : (
+        <div className="fr-note">
+          <p>
+            No verified period scores are available for Game {analysis.number}
+            {otCount > 0 ? ` (${otCount} OT recorded from team minutes)` : ''}. Final
+            score, archived game leaders and the full box score remain available.
+          </p>
         </div>
-        <div>
-          <h3 className="fr-sub">Points by period</h3>
-          <MirrorBars
-            nameA={a.abbreviation}
-            nameB={b.abbreviation}
-            sharedMax={Math.max(...analysis.periods.flatMap((p) => p.points))}
-            rows={analysis.periods.map((p) => ({
-              label: periodName(p.period),
-              a: p.points[0],
-              b: p.points[1],
-              displayA: String(p.points[0]),
-              displayB: String(p.points[1]),
-            }))}
-          />
-          <dl className="statgrid fr-game__facts">
-            <div className="statgrid__cell">
-              <dt>First half</dt>
-              <dd>
-                {analysis.halves.first[0]}–{analysis.halves.first[1]}
-              </dd>
-            </div>
-            <div className="statgrid__cell">
-              <dt>Second half</dt>
-              <dd>
-                {analysis.halves.second[0]}–{analysis.halves.second[1]}
-              </dd>
-            </div>
-            {analysis.halves.overtime ? (
-              <div className="statgrid__cell">
-                <dt>Overtime</dt>
-                <dd>
-                  {analysis.halves.overtime[0]}–{analysis.halves.overtime[1]}
-                </dd>
-              </div>
-            ) : null}
-            <div className="statgrid__cell">
-              <dt>After three</dt>
-              <dd>
-                {leaderAfterThree
-                  ? `${leaderAfterThree.abbreviation} +${Math.abs(afterThree)}`
-                  : 'Level'}
-              </dd>
-            </div>
-          </dl>
-          {analysis.wonFromBehindAfterThree ? (
-            <p className="fr-note">
-              {(analysis.margin > 0 ? a : b).name} trailed after three quarters and won.
-              Quarter totals only: when the lead changed inside the fourth is not
-              recorded.
-            </p>
-          ) : null}
-        </div>
-      </div>
-      <ResearchTable label={`Game ${analysis.number} period scores`}>
-        <table>
-          <caption>
-            Points per period and {a.abbreviation}&rsquo;s running margin, as published
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Period</th>
-              <th scope="col">{a.abbreviation}</th>
-              <th scope="col">{b.abbreviation}</th>
-              <th scope="col">{a.abbreviation} running margin</th>
-            </tr>
-          </thead>
-          <tbody>
-            {analysis.periods.map((p) => (
-              <tr key={p.period}>
-                <th scope="row">{periodName(p.period)}</th>
-                <td>{p.points[0]}</td>
-                <td>{p.points[1]}</td>
-                <td>{signed(p.cumulativeMargin)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </ResearchTable>
-      {leaders.some((l) => l.points || l.rebounds || l.assists) ? (
+      )}
+      {game.leaders.some((l) => l.points || l.rebounds || l.assists) ? (
         <div className="fr-leaders">
-          <h3 className="fr-sub">Published game leaders</h3>
+          <h3 className="fr-sub">Archived game leaders</h3>
           <dl>
-            {leaders.map((l) => {
+            {game.leaders.map((l) => {
               const team = l.teamId === a.id ? a : b;
+              const items = (
+                [
+                  ['Points', l.points],
+                  ['Rebounds', l.rebounds],
+                  ['Assists', l.assists],
+                ] as const
+              ).filter(([, v]) => v !== null);
               return (
                 <div key={l.teamId}>
                   <dt>{team.abbreviation}</dt>
                   <dd>
-                    {(
-                      [
-                        ['Points', l.points],
-                        ['Rebounds', l.rebounds],
-                        ['Assists', l.assists],
-                      ] as const
-                    )
-                      .filter(([, v]) => v)
-                      .map(([label, v], i) => (
-                        <span key={label}>
-                          {i ? ' · ' : ''}
-                          {label}: <LeaderText text={v} teamId={l.teamId} />
-                        </span>
-                      ))}
-                    {!l.points && !l.rebounds && !l.assists ? 'Not published' : null}
+                    {items.length
+                      ? items.map(([label, ref], i) => (
+                          <span key={label}>
+                            {i ? ' · ' : ''}
+                            {label}:{' '}
+                            <Link
+                              to={`/players/${ref!.playerId}?season=${data.season}`}
+                            >
+                              {ref!.name}
+                            </Link>{' '}
+                            {ref!.value}
+                          </span>
+                        ))
+                      : 'Not recorded'}
                   </dd>
                 </div>
               );
             })}
           </dl>
           <p className="fr-note">
-            As printed in the source&rsquo;s game box; no player totals are
-            recalculated.
+            Derived from the archived NBA.com player box lines for Game{' '}
+            {analysis.number}.
           </p>
         </div>
       ) : null}
+      <p className="fr-note">{data.playByPlayNote}</p>
     </motion.section>
   );
 }
 
-function SeriesIntelligence({ data }: { data: PlayoffSeriesFilmRoomResponse }) {
+function SeriesIntelligence({
+  data,
+  tapes,
+}: {
+  data: LeagueSeriesFilmRoomResponse;
+  tapes: { code: string; source?: string; variant: 'archive' | 'derived' }[];
+}) {
   const { series, analysis } = data;
   const [a, b] = series.teams;
+  const [boxA, boxB] = analysis.teamBox;
   const gameNo = (id: string) => analysis.games.find((g) => g.gameId === id)!.number;
   const team = (id: string) => (id === a.id ? a : b);
   return (
@@ -517,9 +634,9 @@ function SeriesIntelligence({ data }: { data: PlayoffSeriesFilmRoomResponse }) {
       <Slate
         id="fr-intel"
         title="Series intelligence"
-        tapes={[TAPES[1]!]}
+        tapes={[tapes[1]!]}
         meta={[
-          `All ${analysis.games.length} recorded games`,
+          `All ${analysis.games.length} archived games`,
           `${a.abbreviation} side first`,
         ]}
       />
@@ -559,40 +676,90 @@ function SeriesIntelligence({ data }: { data: PlayoffSeriesFilmRoomResponse }) {
             · G{gameNo(analysis.largest.gameId)}
           </dd>
         </div>
-        <div className="statgrid__cell">
-          <dt>Widest period gap</dt>
-          <dd>
-            {analysis.widestPeriod.period}:{' '}
-            {analysis.widestPeriod.margin === 0
-              ? 'level'
-              : `${(analysis.widestPeriod.margin > 0 ? a : b).abbreviation} +${Math.abs(analysis.widestPeriod.margin)}`}
-          </dd>
-        </div>
-        <div className="statgrid__cell">
-          <dt>Won after trailing at Q3</dt>
-          <dd>{analysis.comebacksAfterThree}</dd>
-        </div>
+        {analysis.widestPeriod ? (
+          <div className="statgrid__cell">
+            <dt>Widest period gap</dt>
+            <dd>
+              {analysis.widestPeriod.period}:{' '}
+              {analysis.widestPeriod.margin === 0
+                ? 'level'
+                : `${(analysis.widestPeriod.margin > 0 ? a : b).abbreviation} +${Math.abs(analysis.widestPeriod.margin)}`}
+            </dd>
+          </div>
+        ) : null}
+        {analysis.comebacksAfterThree !== null ? (
+          <div className="statgrid__cell">
+            <dt>Won after trailing at Q3</dt>
+            <dd>{analysis.comebacksAfterThree}</dd>
+          </div>
+        ) : null}
       </dl>
-      <div className="fr-periods">
-        <h3 className="fr-sub">Points by period across the series</h3>
-        <MirrorBars
-          nameA={a.abbreviation}
-          nameB={b.abbreviation}
-          sharedMax={Math.max(...analysis.periodTotals.flatMap((p) => p.points))}
-          rows={analysis.periodTotals.map((p) => ({
-            label: p.period,
-            a: p.points[0],
-            b: p.points[1],
-            displayA: String(p.points[0]),
-            displayB: String(p.points[1]),
-          }))}
-        />
-      </div>
+
+      <ResearchTable label="Series team box-score comparison">
+        <table>
+          <caption>
+            Archived team box totals across all {analysis.games.length} games
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col">PPG</th>
+              <th scope="col">RPG</th>
+              <th scope="col">APG</th>
+              <th scope="col">TOV</th>
+              <th scope="col">FG%</th>
+              <th scope="col">3P%</th>
+              <th scope="col">FT%</th>
+              <th scope="col">eFG%</th>
+              <th scope="col">TS%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(
+              [
+                [a, boxA],
+                [b, boxB],
+              ] as const
+            ).map(([t, box]) => (
+              <tr key={t.id}>
+                <th scope="row">{t.abbreviation}</th>
+                <td>{box.pointsPerGame.toFixed(1)}</td>
+                <td>{box.reboundsPerGame?.toFixed(1) ?? '—'}</td>
+                <td>{box.assistsPerGame?.toFixed(1) ?? '—'}</td>
+                <td>{box.turnoversPerGame?.toFixed(1) ?? '—'}</td>
+                <td>{pct(box.fieldGoalPercentage)}</td>
+                <td>{pct(box.threePointPercentage)}</td>
+                <td>{pct(box.freeThrowPercentage)}</td>
+                <td>{pct(box.effectiveFieldGoalPercentage)}</td>
+                <td>{pct(box.trueShootingPercentage)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ResearchTable>
+
+      {analysis.periodBreakdownAvailable && analysis.periodTotals.length > 0 ? (
+        <div className="fr-periods">
+          <h3 className="fr-sub">Points by period across the series</h3>
+          <MirrorBars
+            nameA={a.abbreviation}
+            nameB={b.abbreviation}
+            sharedMax={Math.max(...analysis.periodTotals.flatMap((p) => p.points), 1)}
+            rows={analysis.periodTotals.map((p) => ({
+              label: p.period,
+              a: p.points[0],
+              b: p.points[1],
+              displayA: String(p.points[0]),
+              displayB: String(p.points[1]),
+            }))}
+          />
+        </div>
+      ) : null}
+
       <ResearchTable label="Series exact values">
         <table>
           <caption>
-            Every recorded game; margins and running margins from {a.abbreviation}
-            &rsquo;s side
+            Every archived game; margins from {a.abbreviation}&rsquo;s side
           </caption>
           <thead>
             <tr>
@@ -601,9 +768,15 @@ function SeriesIntelligence({ data }: { data: PlayoffSeriesFilmRoomResponse }) {
               <th scope="col">{a.abbreviation}</th>
               <th scope="col">{b.abbreviation}</th>
               <th scope="col">Margin</th>
-              <th scope="col">After Q3</th>
-              <th scope="col">1st half</th>
-              <th scope="col">2nd half</th>
+              {analysis.periodBreakdownAvailable ? (
+                <>
+                  <th scope="col">After Q3</th>
+                  <th scope="col">1st half</th>
+                  <th scope="col">2nd half</th>
+                </>
+              ) : (
+                <th scope="col">Overtime</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -618,13 +791,23 @@ function SeriesIntelligence({ data }: { data: PlayoffSeriesFilmRoomResponse }) {
                   <td>{aPts}</td>
                   <td>{g.total - aPts}</td>
                   <td>{signed(g.margin)}</td>
-                  <td>{signed(g.periods[2]!.cumulativeMargin)}</td>
-                  <td>
-                    {g.halves.first[0]}–{g.halves.first[1]}
-                  </td>
-                  <td>
-                    {g.halves.second[0]}–{g.halves.second[1]}
-                  </td>
+                  {analysis.periodBreakdownAvailable && g.halves ? (
+                    <>
+                      <td>{signed(g.periods[2]!.cumulativeMargin)}</td>
+                      <td>
+                        {g.halves.first[0]}–{g.halves.first[1]}
+                      </td>
+                      <td>
+                        {g.halves.second[0]}–{g.halves.second[1]}
+                      </td>
+                    </>
+                  ) : (
+                    <td>
+                      {g.overtimePeriods && g.overtimePeriods > 0
+                        ? `${g.overtimePeriods} OT`
+                        : '—'}
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -632,11 +815,7 @@ function SeriesIntelligence({ data }: { data: PlayoffSeriesFilmRoomResponse }) {
         </table>
       </ResearchTable>
       <p className="fr-note">
-        Definitions: margin is {a.abbreviation} points minus {b.abbreviation} points;
-        &ldquo;won after trailing at Q3&rdquo; compares the running margin after three
-        quarters with the final. Period totals add overtime periods together. There is
-        no play-by-play in this source, so no scoring runs or lead changes within a
-        period are described.
+        {data.periodNote} {data.playByPlayNote}
       </p>
     </section>
   );

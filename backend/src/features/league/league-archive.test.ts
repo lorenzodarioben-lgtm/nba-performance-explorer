@@ -84,16 +84,38 @@ describe('league archive integrity', () => {
     );
   });
 
-  it('reports seasons whose box scores do not add up, and refuses player research there', async () => {
-    const s = service.seasonInfo('1992-93');
-    expect(s.capabilities.playerStats).toBe(false);
-    expect(s.incompleteBoxScores).toBeGreaterThan(100);
-    const res = await request(app).get('/api/league/leaders?season=1992-93');
+  it('upgrades 1983-86 to full player research while retaining 1 genuine disagreement and still refusing >0.5% incomplete seasons', async () => {
+    const s84 = service.seasonInfo('1984-85');
+    expect(s84.capabilities.playerStats).toBe(true);
+    expect(s84.incompleteBoxScores).toBe(1);
+    expect((await request(app).get('/api/league/leaders?season=1984-85')).status).toBe(
+      200,
+    );
+    expect(
+      (await request(app).get('/api/league/standings?season=1984-85')).status,
+    ).toBe(200);
+    // Verify the >0.5% refusal guard still rejects a season with too many incomplete boxes.
+    const origSummary = archive.summary('1984-85');
+    const stubArchive = Object.create(archive) as LeagueArchive;
+    stubArchive.summary = (season: string) => {
+      if (season !== '1984-85') return archive.summary(season);
+      return {
+        ...origSummary,
+        scopes: {
+          ...origSummary.scopes,
+          'regular-season': {
+            ...origSummary.scopes['regular-season'],
+            incompleteBoxGames: Array.from({ length: 10 }, (_, i) => `002840000${i}`),
+          },
+        },
+      };
+    };
+    const stubApp = createApp(undefined, {
+      leagueService: new LeagueService(stubArchive),
+    });
+    const res = await request(stubApp).get('/api/league/leaders?season=1984-85');
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe('LEAGUE_PLAYER_STATS_INCOMPLETE');
-    // Team results are still served.
-    const standings = await request(app).get('/api/league/standings?season=1992-93');
-    expect(standings.status).toBe(200);
   });
 });
 
@@ -276,4 +298,58 @@ describe('league leaders', () => {
     );
     expect((await request(createApp()).get('/api/league/seasons')).status).toBe(503);
   });
+});
+
+it('checks supplemented lines against team counts and keeps published player totals', () => {
+  let recovered = 0;
+  for (const season of [
+    '1990-91',
+    '1991-92',
+    '1992-93',
+    '1993-94',
+    '1994-95',
+    '1995-96',
+  ]) {
+    const summary = archive.summary(season);
+    expect(service.seasonInfo(season).capabilities.playerStats).toBe(true);
+    for (const src of summary.source.requests.filter(
+      (r) => r.endpoint === 'basketballreference',
+    )) {
+      const scope = src.params.scope === 'playoffs' ? 'playoffs' : 'regular-season';
+      const data = archive.seasonGames(season).scopes[scope]!;
+      const lineMap = new Map<string, typeof data.playerLines>();
+      for (const l of data.playerLines) {
+        const key = l[0] + '-' + l[2];
+        if (!lineMap.has(key)) lineMap.set(key, []);
+        lineMap.get(key)!.push(l);
+      }
+      if (src.params.PlayerID) {
+        const player = Number(src.params.PlayerID);
+        const rows = data.playerLines.filter((l) => l[1] === player);
+        expect(rows).toHaveLength(src.rows);
+        recovered += rows.length;
+        for (const row of rows) {
+          const team = data.teamLines.find((l) => l[0] === row[0] && l[1] === row[2])!;
+          const lines = lineMap.get(row[0] + '-' + row[2])!;
+          for (const i of [1, 2, 5, 6, 15])
+            expect(lines.reduce((n, l) => n + Number(l[i + 3]), 0)).toBe(team[i + 2]);
+        }
+      } else if (src.params.gameId) {
+        const gid = src.params.gameId;
+        const tls = data.teamLines.filter((l) => l[0] === gid);
+        expect(tls).toHaveLength(2);
+        for (const team of tls) {
+          const lines = lineMap.get(gid + '-' + team[1])!;
+          for (const i of [1, 2, 5, 6, 15])
+            expect(lines.reduce((n, l) => n + Number(l[i + 3]), 0)).toBe(team[i + 2]);
+        }
+      }
+    }
+  }
+  expect(recovered).toBe(676);
+  const vaught = archive
+    .playerLines('1995-96', 'regular-season')
+    .filter((r) => r.playerId === 919);
+  expect(vaught).toHaveLength(80);
+  expect(vaught.find((r) => r.gameId === '0029500005')?.line[15]).toBe(19);
 });

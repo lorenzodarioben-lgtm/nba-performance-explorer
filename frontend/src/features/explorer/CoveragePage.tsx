@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   CareerResearchResponseSchema,
   CoverageResponseSchema,
@@ -28,9 +29,11 @@ const COLUMNS = [
   { key: 'shots', label: 'Shot locations' },
   { key: 'lineups', label: 'Lineup units' },
 ] as const;
-const CELL: Record<
-  CoverageDataset['id'],
-  { season: string; scope: string; column: (typeof COLUMNS)[number]['key'][] }
+const CELL: Partial<
+  Record<
+    CoverageDataset['id'],
+    { season: string; scope: string; column: (typeof COLUMNS)[number]['key'][] }
+  >
 > = {
   'recorded-2023-24': {
     season: '2023-24',
@@ -65,6 +68,7 @@ function seasonRows(data: CoverageResponse) {
   >();
   for (const d of data.datasets) {
     const place = CELL[d.id];
+    if (!place) continue;
     const key = `${place.season} ${place.scope}`;
     const row = rows.get(key) ?? {
       season: place.season,
@@ -109,6 +113,7 @@ export function CoveragePage() {
       {data ? (
         <>
           <SeasonGrid data={data} />
+          <EventSeasons data={data} />
           <section className="pmod" aria-labelledby="cov-datasets">
             <Slate
               id="cov-datasets"
@@ -147,21 +152,19 @@ export function CoveragePage() {
             publishes no events for those games.
           </li>
           <li>
-            Lineups and on/off splits before 2007&ndash;08: NBA.com publishes none.
+            Lineups and on/off splits before 1996&ndash;97: no play-by-play exists to
+            build them.
           </li>
           <li>
-            Player box scores for 1983&ndash;84 to 1986&ndash;87, 1988&ndash;89 and
-            1990&ndash;91 to 1995&ndash;96: NBA.com&rsquo;s player lines do not add up
-            to its team lines often enough, so those seasons are team-only.
+            One box score that its sources disagree on: 1984&ndash;85 CHI @ NJN, where
+            NBA.com and Basketball Reference give different NJN field-goal attempts. It
+            is flagged, not guessed.
           </li>
           <li>
-            Injury reports and reasons for absence. Games missed are counted from the
-            schedule; no diagnosis is ever inferred.
+            Past injury reports. Current ones are kept from the day this app first read
+            them; earlier absences are counted from the schedule and never explained.
           </li>
-          <li>
-            Shot locations outside the 2017&ndash;18 playoffs, and Finals Games 3 and 4
-            of those playoffs (the league zone baseline still covers all 82 games).
-          </li>
+          <li>Shot locations before 1996&ndash;97.</li>
           <li>Defender, shot-clock and tracking data.</li>
           <li>
             A single &ldquo;best across eras&rdquo; ranking: the era index compares each
@@ -185,12 +188,16 @@ function SeasonGrid({ data }: { data: CoverageResponse }) {
   const rows = seasonRows(data);
   return (
     <section className="pmod" aria-labelledby="cov-seasons">
-      <Slate id="cov-seasons" title="Seasons and game types" tapes={TAPES} />
+      <Slate
+        id="cov-seasons"
+        title="Specialist studies (2023–24 Wikipedia, 2018 shots, 2017–18 lineups)"
+        tapes={TAPES}
+      />
       <ResearchTable label="Coverage by season">
         <table className="cov-grid">
           <caption>
-            Archived seasons and scopes; other seasons appear only through NBA.com
-            player pages and the Wikidata champions list, on request
+            Committed specialist datasets; the NBA.com box-score archive (1983–84 on) is
+            listed season by season in the next table
           </caption>
           <thead>
             <tr>
@@ -234,7 +241,24 @@ function SeasonGrid({ data }: { data: CoverageResponse }) {
             ))}
             <tr>
               <th scope="row">
-                Any other season <small>On request</small>
+                1983–84 to now <small>NBA.com archive</small>
+              </th>
+              <td colSpan={3}>
+                <span className="cov-state">Every season</span>
+                <small>
+                  paired games, standings, races, brackets with seeds, playoff quarter
+                  scores, play-in results, leaders &amp; player records — see the next
+                  table
+                </small>
+              </td>
+              <td colSpan={2}>
+                <span className="cov-state">1996–97 to now</span>
+                <small>counted game by game in the event tables below</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                Any other season <small>Pre-1983–84 on request</small>
               </th>
               <td colSpan={2}>
                 <span className="cov-state">NBA.com</span>
@@ -255,6 +279,72 @@ function SeasonGrid({ data }: { data: CoverageResponse }) {
         &ldquo;Complete&rdquo; means every game of that scope is present in the data,
         not that every statistic exists; see each dataset&rsquo;s fields below.
       </p>
+    </section>
+  );
+}
+
+const SCOPE = {
+  'regular-season': 'Regular season',
+  playoffs: 'Playoffs',
+  'play-in': 'Play-in',
+} as const;
+/** Shots, plays and lineups side by side: games present out of games played, per competition. */
+function EventSeasons({ data }: { data: CoverageResponse }) {
+  const sets = data.datasets.filter((d) => d.bySeason.length);
+  if (!sets.length) return null;
+  return (
+    <section className="pmod" aria-labelledby="cov-events">
+      <Slate
+        id="cov-events"
+        title="Shots, play-by-play and lineups by season"
+        tapes={TAPES}
+      />
+      <ResearchTable label="Event coverage by season">
+        <table className="cov-grid">
+          <caption>Games present out of games played</caption>
+          <thead>
+            <tr>
+              <th scope="col">Season</th>
+              {sets.map((d) => (
+                <th scope="col" key={d.id}>
+                  {d.title}
+                  {d.bySeasonLabel ? <small>{d.bySeasonLabel}</small> : null}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {sets[0]!.bySeason.map((row) => (
+              <tr key={`${row.season}:${row.scope}`}>
+                <th scope="row">
+                  {row.season.replace('-', '–')} <small>{SCOPE[row.scope]}</small>
+                </th>
+                {sets.map((d) => {
+                  const cell = d.bySeason.find(
+                    (b) => b.season === row.season && b.scope === row.scope,
+                  );
+                  return (
+                    <td
+                      key={d.id}
+                      data-state={
+                        !cell || !cell.available
+                          ? 'none'
+                          : cell.available === cell.total
+                            ? 'complete-scope'
+                            : 'partial-scope'
+                      }
+                    >
+                      {cell
+                        ? `${cell.available.toLocaleString('en-US')} of ${cell.total.toLocaleString('en-US')}`
+                        : 'None'}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ResearchTable>
     </section>
   );
 }
@@ -285,9 +375,13 @@ function DatasetCard({ d }: { d: CoverageDataset }) {
         <div>
           <dt>Licence</dt>
           <dd>
-            <a href={d.source.licenceUrl} rel="noreferrer" target="_blank">
-              {d.source.licence}
-            </a>
+            {d.source.licenceUrl ? (
+              <a href={d.source.licenceUrl} rel="noreferrer" target="_blank">
+                {d.source.licence}
+              </a>
+            ) : (
+              d.source.licence
+            )}
           </dd>
         </div>
         {d.source.version ? (

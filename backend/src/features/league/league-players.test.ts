@@ -172,9 +172,13 @@ describe('rank movement and distributions', () => {
     expect((await request(app).get('/api/league/movement?metric=dunks')).status).toBe(
       400,
     );
-    expect((await request(app).get('/api/league/movement?season=1992-93')).status).toBe(
-      422,
+    expect((await request(app).get('/api/league/movement?season=1984-85')).status).toBe(
+      200,
     );
+    expect(
+      (await request(app).get('/api/league/movement?season=2026-27&scope=playoffs'))
+        .status,
+    ).toBe(404);
     expect(
       (await request(app).get('/api/league/distribution?metric=points&player=2544'))
         .status,

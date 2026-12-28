@@ -191,8 +191,8 @@ export function createResearchRouter(
             id: 'shots-lineups-history',
             status: extensions.shots ? 'conditional' : 'blocked',
             reason: extensions.shots
-              ? 'CC0 recorded partial 2018 playoff shot events with verified IDs and coordinate reconciliation. Research lineup reports are a separate capability; comprehensive history remains unavailable.'
-              : 'Shot provider disabled; research lineups are reported separately and comprehensive history remains unavailable.',
+              ? 'Every field-goal attempt since 1996-97 from NBA.com records, checked against each box score. NBA.com has no shot locations before that season.'
+              : 'The shot archive is not installed on this server.',
           },
           {
             id: 'league-analytics',

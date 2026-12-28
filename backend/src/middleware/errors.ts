@@ -50,6 +50,14 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, nex
     return;
   }
 
-  console.error('Unexpected error while handling request.', error);
+  if (error?.type === 'entity.too.large') {
+    sendApiError(response, 413, 'PAYLOAD_TOO_LARGE', 'Request body too large.');
+    return;
+  }
+  if (error?.type === 'entity.parse.failed') {
+    sendApiError(response, 400, 'INVALID_JSON', 'Invalid JSON.');
+    return;
+  }
+  console.error('Unexpected error while handling request.');
   sendApiError(response, 500, 'INTERNAL_SERVER_ERROR', 'An unexpected error occurred.');
 };

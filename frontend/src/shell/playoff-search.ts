@@ -1,7 +1,27 @@
-import type { PlayoffSeries } from '@nba-performance-explorer/contracts';
+import type { LeagueTeamRef } from '@nba-performance-explorer/contracts';
 
 import { ROUND_NAMES } from '../features/playoffs/bracket-layout';
 import { fold } from './fold';
+
+export interface PlayoffSeriesSearchable {
+  id: string;
+  season?: string;
+  round: number | null;
+  teams: readonly [LeagueTeamRef, LeagueTeamRef];
+  wins: readonly [number, number];
+  winner: LeagueTeamRef | null;
+  games: readonly {
+    number: number;
+    game: {
+      id: string;
+      date: string;
+      home: LeagueTeamRef;
+      away: LeagueTeamRef;
+      homeScore: number;
+      awayScore: number;
+    };
+  }[];
+}
 
 export interface PlayoffOption {
   key: string;
@@ -20,11 +40,11 @@ const ROUND_WORDS: Record<number, string> = {
 };
 
 /**
- * 2024 playoff series whose teams or round match every word typed ("bos dal", "celtics
- * finals"); "g4" or "game 4" adds that game of the best match. Links to the film room.
+ * Playoff series whose teams, season or round match every word typed ("bos dal", "celtics
+ * finals", "1998 bulls"); "g4" or "game 4" adds that game of the best match. Links to the film room.
  */
 export function playoffOptions(
-  list: readonly PlayoffSeries[],
+  list: readonly PlayoffSeriesSearchable[],
   term: string,
 ): PlayoffOption[] {
   const words = fold(term).split(/\s+/).filter(Boolean);
@@ -45,25 +65,31 @@ export function playoffOptions(
   );
   if (!rest.length) return [];
   const hits = list.filter((s) => {
+    const endYear = s.season ? String(Number(s.season.slice(0, 4)) + 1) : '2024';
     const hay = [
       ...s.teams.flatMap((t) => [fold(t.name), t.abbreviation.toLowerCase()]),
       s.round ? ROUND_WORDS[s.round]! : '',
-      'playoffs series 2024',
+      s.season ?? '2023-24',
+      endYear,
+      'playoffs series',
     ].join(' ');
     return rest.every((w) => hay.includes(w));
   });
   // Later rounds first: "celtics finals" leads with the Finals, not the semifinals.
   hits.sort((x, y) => (y.round ?? 0) - (x.round ?? 0));
-  const options: PlayoffOption[] = hits.slice(0, 3).map((s) => ({
-    key: `series:${s.id}`,
-    group: 'Playoff series' as const,
-    title: `${s.teams[0].abbreviation} vs ${s.teams[1].abbreviation} · ${s.round ? ROUND_NAMES[s.round] : 'Playoff series'}`,
-    meta: s.winner
-      ? `${s.winner.abbreviation} won ${Math.max(...s.wins)}–${Math.min(...s.wins)} · series film room`
-      : 'Undecided in the record · series film room',
-    badge: 'PO',
-    to: `/games/series/${s.id}`,
-  }));
+  const options: PlayoffOption[] = hits.slice(0, 3).map((s) => {
+    const endYear = s.season ? `${Number(s.season.slice(0, 4)) + 1} ` : '';
+    return {
+      key: `series:${s.id}`,
+      group: 'Playoff series' as const,
+      title: `${s.teams[0].abbreviation} vs ${s.teams[1].abbreviation} · ${endYear}${s.round ? ROUND_NAMES[s.round] : 'Playoff series'}`,
+      meta: s.winner
+        ? `${s.winner.abbreviation} won ${Math.max(...s.wins)}–${Math.min(...s.wins)} · series film room`
+        : 'Undecided in the record · series film room',
+      badge: 'PO',
+      to: `/games/series/${s.id}`,
+    };
+  });
   const top = hits[0];
   const game = top && gameNo ? top.games.find((g) => g.number === gameNo) : undefined;
   if (top && game)

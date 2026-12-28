@@ -1,9 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useId } from 'react';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { z } from 'zod';
 import {
   CanonicalTeamIdSchema,
+  LeagueSeasonLabelSchema,
+  LeagueTeamSeasonResponseSchema,
   RecordedTeamSeasonResponseSchema,
+  type LeagueTeamSeasonGame,
+  type LeagueTeamSeasonResponse,
   type RecordedTeamSeasonResponse,
   type TeamSeasonGame,
 } from '@nba-performance-explorer/contracts';
@@ -18,6 +24,8 @@ import {
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import { calendarLabel } from '../league/Scoreboard';
+import { fetchLeague, seasonDisplay } from '../league/league-api';
+import { LeagueFeedback, LeagueSourceNote } from '../league/LeagueSourceNote';
 import { BarChart, type BarDatum } from '../../charts/BarChart';
 import { LineChart } from '../../charts/LineChart';
 import { Stagger, StaggerItem } from '../../motion/choreography';
@@ -33,13 +41,19 @@ import {
   type SeasonFocus,
 } from './team-season-format';
 
-const TAPES = [
+const RECORDED_TAPES = [
   { code: 'ARCHIVE', source: 'WIKIPEDIA · CC BY-SA', variant: 'archive' as const },
   { code: 'FROM AGREED FINALS', variant: 'derived' as const },
+];
+const LEAGUE_TAPES = [
+  { code: 'NBA.com', source: 'Archived', variant: 'archive' as const },
+  { code: 'FROM PAIRED FINALS', variant: 'derived' as const },
 ];
 
 const StateSchema = z
   .object({
+    season: LeagueSeasonLabelSchema.optional(),
+    source: z.enum(['recorded']).optional(),
     focus: z
       .enum(FOCUS_OPTIONS.map((o) => o.value) as [SeasonFocus, ...SeasonFocus[]])
       .optional(),
@@ -47,19 +61,43 @@ const StateSchema = z
       .string()
       .regex(/^[1-9]\d?$/)
       .transform(Number)
-      .pipe(z.number().int().min(1).max(82))
+      .pipe(z.number().int().min(1).max(90))
       .optional(),
   })
   .strict();
 
+type AnyTeamSeason = RecordedTeamSeasonResponse | LeagueTeamSeasonResponse;
+type AnyTeamGame = TeamSeasonGame | LeagueTeamSeasonGame;
+
 export function TeamSeasonPage() {
   const { teamId } = useParams();
   const [params, setParams] = useSearchParams();
+  const seasonSelectId = useId();
   const validTeam = CanonicalTeamIdSchema.safeParse(teamId).success;
   const state = StateSchema.safeParse(Object.fromEntries(params));
   const validState =
     state.success && [...params.keys()].every((k) => params.getAll(k).length === 1);
-  const query = useQuery({
+  const isRecorded = validState && state.data.source === 'recorded';
+  const requestedSeason = validState ? state.data.season : undefined;
+
+  const leagueQuery = useQuery({
+    queryKey: ['league', 'team-season', teamId, requestedSeason ?? 'latest'],
+    queryFn: ({ signal }) => {
+      const qs = new URLSearchParams({ team: teamId ?? '' });
+      if (requestedSeason) qs.set('season', requestedSeason);
+      return fetchLeague(
+        `/api/league/team-season?${qs}`,
+        signal,
+        LeagueTeamSeasonResponseSchema.parse,
+      );
+    },
+    enabled: validTeam && validState && !isRecorded,
+    retry: false,
+    staleTime: 60 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+
+  const recordedQuery = useQuery({
     queryKey: ['research', 'recorded-team-season', teamId],
     queryFn: ({ signal }) =>
       fetchResearch(
@@ -67,39 +105,81 @@ export function TeamSeasonPage() {
         signal,
         RecordedTeamSeasonResponseSchema.parse,
       ),
-    enabled: validTeam,
+    enabled: validTeam && validState && isRecorded,
     retry: false,
     staleTime: 60 * 60_000,
     refetchOnWindowFocus: false,
   });
-  const data = query.data;
+
+  const leagueData = !isRecorded ? leagueQuery.data : undefined;
+  const recordedData = isRecorded ? recordedQuery.data : undefined;
+  const data: AnyTeamSeason | undefined = leagueData ?? recordedData;
+
   const focus: SeasonFocus = (validState && state.data.focus) || 'all';
   const selected = validState ? (state.data.game ?? null) : null;
-  const update = (key: 'focus' | 'game', value: string | null) => {
+  const activeSeason = data?.season ?? requestedSeason ?? '2023-24';
+
+  const update = (patch: Record<string, string | null>, replace = false) => {
     const next = new URLSearchParams(params);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    setParams(next, { replace: key === 'game' });
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setParams(next, { replace });
   };
+
   return (
     <ResearchShell
-      title={data ? `${data.team.name} · 2023–24` : 'Team season'}
+      title={data ? `${data.team.name} · ${seasonDisplay(data.season)}` : 'Team season'}
       backdrop={
         data ? <span className="teamghost">{data.team.abbreviation}</span> : null
       }
       lede={
         <p>
-          The recorded 2023–24 regular season, game by game: every result both team
-          pages agree on, with streaks, rest, margins, splits and the season series
-          against each opponent. Historical archive, not official standings.
+          Regular season game by game across every archived NBA season: margins,
+          streaks, rest days, splits and season series against every opponent.
         </p>
       }
     >
       <nav className="intel-links" aria-label="Related team research">
-        <Link to={`/teams/${teamId ?? ''}`}>Team hub</Link>
-        <Link to="/standings/race">Standings race</Link>
-        <Link to="/standings/recorded">Team rankings</Link>
+        <Link to={`/teams/${teamId ?? ''}?season=${activeSeason}`}>Team hub</Link>
+        <Link to={`/standings/race?season=${activeSeason}`}>Standings race</Link>
+        <Link to={`/standings?season=${activeSeason}`}>Standings</Link>
+        {teamId && Number(activeSeason.slice(0, 4)) >= 1996 ? (
+          <Link to={`/lab/lineups/nba?season=${activeSeason}&team=${teamId}`}>
+            Lineups
+          </Link>
+        ) : null}
+        {isRecorded ? (
+          <Link to={`/teams/${teamId ?? ''}/season?season=2023-24`}>
+            Switch to the NBA.com archive
+          </Link>
+        ) : (
+          <Link to={`/teams/${teamId ?? ''}/season?source=recorded`}>
+            Recorded 2023–24 Wikipedia study
+          </Link>
+        )}
       </nav>
+      {leagueData && leagueData.availableSeasons.length > 0 ? (
+        <div className="pmod__controls">
+          <label htmlFor={seasonSelectId} className="field-label">
+            Season
+            <select
+              id={seasonSelectId}
+              value={leagueData.season}
+              onChange={(e) =>
+                update({ season: e.target.value, source: null, game: null })
+              }
+            >
+              {[...leagueData.availableSeasons].reverse().map((s) => (
+                <option key={s} value={s}>
+                  {seasonDisplay(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
       {!validTeam ? (
         <p role="alert">Invalid team ID. Team routes use namespaced NBA identities.</p>
       ) : !validState ? (
@@ -107,17 +187,31 @@ export function TeamSeasonPage() {
           Invalid season view.{' '}
           <Link to={`/teams/${teamId}/season`}>Reset the view</Link>.
         </p>
+      ) : isRecorded ? (
+        <QueryFeedback
+          pending={recordedQuery.isPending}
+          failed={recordedQuery.isError}
+        />
       ) : (
-        <QueryFeedback pending={query.isPending} failed={query.isError} />
+        <LeagueFeedback pending={leagueQuery.isPending} error={leagueQuery.error} />
       )}
       {data && validState ? (
         <SeasonBody
           data={data}
+          leagueData={leagueData}
+          recordedData={recordedData}
+          isRecorded={isRecorded}
           focus={focus}
           selected={selected}
-          onFocus={(value) => update('focus', value === 'all' ? null : value)}
-          onSelect={(game) => update('game', game === null ? null : String(game))}
-          sharePath={`/teams/${data.team.id}/season${params.size ? `?${params}` : ''}`}
+          onFocus={(value) => update({ focus: value === 'all' ? null : value })}
+          onSelect={(game) =>
+            update({ game: game === null ? null : String(game) }, false)
+          }
+          sharePath={`/teams/${data.team.id}/season${
+            isRecorded
+              ? `?source=recorded${focus !== 'all' ? `&focus=${focus}` : ''}${selected ? `&game=${selected}` : ''}`
+              : `?season=${data.season}${focus !== 'all' ? `&focus=${focus}` : ''}${selected ? `&game=${selected}` : ''}`
+          }`}
         />
       ) : null}
     </ResearchShell>
@@ -126,25 +220,33 @@ export function TeamSeasonPage() {
 
 function SeasonBody({
   data,
+  leagueData,
+  recordedData,
+  isRecorded,
   focus,
   selected,
   onFocus,
   onSelect,
   sharePath,
 }: {
-  data: RecordedTeamSeasonResponse;
+  data: AnyTeamSeason;
+  leagueData: LeagueTeamSeasonResponse | undefined;
+  recordedData: RecordedTeamSeasonResponse | undefined;
+  isRecorded: boolean;
   focus: SeasonFocus;
   selected: number | null;
   onFocus: (focus: SeasonFocus) => void;
   onSelect: (game: number | null) => void;
   sharePath: string;
 }) {
+  const tapes = isRecorded ? RECORDED_TAPES : LEAGUE_TAPES;
   const all = data.splits.find((s) => s.key === 'all')!;
   const unverified = data.games.filter((g) => !g.verified);
   const selectedGame = selected ? data.games[selected - 1] : undefined;
   const matching = data.games.filter((g) => focusMatches(g, focus));
   const matchingVerified = matching.filter((g) => g.verified);
   const matchingWins = matchingVerified.filter((g) => g.result === 'W').length;
+  const totalScheduled = data.games.length;
   const ribbon: BarDatum[] = data.games.map((g) => ({
     key: g.id,
     label: `Game ${g.gameNumber} · ${g.location === 'home' ? 'vs' : '@'} ${g.opponent.abbreviation} · ${calendarLabel(g.date)}`,
@@ -160,9 +262,10 @@ function SeasonBody({
           { label: 'Record after', value: `${g.observedWins}–${g.observedLosses}` },
           { label: 'Rest', value: restLabel(g) },
         ]
-      : [{ label: 'Status', value: 'Not verified: the two source pages disagree' }],
+      : [{ label: 'Status', value: 'Not verified or canceled' }],
   }));
   const categories = data.games.map((g) => `G${g.gameNumber}`);
+  const oppLinkSuffix = isRecorded ? '?source=recorded' : `?season=${data.season}`;
   return (
     <>
       <dl className="scoreboard intel-board">
@@ -172,7 +275,7 @@ function SeasonBody({
             {all.wins}–{all.losses}
           </dd>
           <dd className="intel-board__note">
-            {data.verifiedGames} of 82 games verified
+            {data.verifiedGames} of {totalScheduled} games verified
             {unverified.length ? ` · ${unverified.length} quarantined` : ''}
           </dd>
         </div>
@@ -201,9 +304,11 @@ function SeasonBody({
         <Slate
           id="season-ribbon"
           title="The season, game by game"
-          tapes={TAPES}
+          tapes={tapes}
           meta={[
-            `${data.conference}ern Conference`,
+            data.conference
+              ? `${data.conference}ern Conference`
+              : 'Conference unstated',
             'Bars: final margin',
             `${matchingVerified.length} verified games in focus`,
           ]}
@@ -223,7 +328,7 @@ function SeasonBody({
         </div>
         <BarChart
           data={ribbon}
-          label={`${data.team.name} final margin in each of 82 games`}
+          label={`${data.team.name} final margin in each of ${totalScheduled} games`}
           format={(v) => signed(v, 0)}
           height={260}
           color="var(--red-hi)"
@@ -242,6 +347,8 @@ function SeasonBody({
           <GameCard
             game={selectedGame}
             team={data.team.id}
+            season={data.season}
+            isRecorded={isRecorded}
             onClose={() => onSelect(null)}
           />
         ) : null}
@@ -251,7 +358,7 @@ function SeasonBody({
         <Slate
           id="season-path"
           title="How the record moved"
-          tapes={TAPES}
+          tapes={tapes}
           meta={['Games above .500 · ten-game rolling margin']}
         />
         <div className="intel-pair">
@@ -304,7 +411,7 @@ function SeasonBody({
         <Slate
           id="season-margins"
           title="Margin distribution"
-          tapes={TAPES}
+          tapes={tapes}
           meta={[
             '5-point bins',
             `Largest win: ${extremeLabel(data, data.largestWins)}`,
@@ -336,22 +443,21 @@ function SeasonBody({
         </p>
       </section>
 
-      <SeasonSeriesGrid data={data} />
+      <SeasonSeriesGrid data={data} seasonParam={isRecorded ? null : data.season} />
 
       <section className="pmod" aria-labelledby="season-ledger">
         <Slate
           id="season-ledger"
           title="Game ledger"
-          tapes={TAPES}
-          meta={['82 schedule rows']}
+          tapes={tapes}
+          meta={[`${totalScheduled} schedule rows`]}
         />
         <details className="intel-ledger">
-          <summary>Show all 82 games as a table</summary>
-          <ResearchTable label={`${data.team.name} 2023-24 game ledger`}>
+          <summary>Show all {totalScheduled} games as a table</summary>
+          <ResearchTable label={`${data.team.name} ${data.season} game ledger`}>
             <table>
               <caption>
-                Source schedule order. Unverified rows keep their date and opponent
-                only.
+                Schedule order. Unverified rows keep their date and opponent only.
               </caption>
               <thead>
                 <tr>
@@ -362,7 +468,7 @@ function SeasonBody({
                   <th scope="col">Margin</th>
                   <th scope="col">Rest days</th>
                   <th scope="col">Record</th>
-                  <th scope="col">Recap</th>
+                  <th scope="col">Box score</th>
                 </tr>
               </thead>
               <tbody>
@@ -372,7 +478,7 @@ function SeasonBody({
                     <td>{g.date}</td>
                     <th scope="row">
                       {g.location === 'home' ? 'vs' : '@'}{' '}
-                      <Link to={`/teams/${g.opponent.id}/season`}>
+                      <Link to={`/teams/${g.opponent.id}/season${oppLinkSuffix}`}>
                         {g.opponent.name}
                       </Link>
                     </th>
@@ -389,9 +495,7 @@ function SeasonBody({
                       {g.observedWins}–{g.observedLosses}
                     </td>
                     <td>
-                      <a href={g.recapUrl} target="_blank" rel="noreferrer">
-                        NBA.com
-                      </a>
+                      <Link to={`/games/${g.id}`}>Game page</Link>
                     </td>
                   </tr>
                 ))}
@@ -403,21 +507,32 @@ function SeasonBody({
 
       <SaveResearchButton
         kind="team"
-        label={`${data.team.name} 2023-24 season`}
+        label={`${data.team.name} ${data.season} season`}
         path={sharePath}
       />
-      <SourceNote provenance={data.provenance} />
-      <WikiAttribution data={data.attribution} />
-      <p>
-        Conference alignment from{' '}
-        <a href={data.conferenceSource.url} target="_blank" rel="noreferrer">
-          {data.conferenceSource.title}, revision {data.conferenceSource.revision}
-        </a>{' '}
-        ({data.conferenceSource.license}).
-        {unverified.length
-          ? ` Quarantined game IDs: ${unverified.map((g) => g.id).join(', ')}.`
-          : ''}
-      </p>
+      {leagueData ? (
+        <LeagueSourceNote provenance={leagueData.provenance} />
+      ) : recordedData ? (
+        <>
+          <SourceNote provenance={recordedData.provenance} />
+          <WikiAttribution data={recordedData.attribution} />
+          <p>
+            Conference alignment from{' '}
+            <a
+              href={recordedData.conferenceSource.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {recordedData.conferenceSource.title}, revision{' '}
+              {recordedData.conferenceSource.revision}
+            </a>{' '}
+            ({recordedData.conferenceSource.license}).
+            {unverified.length
+              ? ` Quarantined game IDs: ${unverified.map((g) => g.id).join(', ')}.`
+              : ''}
+          </p>
+        </>
+      ) : null}
     </>
   );
 }
@@ -425,12 +540,17 @@ function SeasonBody({
 function GameCard({
   game,
   team,
+  season,
+  isRecorded,
   onClose,
 }: {
-  game: TeamSeasonGame;
+  game: AnyTeamGame;
   team: string;
+  season: string;
+  isRecorded: boolean;
   onClose: () => void;
 }) {
+  const oppSuffix = isRecorded ? '?source=recorded' : `?season=${season}`;
   return (
     <Stagger as="div" className="intel-game" gap={0.04}>
       <StaggerItem as="div" className="intel-game__head">
@@ -469,27 +589,32 @@ function GameCard({
         </dl>
       </StaggerItem>
       <StaggerItem as="div" className="intel-game__links">
-        <Link to={`/teams/${game.opponent.id}/season`}>
-          {game.opponent.abbreviation} season
+        <Link to={`/games/${game.id}`}>Open box score</Link>
+        <Link to={`/teams/${game.opponent.id}/season${oppSuffix}`}>
+          {game.opponent.abbreviation} {seasonDisplay(season)} season
         </Link>
-        <Link to={`/lab/teams?teams=${team},${game.opponent.id}`}>
-          Compare the two teams
-        </Link>
-        <a href={game.recapUrl} target="_blank" rel="noreferrer">
-          NBA.com recap
-        </a>
+        {season === '2023-24' ? (
+          <Link to={`/lab/teams?teams=${team},${game.opponent.id}`}>
+            Compare the two teams (2023–24)
+          </Link>
+        ) : null}
+        {'recapUrl' in game ? (
+          <a href={game.recapUrl} target="_blank" rel="noreferrer">
+            NBA.com recap
+          </a>
+        ) : null}
       </StaggerItem>
       {!game.verified ? (
         <p className="intel-game__warn">
-          The two team pages disagree on this game or only one lists it, so no score is
-          shown and it counts toward no split.
+          This game is quarantined or unverified, so no score is shown and it counts
+          toward no split.
         </p>
       ) : null}
     </Stagger>
   );
 }
 
-function restLabel(game: TeamSeasonGame) {
+function restLabel(game: AnyTeamGame) {
   if (game.restDays === null)
     return game.gameNumber === 1 ? 'Season opener' : 'Unknown';
   if (game.restDays === 0) return 'Back-to-back';
@@ -500,7 +625,7 @@ function fixed(value: number | null, digits: number) {
   return value === null ? '—' : value.toFixed(digits);
 }
 
-function extremeLabel(data: RecordedTeamSeasonResponse, numbers: readonly number[]) {
+function extremeLabel(data: AnyTeamSeason, numbers: readonly number[]) {
   if (!numbers.length) return 'none';
   const games = numbers.map((n) => data.games[n - 1]!);
   return `${signed(games[0]!.margin, 0)} (${games

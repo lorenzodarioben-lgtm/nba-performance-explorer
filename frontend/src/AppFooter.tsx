@@ -56,7 +56,8 @@ export function AppFooter() {
           <p>
             Unofficial project, not affiliated with the NBA. Statistics sourced from
             NBA.com on request, plus labelled historical archives (Wikipedia, Wikidata,
-            CC0 and open research datasets). Nothing on this site is a live feed.
+            Basketball Reference and open research datasets). Live scores may be
+            delayed.
           </p>
           <p className="t-meta">Every module names its source tape</p>
         </div>

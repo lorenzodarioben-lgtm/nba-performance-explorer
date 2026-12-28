@@ -42,11 +42,11 @@ const ACTS: readonly {
           'Margins, halves and comebacks computed only from published period scores.',
       },
       {
-        to: '/lab/shots?players=201939&view=density',
+        to: '/lab/shots?players=201939&season=2015-16&scope=regular-season&view=density',
         label: 'Shot Studio',
         doThis: 'Choose "Draw a court region" and drag a box around the paint.',
         proves:
-          'Every summary, cell and table follows a region drawn on 13,470 real attempts.',
+          'Every summary, cell and table follows the region, drawn on Stephen Curry’s 2015–16 attempts.',
       },
     ],
   },
@@ -131,9 +131,9 @@ export function TourPage() {
       </ol>
       <p className="fr-note">
         Data in this tour: recorded 2023–24 Wikipedia team pages and 2024 playoff tables
-        (CC BY-SA 4.0), Wikidata identifiers (CC0) and a partial 2018 playoff shot
-        archive (CC0). Player pages powered by NBA.com appear only when NBA.com is
-        reachable; see <Link to="/explore">what&rsquo;s on tape</Link>.
+        (CC BY-SA 4.0), Wikidata identifiers (CC0) and archived NBA.com records. Player
+        pages powered by NBA.com appear only when NBA.com is reachable; see{' '}
+        <Link to="/explore">what&rsquo;s on tape</Link>.
       </p>
     </ResearchShell>
   );

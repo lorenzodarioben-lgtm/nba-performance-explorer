@@ -353,6 +353,13 @@ function profileEnvelope(values: Readonly<Record<string, unknown>>): unknown {
 }
 
 describe('mapPlayerProfile', () => {
+  it('reads NBA.com’s empty answer as an unknown player, and nothing else as one', () => {
+    expect(mapPlayerProfile({})).toBeNull();
+    expectProviderInvalid(() => mapPlayerProfile([]));
+    expectProviderInvalid(() => mapPlayerProfile(null));
+    expectProviderInvalid(() => mapPlayerProfile({ resultSets: [] }));
+  });
+
   it('maps a complete active player including parsed height and draft', () => {
     const profile = mapPlayerProfile(
       profileEnvelope({

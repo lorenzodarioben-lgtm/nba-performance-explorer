@@ -1,36 +1,28 @@
 import { screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { InternalResearchPathSchema } from '@nba-performance-explorer/contracts';
 
 import { renderApp } from '../../test/renderApp';
-import { server } from '../../test/server';
 // Compile the subjects before assertion timers; the app still renders the actual lazy routes.
 import './TourPage';
 
 describe('homepage band for the new rooms', () => {
-  it('links every new room and falls back to static figures when the bracket is down', async () => {
-    server.use(
-      http.get(
-        'http://localhost/api/games/bracket',
-        () => new HttpResponse(null, { status: 503 }),
-      ),
-    );
+  it('links every new room and falls back to static figures when the champions are unavailable', async () => {
     renderApp('/');
     const band = await screen.findByRole('region', { name: 'New in the film room' });
     const links = within(band).getAllByRole('link');
     expect(links.map((l) => l.getAttribute('href'))).toEqual([
       '/tour',
-      '/games/series/r4-BOS-DAL',
+      '/games/bracket',
       '/my-nba/stories',
       '/lab/workbench',
       '/compare/recorded?players=203999,203507',
-      '/lab/shots?players=201939&view=density&region=-8,-6,8,8',
+      '/lab/shots?players=201939&season=2015-16&scope=regular-season&view=density&region=-8,-6,8,8',
       '/games/bracket',
     ]);
     expect(
       within(band).getByRole('link', { name: /Series film room/ }),
-    ).toHaveTextContent('15series');
+    ).toHaveTextContent('15series a season');
   });
 });
 
@@ -48,7 +40,7 @@ describe('guided tour', () => {
           '/games/bracket',
           '/standings/race',
           '/games/series/r4-BOS-DAL?game=4',
-          '/lab/shots?players=201939&view=density',
+          '/lab/shots?players=201939&season=2015-16&scope=regular-season&view=density',
           '/compare/recorded?players=203999,203507',
           '/lab/workbench?view=relationship&metric=pointsPerGame&y=assistsPerGame',
           '/my-nba/stories',

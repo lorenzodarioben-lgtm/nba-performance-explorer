@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   StudyLineupQuerySchema,
   StudyLineupResponseSchema,
@@ -155,8 +156,8 @@ export function LineupStudyPage() {
         evidence.
       </p>
       <p>
-        For possessions and ratings from any season since 2007–08, see{' '}
-        <Link to="/lab/lineups/nba">NBA.com lineups</Link>.
+        For possessions and ratings from any season since 1996–97, see{' '}
+        <Link to="/lab/lineups/nba">Lineups since 1996–97</Link>.
       </p>
       {!valid ? (
         <p role="alert">

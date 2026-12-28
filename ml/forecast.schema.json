@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": { "const": "nba.win.v1" },
+    "gameId": { "type": "string", "pattern": "^nba:00[245][0-9]{7}$" },
+    "home": { "pattern": "^nba:[0-9]+$", "type": "string" },
+    "away": { "pattern": "^nba:[0-9]+$", "type": "string" },
+    "season": { "type": "string", "minLength": 1 },
+    "competition": { "enum": ["regular-season", "playoffs", "play-in"] },
+    "date": { "type": "string", "format": "date" },
+    "neutral": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+    "tip": {
+      "anyOf": [
+        { "type": "string", "format": "date-time", "pattern": "Z$" },
+        { "type": "null" }
+      ]
+    },
+    "requested": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "evidenceCutoff": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "generated": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "leadMinutes": {
+      "anyOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "null" }]
+    },
+    "mode": { "enum": ["issued", "observed-replay", "held-out", "unavailable"] },
+    "quality": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "string", "minLength": 1 },
+    "model": { "type": "string", "minLength": 1 },
+    "trainedThrough": { "type": "string", "minLength": 1 },
+    "dataVersion": { "type": "string", "minLength": 1 },
+    "homeWin": {
+      "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" }]
+    },
+    "awayWin": {
+      "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" }]
+    },
+    "elo": {
+      "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" }]
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "feature": { "type": "string", "minLength": 1 },
+          "value": { "type": "number" },
+          "unit": { "type": "string", "minLength": 1 }
+        },
+        "required": ["feature", "value", "unit"],
+        "additionalProperties": false
+      }
+    },
+    "method": { "type": "string", "minLength": 1 },
+    "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "availability": {
+      "type": "object",
+      "properties": {
+        "assumptions": { "type": "string", "minLength": 1 },
+        "official": { "type": "array", "items": { "type": "object" } },
+        "experimentalHome": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 1 },
+            { "type": "null" }
+          ]
+        },
+        "scenario": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "const": "hypothetical" },
+                "player": { "type": "string", "minLength": 1 },
+                "name": { "type": "string", "minLength": 1 },
+                "team": { "pattern": "^nba:[0-9]+$", "type": "string" },
+                "impactPer48": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
+                "availableHome": { "type": "number", "minimum": 0, "maximum": 1 },
+                "outHome": { "type": "number", "minimum": 0, "maximum": 1 },
+                "changePP": { "type": "number" },
+                "minutes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "minLength": 1 },
+                      "name": { "type": "string", "minLength": 1 },
+                      "available": { "type": "number" },
+                      "out": { "type": "number" }
+                    },
+                    "required": ["id", "name", "available", "out"],
+                    "additionalProperties": false
+                  }
+                },
+                "baseline": { "type": "object" },
+                "availableDelta": { "type": "number" },
+                "outDelta": { "type": "number" },
+                "otherDelta": { "type": "number" },
+                "scale": { "type": "number" }
+              },
+              "required": [
+                "kind",
+                "player",
+                "name",
+                "team",
+                "impactPer48",
+                "availableHome",
+                "outHome",
+                "changePP",
+                "minutes",
+                "baseline",
+                "availableDelta",
+                "outDelta",
+                "otherDelta",
+                "scale"
+              ],
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["assumptions", "official", "experimentalHome", "scenario"],
+      "additionalProperties": false
+    },
+    "audit": { "type": "object" }
+  },
+  "required": [
+    "version",
+    "gameId",
+    "home",
+    "away",
+    "season",
+    "competition",
+    "date",
+    "neutral",
+    "tip",
+    "requested",
+    "evidenceCutoff",
+    "generated",
+    "leadMinutes",
+    "mode",
+    "quality",
+    "evidence",
+    "model",
+    "trainedThrough",
+    "dataVersion",
+    "homeWin",
+    "awayWin",
+    "elo",
+    "drivers",
+    "method",
+    "limitations",
+    "availability",
+    "audit"
+  ],
+  "additionalProperties": false,
+  "if": { "properties": { "mode": { "const": "unavailable" } } },
+  "then": {
+    "properties": { "homeWin": { "type": "null" }, "awayWin": { "type": "null" } }
+  },
+  "else": {
+    "properties": {
+      "homeWin": { "type": "number", "minimum": 0, "maximum": 1 },
+      "awayWin": { "type": "number", "minimum": 0, "maximum": 1 },
+      "elo": { "type": "number", "minimum": 0, "maximum": 1 }
+    }
+  }
+}

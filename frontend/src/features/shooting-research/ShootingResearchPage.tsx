@@ -1,4 +1,5 @@
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { z } from 'zod';
 import {
   ResearchPlayerIdSchema,
@@ -16,6 +17,7 @@ import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { shootingProfile } from './shooting-core';
 import styles from '../research/research.module.css';
 import { useHubIdentity } from '../player-hub/hub-context';
+import { ShotChartCard } from '../shot-archive/ShotChartCard';
 import { Slate } from '../../ui/Slate';
 import { ShotTypeBars } from './ShotTypeBars';
 const schema = z
@@ -75,9 +77,7 @@ export function ShootingResearchPage() {
   return (
     <ResearchShell title={`${data?.player.fullName ?? 'Player'} · shooting counts`}>
       <p>
-        Two-point, three-point and free-throw breakdowns from sourced raw season totals.
-        Shot locations, distances, court zones, shot-to-game events and league zone
-        baselines are unavailable; no court dots or inferred shot coordinates are shown.
+        Where the shots came from, then twos, threes and free throws from season totals.
       </p>
       {playerId && season ? (
         <p>
@@ -131,6 +131,19 @@ export function ShootingResearchPage() {
               />
             </label>
           </div>
+          {season ? (
+            season >= '1996-97' ? (
+              <section className="pmod" aria-labelledby="player-shots">
+                <Slate id="player-shots" title="Shot chart" meta={[season, scope]} />
+                <ShotChartCard params={{ players: playerId, season, scope }} />
+              </section>
+            ) : (
+              <p role="status">
+                NBA.com has no shot locations before 1996–97, so this season has counts
+                only.
+              </p>
+            )
+          ) : null}
           <SaveResearchButton
             kind="analysis"
             label={`${data.player.fullName} shooting counts`}

@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { PlayerAvatar } from '../../ui/PlayerAvatar';
 import { TeamLogo } from '../../ui/TeamLogo';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   LeagueHonoursResponseSchema,
   type LeagueHonoursResponse,
 } from '@nba-performance-explorer/contracts';
 import { ResearchShell, ResearchTable } from '../research/ResearchShell';
+import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import styles from '../research/research.module.css';
 import { fetchLeague, seasonDisplay } from './league-api';
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
@@ -126,7 +128,7 @@ export function LeagueHonoursPage() {
                     <td>
                       {c.finalsMvp ? (
                         <Link
-                          to={`/players/${c.finalsMvp.playerId}/records`}
+                          to={`/players/${c.finalsMvp.playerId}/records?season=${c.season}`}
                           className="withface"
                         >
                           <PlayerAvatar
@@ -196,7 +198,7 @@ export function LeagueHonoursPage() {
                       <th scope="row">{seasonDisplay(w.season)}</th>
                       <td>
                         <Link
-                          to={`/players/${w.playerId}/records`}
+                          to={`/players/${w.playerId}/records?season=${w.season}`}
                           className="withface"
                         >
                           <PlayerAvatar playerId={w.playerId} name={w.name} size={32} />
@@ -230,6 +232,11 @@ export function LeagueHonoursPage() {
               </li>
             ))}
           </ul>
+          <SaveResearchButton
+            kind="analysis"
+            label={chosen ? `Champions & ${chosen.label}` : 'Champions and awards'}
+            path={`/history/champions${params.size ? `?${params}` : ''}`}
+          />
           <LeagueSourceNote provenance={data.provenance} />
         </>
       ) : null}

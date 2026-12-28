@@ -145,7 +145,7 @@ const validCareer = envelope(
   resultSet('SeasonTotalsRegularSeason', CAREER_HEADERS, [
     rowFor(CAREER_HEADERS, {
       PLAYER_ID: 2544,
-      SEASON_ID: '2022-23',
+      SEASON_ID: SEASON,
       LEAGUE_ID: '00',
       TEAM_ID: 1610612747,
       TEAM_ABBREVIATION: 'LAL',
@@ -289,8 +289,8 @@ describe('runConnectivityGate exercises the production parser', () => {
       resultSet('CommonAllPlayers', DIRECTORY_HEADERS, [
         rowFor(DIRECTORY_HEADERS, {
           PERSON_ID: 2544,
-          DISPLAY_LAST_COMMA_FIRST: 'Synthetic Mononym', // no usable comma
-          DISPLAY_FIRST_LAST: 'Synthetic Mononym',
+          DISPLAY_LAST_COMMA_FIRST: 'LeBron James', // no usable comma
+          DISPLAY_FIRST_LAST: 'LeBron James',
           ROSTERSTATUS: 1,
           TEAM_ID: 1610612747,
           TEAM_ABBREVIATION: 'LAL',
@@ -358,4 +358,34 @@ describe('gate and application agree', () => {
     // ...and so must the gate.
     expect((await runSingle('commonallplayers', rejected)).ok).toBe(false);
   });
+});
+
+describe('gate sample evidence', () => {
+  for (const [endpoint, body] of Object.entries(allValidBodies)) {
+    for (const defect of [
+      'empty',
+      'wrong player',
+      'missing identity',
+      'malformed',
+      'wrong name or season',
+    ]) {
+      it(`${endpoint} rejects ${defect}`, async () => {
+        const copy = structuredClone(body) as {
+          resultSets: { headers: string[]; rowSet: unknown[][] }[];
+        };
+        const set = copy.resultSets[0]!;
+        const col = set.headers.findIndex((h) => /^(PERSON|PLAYER)_ID$/i.test(h));
+        if (defect === 'empty') set.rowSet = [];
+        else if (defect === 'missing identity') set.headers[col] = 'OTHER';
+        else if (defect === 'wrong name or season')
+          set.rowSet[0]![
+            set.headers.findIndex((h) =>
+              ['DISPLAY_FIRST_LAST', 'SEASON_ID'].includes(h),
+            )
+          ] = '2020-21';
+        else set.rowSet[0]![col] = defect === 'malformed' ? {} : 123;
+        expect((await runSingle(endpoint, copy)).ok).toBe(false);
+      });
+    }
+  }
 });

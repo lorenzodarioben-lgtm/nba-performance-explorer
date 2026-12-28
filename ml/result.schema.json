@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "snapshot": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{20}$"
+    },
+    "cutoff": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "paths": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "depth": {
+      "type": "string",
+      "enum": [
+        "full",
+        "preview"
+      ]
+    },
+    "games": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^00[245]\\d{7}$"
+          },
+          "official": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reference": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "counterfactual": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "deltaPP": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "official",
+          "reference",
+          "counterfactual",
+          "deltaPP"
+        ]
+      }
+    },
+    "results": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "wins": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "counterfactual": {
+                "type": "number"
+              },
+              "delta": {
+                "type": "number"
+              },
+              "pairedSE": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "reference",
+              "counterfactual",
+              "delta",
+              "pairedSE"
+            ]
+          },
+          "playoffs": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "counterfactual": {
+                "type": "number"
+              },
+              "delta": {
+                "type": "number"
+              },
+              "pairedSE": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "reference",
+              "counterfactual",
+              "delta",
+              "pairedSE"
+            ]
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "counterfactual": {
+                "type": "number"
+              },
+              "delta": {
+                "type": "number"
+              },
+              "pairedSE": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "reference",
+              "counterfactual",
+              "delta",
+              "pairedSE"
+            ]
+          }
+        },
+        "required": [
+          "wins",
+          "playoffs",
+          "title"
+        ]
+      }
+    }
+  },
+  "required": [
+    "snapshot",
+    "cutoff",
+    "paths",
+    "depth",
+    "games",
+    "results"
+  ]
+}

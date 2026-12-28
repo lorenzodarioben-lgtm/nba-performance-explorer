@@ -2,6 +2,7 @@
  "kind": "nba-stats-league-extras",
  "version": 1,
  "franchisesSha256": "61abf0af2d719977db212c670952151b8fed7ea0c80fe1789cec9689e503149f",
+ "postseasonSha256": "a2de6536f52e340cd80d320d1e72fbd3ed6bda5c9bf5ae4f778ca0ed361f1bf1",
  "rosters": [
   {
    "season": "1983-84",
@@ -174,6 +175,10 @@
   {
    "season": "2025-26",
    "sha256": "2828c358f6a3d1504a02ee103f9427598475c473637d518aa9c92d8821eda51b"
+  },
+  {
+   "season": "2026-27",
+   "sha256": "4a2d5aa60da1c962345953099e66151425656325eb4045daf80b9c2b29997b4e"
   }
  ]
 }

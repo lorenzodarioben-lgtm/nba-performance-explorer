@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   GameResearchQuerySchema,
   GameResearchResponseSchema,
@@ -163,12 +164,27 @@ export function GameResearchPage() {
           >
             <label>
               Recorded season
-              <input
-                name="season"
-                required
-                pattern="[0-9]{4}-[0-9]{2}"
-                defaultValue={data.season}
-              />
+              {seasons.data && seasons.data.length > 0 ? (
+                <select name="season" defaultValue={data.season}>
+                  {[
+                    ...new Set([
+                      data.season,
+                      ...seasons.data.map((entry) => entry.season),
+                    ]),
+                  ].map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  name="season"
+                  required
+                  pattern="[0-9]{4}-[0-9]{2}"
+                  defaultValue={data.season}
+                />
+              )}
             </label>
             <label>
               Minimum cohort sample
@@ -382,7 +398,13 @@ export function GameResearchPage() {
                 {data.games.map(({ game: g, raw: r }) => (
                   <tr key={g.id}>
                     <th scope="row">{g.date}</th>
-                    <td>{g.id}</td>
+                    <td>
+                      <Link
+                        to={`/games/${/^\d{10}$/.test(g.id) ? `nba:${g.id}` : g.id}`}
+                      >
+                        {g.id}
+                      </Link>
+                    </td>
                     <td>{g.team.abbreviation}</td>
                     <td>{g.opponent.abbreviation}</td>
                     <td>{g.location}</td>

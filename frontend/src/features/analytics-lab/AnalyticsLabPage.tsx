@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   AnalyticsMetricSchema,
   CohortQuerySchema,
@@ -277,8 +278,8 @@ export function AnalyticsLabPage() {
                       </th>
                       <td>{row.x}</td>
                       <td>{row.y}</td>
-                      <td>{row.zX}</td>
-                      <td>{row.zY}</td>
+                      <td>{row.zX.toFixed(2)}</td>
+                      <td>{row.zY.toFixed(2)}</td>
                       <td>{row.score}</td>
                       <td>{row.rank}</td>
                     </tr>

@@ -1,13 +1,7 @@
-import { getPlayerThumb } from '../features/players/playerImages';
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+import { useState } from 'react';
+import { useCurrentPhotos } from '../features/current/current-updates';
+import { playerFace } from '../features/players/current-image';
+import { initials } from './initials';
 
 /**
  * A compact round face for lists and tables, keyed by NBA person id. Players without a verified
@@ -24,12 +18,13 @@ export function PlayerAvatar({
   size?: number;
   className?: string;
 }) {
-  const thumb = getPlayerThumb(playerId);
+  const face = playerFace(playerId, useCurrentPhotos());
+  const [failed, setFailed] = useState<string | null>(null);
   const box = { width: size, height: size };
-  return thumb ? (
+  return face && face.src !== failed ? (
     <img
-      className={`pavatar ${className}`}
-      src={thumb}
+      className={`pavatar ${face.cutout ? 'pavatar--cutout' : ''} ${className}`}
+      src={face.src}
       width={size}
       height={size}
       style={box}
@@ -37,6 +32,7 @@ export function PlayerAvatar({
       loading="lazy"
       decoding="async"
       draggable={false}
+      onError={() => setFailed(face.src)}
       data-player-photo={playerId}
     />
   ) : (

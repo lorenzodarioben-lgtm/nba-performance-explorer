@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import { useCurrentPhotos } from '../features/current/current-updates';
+import { currentPlayerImage } from '../features/players/current-image';
 import { PlayerCombobox } from '../features/player-search/PlayerCombobox';
 import {
   getPlayerImage,
@@ -120,15 +122,25 @@ const HUB_ROOMS: readonly {
     tapes: [QUERIED],
   },
   {
+    name: 'Records',
+    blurb:
+      'Every season since 1983–84: team stints, availability, career highs, milestones and percentiles (works offline).',
+    tapes: [{ code: 'NBA.com', source: 'Archive', variant: 'archive' }],
+  },
+  {
     name: 'Shooting',
-    blurb: 'Shooting counts by zone and distance; archived 2018 playoff shot maps.',
-    tapes: [QUERIED, { code: '18 PO', source: 'Kaggle · CC0', variant: 'partial' }],
+    blurb: 'Shot charts since 1996–97, with counts by shot type.',
+    tapes: [
+      QUERIED,
+      { code: '18 PO', source: 'Kaggle + NBA Stats', variant: 'archive' },
+    ],
   },
 ];
 
 export function PlayersLanding() {
   const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
+  const photos = useCurrentPhotos();
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, []);
@@ -145,9 +157,9 @@ export function PlayersLanding() {
         />
         <Reveal delay={0.35} className="landing__lede">
           <p>
-            Search any player NBA.com lists. Each hub opens on an overview and carries
-            form, game research, career and shooting. Figures are queried when you ask
-            for them; nothing here is a live feed.
+            Search any player NBA.com lists or browse legends in the archive since
+            1983–84. Each hub opens on an overview and carries form, game research,
+            career, offline records and shooting.
           </p>
         </Reveal>
         <Reveal delay={0.45} className="landing__search">
@@ -203,7 +215,13 @@ export function PlayersLanding() {
         id="stars-title"
         title="Around the league"
         meta="NBA.com headshots · opens the player hub"
-        players={headshotGroup('current')}
+        players={headshotGroup('current').map((p) => ({
+          ...p,
+          image: {
+            ...(currentPlayerImage(p.id, photos) ?? p.image),
+            name: p.image.name,
+          },
+        }))}
         to={(id) => `/players/${id}`}
       />
 
@@ -220,7 +238,7 @@ export function PlayersLanding() {
           <h2 id="rooms-title" className="t-section">
             Inside a player hub
           </h2>
-          <p className="t-meta">Five rooms · every module names its tape</p>
+          <p className="t-meta">Six rooms · every module names its tape</p>
         </div>
         <Stagger as="ol" className="rooms">
           {HUB_ROOMS.map((room, index) => (

@@ -1,4 +1,4 @@
-import { getPlayerImage } from './playerImages';
+import { useCurrentPlayerImage } from './current-image';
 
 /**
  * The player's photo behind a page head (decorative; the page title names the player). A
@@ -6,7 +6,7 @@ import { getPlayerImage } from './playerImages';
  * Renders nothing for a player without a verified photo.
  */
 export function PlayerBackdrop({ playerId }: { playerId: string }) {
-  const image = getPlayerImage(playerId);
+  const image = useCurrentPlayerImage(playerId);
   if (!image) return null;
   const photo = image.kind === 'action' ? (image.portrait ?? image) : image;
   return (

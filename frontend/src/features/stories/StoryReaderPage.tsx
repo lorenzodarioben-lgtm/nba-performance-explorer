@@ -155,10 +155,10 @@ function StoryBody({ story }: { story: Story }) {
         <p>
           Every figure above is read live from{' '}
           {tools.length ? tools.join(', ') : 'this site'} when the story opens; the
-          story stores only its text and links. Sources: recorded 2023–24 Wikipedia team
-          pages and 2024 playoff tables (CC BY-SA 4.0), Wikidata identifiers (CC0), and
-          a partial 2018 playoff shot archive (Kaggle, CC0) where shots appear.
-          Historical records only; no live or complete league data.
+          story stores only its text and links. Sources: the NBA.com league archive
+          (1983–84 through 2026–27), recorded 2023–24 Wikipedia team pages and 2024
+          playoff tables (CC BY-SA 4.0), Wikidata identifiers (CC0), and NBA.com shot
+          records since 1996–97 where shots appear.
         </p>
         <p className="story__url">{window.location.origin}</p>
       </footer>

@@ -1,5 +1,11 @@
 import { motion, useScroll, useTransform } from 'motion/react';
-import { useEffect, useRef, type MouseEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type MouseEvent,
+  type RefObject,
+} from 'react';
 import { Link } from 'react-router';
 
 import { BasketballCourt } from '../../charts/BasketballCourt';
@@ -15,6 +21,7 @@ import { SECTIONS } from '../../shell/sections';
 import { Icon } from '../../ui/Icon';
 import { PlayerSearch } from '../player-search/PlayerSearch';
 import { getPlayerImage, getPortraitImage } from '../players/playerImages';
+import { NextUp } from '../current/NextUp';
 import { HomePreviews } from './HomePreviews';
 import { LandingMarquee } from './LandingMarquee';
 import { LiquidVersus } from './LiquidVersus';
@@ -97,7 +104,7 @@ function Hero({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null>
               allowed ? { clipPath: 'inset(0% 0% 0% 100%)', scale: 1.08 } : false
             }
             animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-            transition={{ duration: 1.4, ease: easings.arena, delay: 0.15 }}
+            transition={{ duration: 0.65, ease: easings.arena }}
           />
         </motion.div>
         <span className="homehero__glow" aria-hidden="true" />
@@ -115,9 +122,9 @@ function Hero({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null>
           className="t-eyebrow is-red"
           initial={allowed ? { opacity: 0, y: 10 } : false}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: easings.arena }}
+          transition={{ duration: 0.35, ease: easings.arena }}
         >
-          NBA.com player data · historical archives · nothing live
+          NBA.com archive since 1983–84 · current scoreboard · specialist studies
         </motion.p>
         <h1 ref={headingRef} tabIndex={-1} className="homehero__title">
           <span className="homehero__brand">NBA Performance Explorer</span>{' '}
@@ -128,9 +135,9 @@ function Hero({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null>
                 initial={allowed ? { y: '108%', rotate: 3 } : false}
                 animate={{ y: '0%', rotate: 0 }}
                 transition={{
-                  duration: 1.1,
+                  duration: 0.52,
                   ease: easings.arena,
-                  delay: 0.2 + index * 0.13,
+                  delay: index * 0.065,
                 }}
               >
                 {line}
@@ -139,15 +146,14 @@ function Hero({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null>
           ))}
         </h1>
 
-        <Reveal delay={0.55} variant="fade">
+        <Reveal delay={0.12} duration={0.38} variant="fade">
           <p className="homehero__lede">
             Search any NBA player and explore their profile, form, career and shooting.
-            Compare careers, study recorded games and seasons, and explore archived shot
-            charts.
+            Compare careers, study recorded games and seasons, and explore shot charts.
           </p>
         </Reveal>
 
-        <Reveal delay={0.7} variant="rise" className="homehero__search">
+        <Reveal delay={0.16} duration={0.4} variant="rise" className="homehero__search">
           <PlayerSearch
             tone="dark"
             className="w-full"
@@ -166,12 +172,12 @@ function Hero({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null>
 }
 
 const capabilities = [
-  'Player hubs: profile, form, game research, career and shooting',
+  'Player hubs: profile, form, game research, career, archive records and shooting',
   'Two-player season comparisons',
-  'Career curves and percentile profiles',
-  'Archived 2018 playoff shot charts',
-  'Recorded 2023–24 standings, leaders and playoff games',
-  'Season archive: champions, awards, drafts and records',
+  'Standings races, playoff brackets and Series Film Room for every season since 1983–84',
+  'Scoreboard, box scores, play-by-play and lineups (1996–97+)',
+  'Shot charts and play-by-play since 1996–97, and 2023–24 Wikipedia specialist studies',
+  'Season archive: eras, record book, champions, awards and drafts',
 ];
 
 function Rundown() {
@@ -192,18 +198,22 @@ function Rundown() {
         </Reveal>
       </div>
       <Stagger as="ol" className="rundown__list" gap={0.07}>
-        {SECTIONS.map((section, index) => (
-          <StaggerItem as="li" key={section.id} variant="from-left">
-            <Link to={section.to} className="rundown__row">
-              <span className="rundown__num">{String(index + 1).padStart(2, '0')}</span>
-              <span className="rundown__name">{section.label}</span>
-              <span className="rundown__blurb">{section.blurb}</span>
-              <span className="rundown__go" aria-hidden="true">
-                <Icon name="arrowRight" size={20} />
-              </span>
-            </Link>
-          </StaggerItem>
-        ))}
+        {SECTIONS.filter((section) => section.id !== 'predictions').map(
+          (section, index) => (
+            <StaggerItem as="li" key={section.id} variant="from-left">
+              <Link to={section.to} className="rundown__row">
+                <span className="rundown__num">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="rundown__name">{section.label}</span>
+                <span className="rundown__blurb">{section.blurb}</span>
+                <span className="rundown__go" aria-hidden="true">
+                  <Icon name="arrowRight" size={20} />
+                </span>
+              </Link>
+            </StaggerItem>
+          ),
+        )}
       </Stagger>
     </section>
   );
@@ -220,8 +230,8 @@ function OnTape() {
         </Reveal>
         <Reveal variant="fade" delay={0.15}>
           <p className="ontape__note">
-            Three real archives, read straight from the sources the platform labels.
-            None of it is live.
+            Three committed archives, read straight from the sources the platform labels
+            — alongside the NBA.com league archive and current schedule.
           </p>
         </Reveal>
       </div>
@@ -230,24 +240,47 @@ function OnTape() {
   );
 }
 
-function ComparePhoto({ playerId }: { playerId: string }) {
-  const image = getPortraitImage(playerId);
+/** How one photo sits in its matchup frame. */
+interface MatchupCrop {
+  playerId: string;
+  zoom: number;
+  /** The part of the photo kept, then the point it grows from. */
+  position: string;
+  origin: string;
+}
+// Two different photographs, cropped so both faces are the same size on the same line, with the
+// ball and every hand still in frame.
+const MATCHUP: Record<'left' | 'right', MatchupCrop> = {
+  left: { playerId: WEMBANYAMA, zoom: 1.1, position: '50% 0%', origin: '83% 31%' },
+  right: { playerId: LEBRON, zoom: 1, position: '71% 0%', origin: '100% 40%' },
+};
+
+function ComparePhoto({ crop }: { crop: MatchupCrop }) {
+  const image = getPortraitImage(crop.playerId);
   if (!image) return null;
-  // The frame is 3:4; a wider photo is cropped to it, so the browser needs proportionally more
+  // The frame is 9:10; a wider photo is cropped to it, so the browser needs proportionally more
   // pixels across than the frame's width.
-  const across = Math.max(1, image.width / image.height / 0.75);
+  const across = Math.max(1, image.width / image.height / 0.9) * crop.zoom;
   return (
-    <img
-      src={image.src}
-      srcSet={image.srcSet}
-      sizes={`(max-width: 767px) ${Math.round(45 * across)}vw, ${Math.round(340 * across)}px`}
-      width={image.width}
-      height={image.height}
-      loading="lazy"
-      decoding="async"
-      alt={image.alt}
-      style={{ objectPosition: image.objectPosition }}
-    />
+    <span className="homecmp__frame">
+      <img
+        src={image.src}
+        srcSet={image.srcSet}
+        sizes={`(max-width: 860px) ${Math.round(48 * across)}vw, ${Math.round(400 * across)}px`}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+        alt={image.alt}
+        style={
+          {
+            objectPosition: crop.position,
+            transformOrigin: crop.origin,
+            '--zoom': crop.zoom,
+          } as CSSProperties
+        }
+      />
+    </span>
   );
 }
 
@@ -255,14 +288,14 @@ function CompareSection() {
   return (
     <section className="homecmp" aria-labelledby="homecmp-title">
       <div className="wrap homecmp__inner">
-        <Reveal variant="from-left" className="homecmp__photo">
-          <ComparePhoto playerId={WEMBANYAMA} />
+        <Reveal variant="from-left" className="homecmp__photo homecmp__photo--left">
+          <ComparePhoto crop={MATCHUP.left} />
         </Reveal>
         <div className="homecmp__copy">
           <LiquidVersus />
           <Reveal variant="mask">
             <h2 id="homecmp-title" className="homecmp__title">
-              Put two players side by side
+              <span>Put two</span> <span>players</span> <span>side by side</span>
             </h2>
           </Reveal>
           <Reveal variant="fade" delay={0.15}>
@@ -276,8 +309,8 @@ function CompareSection() {
             </Link>
           </Reveal>
         </div>
-        <Reveal variant="from-right" className="homecmp__photo">
-          <ComparePhoto playerId={LEBRON} />
+        <Reveal variant="from-right" className="homecmp__photo homecmp__photo--right">
+          <ComparePhoto crop={MATCHUP.right} />
         </Reveal>
       </div>
     </section>
@@ -326,6 +359,7 @@ export function FoundationPage() {
   return (
     <main className="home">
       <Hero headingRef={headingRef} />
+      <NextUp />
       <LandingMarquee />
       <Rundown />
       <OnTape />

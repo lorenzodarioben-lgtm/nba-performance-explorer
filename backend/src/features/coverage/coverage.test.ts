@@ -3,13 +3,13 @@ import request from 'supertest';
 import { CoverageResponseSchema } from '@nba-performance-explorer/contracts';
 import { createApp } from '../../app.js';
 import { RecordedArchiveProvider } from '../recorded-archive/recorded-provider.js';
-import { createShotArchiveProvider } from '../shot-archive/shot-provider.js';
+import { testShotProvider } from '../shot-archive/shot-fixtures.js';
 import { createLineupStudyProvider } from '../lineup-study/lineup-study-provider.js';
 import { archiveSnapshot } from '../wiki-archive/archive-provider.js';
 import { buildCoverage } from './coverage.js';
 
 const recorded = new RecordedArchiveProvider();
-const shots = await createShotArchiveProvider();
+const shots = testShotProvider();
 const lineups = await createLineupStudyProvider();
 const full = () =>
   buildCoverage({ recorded, shots, lineups, playerSource: 'nba-stats', archiveMode: 'live' });
@@ -55,11 +55,28 @@ describe('data coverage explorer', () => {
       `revision ${archiveSnapshot().playoffs.page.revision}`,
     );
     expect(playoffs.retrievedFrom).toBe(archiveSnapshot().playoffs.page.retrievedAt);
-    expect(count('shots-2018', 'Field-goal attempts')).toBe(shots.shots.length);
+    expect(count('shots-2018', 'Field-goal attempts')).toBe(13816);
     expect(byId('shots-2018').sourceUpdatedAt).toBe('2018-06-06T22:04:48.633Z');
     expect(count('lineups-2017-18', 'Five-player units')).toBe(lineups.data.lineups.length);
     expect(byId('lineups-2017-18').unavailable).toContain('Possessions');
     expect(count('league-2023-24', 'Standings rows')).toBe(30);
+  });
+
+  it('states shots, plays and lineups for every season as games present out of games played', () => {
+    for (const id of ['shots', 'play-by-play', 'lineups']) {
+      const d = byId(id);
+      expect(d.seasonFrom).toBe('1996-97');
+      expect(d.bySeason.map((r) => r.season)).toContain('1996-97');
+      expect(d.bySeasonLabel, id).toBeTruthy();
+      for (const r of d.bySeason) expect(r.available).toBeLessThanOrEqual(r.total);
+    }
+    // Every game with an archived box score is in the denominator, whether or not it has shots.
+    const row = (id: string, season: string, scope: string) =>
+      byId(id).bySeason.find((r) => r.season === season && r.scope === scope);
+    expect(row('shots', '2015-16', 'regular-season')).toMatchObject({ total: 1230 });
+    expect(row('shots', '2017-18', 'playoffs')).toMatchObject({ available: 82, total: 82 });
+    expect(row('lineups', '2022-23', 'play-in')).toMatchObject({ total: 6 });
+    expect(byId('shots').unavailable.join(' ')).toContain('before 1996–97');
   });
 
   it('describes live sources from this server’s configuration and omits disabled datasets', () => {
@@ -90,7 +107,7 @@ describe('data coverage explorer', () => {
     });
     const ok = await request(app).get('/api/coverage');
     expect(ok.status).toBe(200);
-    expect(CoverageResponseSchema.parse(ok.body).datasets).toHaveLength(5);
+    expect(CoverageResponseSchema.parse(ok.body).datasets).toHaveLength(8);
     expect((await request(app).get('/api/coverage?season=1946-47')).status).toBe(400);
     expect((await request(app).post('/api/coverage')).status).toBe(405);
   });

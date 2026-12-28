@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   ArchiveGamesResponseSchema,
   ArchiveLeagueResponseSchema,
@@ -73,10 +74,25 @@ export function TeamArchivePanel({ team }: { team: DirectoryTeam }) {
       {!valid ? (
         <p role="alert">
           Invalid historical team filters.{' '}
-          <button onClick={() => setParams({})}>Reset team filters</button>
+          <button
+            onClick={() => {
+              const copy = new URLSearchParams(params);
+              copy.delete('archive');
+              copy.delete('side');
+              setParams(copy);
+            }}
+          >
+            Reset team filters
+          </button>
         </p>
       ) : !enabled ? (
-        <button onClick={() => setParams({ archive: '2023-24' })}>
+        <button
+          onClick={() => {
+            const copy = new URLSearchParams(params);
+            copy.set('archive', '2023-24');
+            setParams(copy);
+          }}
+        >
           Load recorded 2023-24 results
         </button>
       ) : (

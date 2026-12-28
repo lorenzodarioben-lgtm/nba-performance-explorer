@@ -1,47 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { PlayoffBracketResponseSchema } from '@nba-performance-explorer/contracts';
+import { LeagueHonoursResponseSchema } from '@nba-performance-explorer/contracts';
 
-import { fetchResearch } from '../research/api';
+import { fetchLeague } from '../league/league-api';
 import { Reveal, Stagger, StaggerItem } from '../../motion/choreography';
 
 /**
  * The homepage band for the newest rooms: large typographic tiles in the rundown's idiom. One
- * live fact (the champion's playoff record) comes from the cached bracket query; if that source
+ * live fact (the latest Finals) comes from the cached champions query; if that source
  * is unavailable the tile simply keeps its description.
  */
 export function NewRooms() {
-  const bracket = useQuery({
-    queryKey: ['research', 'playoff-bracket'],
+  const honours = useQuery({
+    queryKey: ['league', 'honours'],
     queryFn: ({ signal }) =>
-      fetchResearch('/api/games/bracket', signal, PlayoffBracketResponseSchema.parse),
+      fetchLeague('/api/league/honours', signal, LeagueHonoursResponseSchema.parse),
     retry: false,
-    staleTime: 60 * 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: Infinity,
   });
-  const champion = bracket.data?.champion;
-  const record = champion
-    ? bracket.data!.series.reduce(
-        (sum, s) => {
-          for (const g of s.games)
-            if (g.game.home.id === champion.id || g.game.away.id === champion.id) {
-              if (g.winner.id === champion.id) sum.wins++;
-              else sum.losses++;
-            }
-          return sum;
-        },
-        { wins: 0, losses: 0 },
-      )
+  const title = honours.data?.champions[0];
+  const finals = title
+    ? `${title.season}-r4-${[title.champion.abbreviation, title.runnerUp.abbreviation].sort().join('-')}`
     : null;
   const tiles = [
     {
-      to: '/games/series/r4-BOS-DAL',
+      to: finals ? `/games/series/${finals}` : '/games/bracket',
       kicker: 'Games',
       title: 'Series film room',
-      figure: record ? `${record.wins}–${record.losses}` : '15',
-      unit: record ? `${champion!.abbreviation} title run` : 'series',
+      figure: title ? `${title.wins}–${title.losses}` : '15',
+      unit: title ? `${title.champion.abbreviation}, latest Finals` : 'series a season',
       blurb:
-        'Any 2024 series game by game: the tape, the line scores, the swing quarters.',
+        'Any archived playoff series game by game: margins, team box scores, leaders and period scores.',
     },
     {
       to: '/my-nba/stories',
@@ -69,20 +58,20 @@ export function NewRooms() {
       blurb: 'One shared scale, the widest gaps first, and plain statements.',
     },
     {
-      to: '/lab/shots?players=201939&view=density&region=-8,-6,8,8',
+      to: '/lab/shots?players=201939&season=2015-16&scope=regular-season&view=density&region=-8,-6,8,8',
       kicker: 'Labs',
       title: 'Shot Studio regions',
-      figure: '13,470',
-      unit: 'real attempts',
+      figure: '31',
+      unit: 'seasons of shots',
       blurb: 'Drag a box on the court; every summary follows it.',
     },
     {
       to: '/games/bracket',
       kicker: 'Games',
       title: 'Playoff bracket',
-      figure: '82',
-      unit: 'games',
-      blurb: 'The 2024 playoffs as series, seeds and a bracket.',
+      figure: '15',
+      unit: 'series a season',
+      blurb: 'Every NBA postseason from 1983–84 on as series, matchups and a bracket.',
     },
   ];
   return (
@@ -95,8 +84,8 @@ export function NewRooms() {
         </Reveal>
         <Reveal variant="fade" delay={0.15}>
           <p className="ontape__note">
-            Built on the recorded archives: the same sources, more ways in. Historical,
-            never live.{' '}
+            Built on the NBA.com archive since 1983–84 and committed specialist studies
+            — same verified sources, more ways in.{' '}
             <Link to="/tour" className="newrooms__tour">
               Take the five-minute tour →
             </Link>
@@ -105,7 +94,7 @@ export function NewRooms() {
       </div>
       <Stagger as="ul" className="newrooms__grid" gap={0.06}>
         {tiles.map((tile) => (
-          <StaggerItem as="li" key={tile.to}>
+          <StaggerItem as="li" key={tile.title}>
             <Link to={tile.to} className="newroom">
               <span className="newroom__kicker">{tile.kicker}</span>
               <span className="newroom__figure" aria-hidden="true">

@@ -296,6 +296,26 @@
   color: var(--chalk);
 }
 
+/* ------------------------------------------------------------ play-in games */
+
+.playin {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 28px;
+}
+.fr .playin .bracket__head {
+  min-height: 0;
+  margin: 0;
+}
+.playin .seriesgames {
+  margin: 10px 0 14px;
+}
+@media (max-width: 760px) {
+  .playin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ------------------------------------------------------------ series context on game pages */
 
 .seriesctx {

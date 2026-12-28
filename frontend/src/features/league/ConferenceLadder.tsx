@@ -110,7 +110,14 @@ function Ladder({
             data-rank={row.rank}
           >
             <span className="ladder__rank">{row.rank}</span>
-            <Link to={`/teams/${row.team.id}`} className="ladder__team">
+            <Link
+              to={
+                season
+                  ? `/teams/${row.team.id}?season=${encodeURIComponent(season)}`
+                  : `/teams/${row.team.id}`
+              }
+              className="ladder__team"
+            >
               <TeamLogo team={row.team} season={season} size={24} />
               <b>{row.team.abbreviation}</b>
               <span>{row.team.name}</span>

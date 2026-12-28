@@ -231,10 +231,10 @@ describe('team page NBA.com sections', () => {
     const totals = screen.getByRole('group', { name: 'Team and opponent box totals' });
     // A field the source did not record is shown as such, never as zero.
     expect(within(totals).getAllByText('Not recorded')).toHaveLength(2);
-    // Linked from the leaders and from the roster.
+    // Linked from the leaders and from the roster, preserving the selected season.
     expect(screen.getAllByRole('link', { name: 'Fixture Scorer' })[0]).toHaveAttribute(
       'href',
-      '/players/779',
+      '/players/779?season=1997-98',
     );
     expect(
       screen.getByText(/NBA.com lists 11 players for this season/),

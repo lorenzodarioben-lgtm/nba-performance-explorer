@@ -1319,6 +1319,13 @@
    "team": "Golden State Warriors"
   },
   {
+   "season": "1988-89",
+   "award": "sixth-man",
+   "playerId": "698",
+   "name": "Eddie Johnson",
+   "team": "Phoenix Suns"
+  },
+  {
    "season": "1989-90",
    "award": "dpoy",
    "playerId": "23",
@@ -3092,8 +3099,6 @@
  "notes": [
   "2003-04 dpoy: Wikipedia lists Ron Artest; identified as NBA.com player 1897 through Wikidata’s NBA.com ID for “Ron Artest”.",
   "1992-93 mip: Wikipedia lists Chris Jackson; identified as NBA.com player 51 through Wikidata’s NBA.com ID for “Mahmoud Abdul-Rauf”.",
-  "1996-97 mip: Wikipedia lists Isaac Austin; identified as NBA.com player 1134 through Wikidata’s NBA.com ID for “Isaac Austin”.",
-  "1988-89 sixth-man: Wikipedia names Eddie Johnson; NBA.com’s awards for player 698 do not list it (NBA.com lists no awards at all for this player), so it is not listed.",
-  "1988-89 sixth-man: no winner confirmed by both sources."
+  "1996-97 mip: Wikipedia lists Isaac Austin; identified as NBA.com player 1134 through Wikidata’s NBA.com ID for “Isaac Austin”."
  ]
 }

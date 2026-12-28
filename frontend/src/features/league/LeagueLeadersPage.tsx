@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { PlayerAvatar } from '../../ui/PlayerAvatar';
 import {
   LeagueLeadersQuerySchema,
@@ -21,6 +22,7 @@ import {
 } from './league-api';
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
 import { LeagueDistributionPanel } from './LeagueDistributionPanel';
+import { LeadersPending } from './PendingFigures';
 
 const LEADER_METRICS: {
   group: string;
@@ -162,7 +164,7 @@ export function LeagueLeadersPage() {
         <Link to="/leaders/wikipedia">
           Wikipedia’s published 2023–24 category winners
         </Link>{' '}
-        · <Link to="/history/records">Record book</Link>
+        · <Link to="/history/record-book">Record book</Link>
       </p>
       {!valid ? (
         <p role="alert">
@@ -314,6 +316,7 @@ export function LeagueLeadersPage() {
               ? ` · ${data.population.missingInputs} without the inputs this measure needs`
               : ''}
           </p>
+          <LeadersPending data={data} />
           {data.modes.some(
             (m) => !m.available && !percent && q.metric !== 'gamesPlayed',
           ) ? (
@@ -366,14 +369,23 @@ export function LeagueLeadersPage() {
                   <tr key={r.playerId}>
                     <td>{r.rank}</td>
                     <th scope="row">
-                      <Link to={`/players/${r.playerId}`} className="withface">
+                      <Link
+                        to={`/players/${r.playerId}?season=${data.query.season}`}
+                        className="withface"
+                      >
                         <PlayerAvatar playerId={r.playerId} name={r.name} size={28} />
                         {r.name}
                       </Link>
                     </th>
                     <td>{r.teams.map((t) => t.abbreviation).join(' / ')}</td>
                     <td>{r.gamesPlayed}</td>
-                    <td>{r.minutes?.toLocaleString('en-US') ?? '—'}</td>
+                    <td>
+                      {r.minutes === null && r.note ? (
+                        <span className="pending-cell">Pending</span>
+                      ) : (
+                        (r.minutes?.toLocaleString('en-US') ?? '—')
+                      )}
+                    </td>
                     <td>{format(r.value)}</td>
                     <td>
                       {r.inputs

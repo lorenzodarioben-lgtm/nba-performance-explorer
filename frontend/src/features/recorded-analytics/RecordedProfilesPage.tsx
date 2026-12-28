@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   RecordedProfilesQuerySchema,
   RecordedProfilesResponseSchema,
@@ -185,24 +186,28 @@ export function RecordedProfilesPage() {
       </div>
       <fieldset>
         <legend>Profile categories (three to six)</legend>
-        {ProfileMetricSchema.options.map((m) => (
-          <label key={m} style={{ display: 'block' }}>
-            <input
-              type="checkbox"
-              checked={metrics.includes(m)}
-              onChange={(e) =>
-                update(
-                  'metrics',
-                  (e.target.checked
-                    ? [...metrics, m]
-                    : metrics.filter((v) => v !== m)
-                  ).join(','),
-                )
-              }
-            />{' '}
-            {labels[m]} — {m}
-          </label>
-        ))}
+        {ProfileMetricSchema.options.map((m) => {
+          const checked = metrics.includes(m);
+          return (
+            <label key={m} style={{ display: 'block' }}>
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={checked && metrics.length <= 3}
+                onChange={(e) =>
+                  update(
+                    'metrics',
+                    (e.target.checked
+                      ? [...metrics, m]
+                      : metrics.filter((v) => v !== m)
+                    ).join(','),
+                  )
+                }
+              />{' '}
+              {labels[m]} — {m}
+            </label>
+          );
+        })}
       </fieldset>
       {directory.isError && (
         <p role="status">

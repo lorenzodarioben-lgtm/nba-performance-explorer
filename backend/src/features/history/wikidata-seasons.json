@@ -1,0 +1,989 @@
+{
+  "seasons": [
+    {
+      "id": "wd:Q126938674",
+      "season": "2026-27",
+      "sourceLabel": "2026–27 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q126938674",
+      "winners": []
+    },
+    {
+      "id": "wd:Q133872457",
+      "season": "2025-26",
+      "sourceLabel": "2025–26 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q133872457",
+      "winners": []
+    },
+    {
+      "id": "wd:Q124842484",
+      "season": "2024-25",
+      "sourceLabel": "2024–25 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q124842484",
+      "winners": []
+    },
+    {
+      "id": "wd:Q110736153",
+      "season": "2023-24",
+      "sourceLabel": "2023–24 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q110736153",
+      "winners": []
+    },
+    {
+      "id": "wd:Q110736116",
+      "season": "2022-23",
+      "sourceLabel": "2022–23 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q110736116",
+      "winners": []
+    },
+    {
+      "id": "wd:Q106495853",
+      "season": "2021-22",
+      "sourceLabel": "2021–22 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q106495853",
+      "winners": []
+    },
+    {
+      "id": "wd:Q96083208",
+      "season": "2020-21",
+      "sourceLabel": "2020–21 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q96083208",
+      "winners": [
+        {
+          "id": "wd:Q169637",
+          "label": "Milwaukee Bucks",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169637"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q63637259",
+      "season": "2019-20",
+      "sourceLabel": "2019–20 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q63637259",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q52702755",
+      "season": "2018-19",
+      "sourceLabel": "2018–19 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q52702755",
+      "winners": [
+        {
+          "id": "wd:Q132880",
+          "label": "Toronto Raptors",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q132880"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q29098111",
+      "season": "2017-18",
+      "sourceLabel": "2017–18 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q29098111",
+      "winners": [
+        {
+          "id": "wd:Q157376",
+          "label": "Golden State Warriors",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q157376"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q23939796",
+      "season": "2016-17",
+      "sourceLabel": "2016–17 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q23939796",
+      "winners": [
+        {
+          "id": "wd:Q157376",
+          "label": "Golden State Warriors",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q157376"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q19862716",
+      "season": "2015-16",
+      "sourceLabel": "2015–16 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q19862716",
+      "winners": [
+        {
+          "id": "wd:Q162990",
+          "label": "Cleveland Cavaliers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q162990"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q16191100",
+      "season": "2014-15",
+      "sourceLabel": "2014-15 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q16191100",
+      "winners": [
+        {
+          "id": "wd:Q157376",
+          "label": "Golden State Warriors",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q157376"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q11144228",
+      "season": "2013-14",
+      "sourceLabel": "2013–14 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q11144228",
+      "winners": [
+        {
+          "id": "wd:Q159729",
+          "label": "San Antonio Spurs",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q159729"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q113619",
+      "season": "2012-13",
+      "sourceLabel": "2012–13 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q113619",
+      "winners": [
+        {
+          "id": "wd:Q169138",
+          "label": "Miami Heat",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169138"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1255750",
+      "season": "2011-12",
+      "sourceLabel": "2011–12 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1255750",
+      "winners": [
+        {
+          "id": "wd:Q169138",
+          "label": "Miami Heat",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169138"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1143957",
+      "season": "2010-11",
+      "sourceLabel": "2010–11 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1143957",
+      "winners": [
+        {
+          "id": "wd:Q132893",
+          "label": "Dallas Mavericks",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q132893"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1130071",
+      "season": "2009-10",
+      "sourceLabel": "2009–10 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1130071",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1130082",
+      "season": "2008-09",
+      "sourceLabel": "2008–09 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1130082",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1121549",
+      "season": "2007-08",
+      "sourceLabel": "2007–08 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1121549",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q997459",
+      "season": "2006-07",
+      "sourceLabel": "2006–07 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q997459",
+      "winners": [
+        {
+          "id": "wd:Q159729",
+          "label": "San Antonio Spurs",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q159729"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1142320",
+      "season": "2005-06",
+      "sourceLabel": "2005–06 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1142320",
+      "winners": [
+        {
+          "id": "wd:Q169138",
+          "label": "Miami Heat",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169138"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q941115",
+      "season": "2004-05",
+      "sourceLabel": "2004–05 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q941115",
+      "winners": [
+        {
+          "id": "wd:Q159729",
+          "label": "San Antonio Spurs",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q159729"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1132659",
+      "season": "2003-04",
+      "sourceLabel": "2003–04 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1132659",
+      "winners": [
+        {
+          "id": "wd:Q169661",
+          "label": "Detroit Pistons",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169661"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1135932",
+      "season": "2002-03",
+      "sourceLabel": "2002–03 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1135932",
+      "winners": [
+        {
+          "id": "wd:Q159729",
+          "label": "San Antonio Spurs",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q159729"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1132622",
+      "season": "2001-02",
+      "sourceLabel": "2001–02 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1132622",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1132667",
+      "season": "2000-01",
+      "sourceLabel": "2000–01 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1132667",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1132641",
+      "season": "1999-00",
+      "sourceLabel": "1999–2000 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1132641",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1321776",
+      "season": "1998-99",
+      "sourceLabel": "1998–99 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1321776",
+      "winners": [
+        {
+          "id": "wd:Q159729",
+          "label": "San Antonio Spurs",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q159729"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q925570",
+      "season": "1997-98",
+      "sourceLabel": "1997–98 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q925570",
+      "winners": [
+        {
+          "id": "wd:Q128109",
+          "label": "Chicago Bulls",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q128109"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1321749",
+      "season": "1996-97",
+      "sourceLabel": "1996–97 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1321749",
+      "winners": [
+        {
+          "id": "wd:Q128109",
+          "label": "Chicago Bulls",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q128109"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1321737",
+      "season": "1995-96",
+      "sourceLabel": "1995–96 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1321737",
+      "winners": [
+        {
+          "id": "wd:Q128109",
+          "label": "Chicago Bulls",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q128109"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1164516",
+      "season": "1994-95",
+      "sourceLabel": "1994–95 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1164516",
+      "winners": [
+        {
+          "id": "wd:Q161345",
+          "label": "Houston Rockets",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q161345"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1165925",
+      "season": "1993-94",
+      "sourceLabel": "1993–94 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1165925",
+      "winners": [
+        {
+          "id": "wd:Q161345",
+          "label": "Houston Rockets",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q161345"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1164506",
+      "season": "1992-93",
+      "sourceLabel": "1992–93 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1164506",
+      "winners": [
+        {
+          "id": "wd:Q128109",
+          "label": "Chicago Bulls",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q128109"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q517679",
+      "season": "1991-92",
+      "sourceLabel": "1991–92 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q517679",
+      "winners": [
+        {
+          "id": "wd:Q128109",
+          "label": "Chicago Bulls",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q128109"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q600389",
+      "season": "1990-91",
+      "sourceLabel": "1990–91 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q600389",
+      "winners": [
+        {
+          "id": "wd:Q128109",
+          "label": "Chicago Bulls",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q128109"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q241834",
+      "season": "1989-90",
+      "sourceLabel": "1989–90 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q241834",
+      "winners": [
+        {
+          "id": "wd:Q169661",
+          "label": "Detroit Pistons",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169661"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1341019",
+      "season": "1988-89",
+      "sourceLabel": "1988–89 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1341019",
+      "winners": [
+        {
+          "id": "wd:Q169661",
+          "label": "Detroit Pistons",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169661"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1986458",
+      "season": "1987-88",
+      "sourceLabel": "1987–88 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1986458",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2069838",
+      "season": "1986-87",
+      "sourceLabel": "1986–87 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2069838",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2069819",
+      "season": "1985-86",
+      "sourceLabel": "1985–86 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2069819",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1986727",
+      "season": "1984-85",
+      "sourceLabel": "1984–85 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1986727",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2069853",
+      "season": "1983-84",
+      "sourceLabel": "1983–84 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2069853",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2067173",
+      "season": "1982-83",
+      "sourceLabel": "1982–83 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2067173",
+      "winners": [
+        {
+          "id": "wd:Q138089",
+          "label": "Philadelphia 76ers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q138089"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2069861",
+      "season": "1981-82",
+      "sourceLabel": "1981–82 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2069861",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2069810",
+      "season": "1980-81",
+      "sourceLabel": "1980–81 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2069810",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q631240",
+      "season": "1979-80",
+      "sourceLabel": "1979–80 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q631240",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2067270",
+      "season": "1978-79",
+      "sourceLabel": "1978–79 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2067270",
+      "winners": [
+        {
+          "id": "wd:Q235326",
+          "label": "Seattle SuperSonics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q235326"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q548783",
+      "season": "1977-78",
+      "sourceLabel": "1977–78 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q548783",
+      "winners": [
+        {
+          "id": "wd:Q169165",
+          "label": "Washington Wizards",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169165"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2069829",
+      "season": "1976-77",
+      "sourceLabel": "1976–77 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2069829",
+      "winners": [
+        {
+          "id": "wd:Q167253",
+          "label": "Portland Trail Blazers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q167253"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264540",
+      "season": "1975-76",
+      "sourceLabel": "1975–76 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264540",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264551",
+      "season": "1974-75",
+      "sourceLabel": "1974–75 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264551",
+      "winners": [
+        {
+          "id": "wd:Q157376",
+          "label": "Golden State Warriors",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q157376"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264581",
+      "season": "1973-74",
+      "sourceLabel": "1973–74 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264581",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q389447",
+      "season": "1972-73",
+      "sourceLabel": "1972–73 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q389447",
+      "winners": [
+        {
+          "id": "wd:Q131364",
+          "label": "New York Knicks",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131364"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2294127",
+      "season": "1971-72",
+      "sourceLabel": "1971–72 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2294127",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q929005",
+      "season": "1970-71",
+      "sourceLabel": "1970–71 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q929005",
+      "winners": [
+        {
+          "id": "wd:Q169637",
+          "label": "Milwaukee Bucks",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q169637"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q602553",
+      "season": "1969-70",
+      "sourceLabel": "1969–70 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q602553",
+      "winners": [
+        {
+          "id": "wd:Q131364",
+          "label": "New York Knicks",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131364"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264593",
+      "season": "1968-69",
+      "sourceLabel": "1968–69 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264593",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264531",
+      "season": "1967-68",
+      "sourceLabel": "1967–68 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264531",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2294141",
+      "season": "1966-67",
+      "sourceLabel": "1966–67 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2294141",
+      "winners": [
+        {
+          "id": "wd:Q138089",
+          "label": "Philadelphia 76ers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q138089"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1464834",
+      "season": "1965-66",
+      "sourceLabel": "1965–66 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1464834",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264628",
+      "season": "1964-65",
+      "sourceLabel": "1964–65 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264628",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264522",
+      "season": "1963-64",
+      "sourceLabel": "1963–64 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264522",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264617",
+      "season": "1962-63",
+      "sourceLabel": "1962–63 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264617",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264502",
+      "season": "1961-62",
+      "sourceLabel": "1961–62 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264502",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264512",
+      "season": "1960-61",
+      "sourceLabel": "1960–61 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264512",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2069909",
+      "season": "1959-60",
+      "sourceLabel": "1959–60 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2069909",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264639",
+      "season": "1958-59",
+      "sourceLabel": "1958–59 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264639",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264605",
+      "season": "1957-58",
+      "sourceLabel": "1957–58 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264605",
+      "winners": [
+        {
+          "id": "wd:Q159893",
+          "label": "Atlanta Hawks",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q159893"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264490",
+      "season": "1956-57",
+      "sourceLabel": "1956–57 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264490",
+      "winners": [
+        {
+          "id": "wd:Q131371",
+          "label": "Boston Celtics",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q131371"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264563",
+      "season": "1955-56",
+      "sourceLabel": "1955–56 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264563",
+      "winners": [
+        {
+          "id": "wd:Q157376",
+          "label": "Golden State Warriors",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q157376"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2264571",
+      "season": "1954-55",
+      "sourceLabel": "1954–55 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2264571",
+      "winners": [
+        {
+          "id": "wd:Q138089",
+          "label": "Philadelphia 76ers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q138089"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1999399",
+      "season": "1953-54",
+      "sourceLabel": "1953–54 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1999399",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1999389",
+      "season": "1952-53",
+      "sourceLabel": "1952–53 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1999389",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q2001832",
+      "season": "1951-52",
+      "sourceLabel": "1951–52 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2001832",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q1999363",
+      "season": "1950-51",
+      "sourceLabel": "1950–51 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1999363",
+      "winners": [
+        {
+          "id": "wd:Q166105",
+          "label": "Sacramento Kings",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q166105"
+        }
+      ]
+    },
+    {
+      "id": "wd:Q281094",
+      "season": "1949-50",
+      "sourceLabel": "1949–50 NBA season",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q281094",
+      "winners": [
+        {
+          "id": "wd:Q121783",
+          "label": "Los Angeles Lakers",
+          "sourceUrl": "https://www.wikidata.org/wiki/Q121783"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "rawRows": 84,
+    "excludedRows": 6,
+    "missingWinners": 6,
+    "capped": false
+  },
+  "retrievedAt": "2026-12-22T12:39:57.819Z"
+}

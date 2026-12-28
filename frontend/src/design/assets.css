@@ -11,18 +11,16 @@
   filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.85))
     drop-shadow(0 0 3px rgb(255 255 255 / 0.35));
 }
-.tlogo--blank {
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
 .tlogo--abbr {
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
+  background: var(--film-3);
   box-shadow: inset 0 0 0 1px var(--line-2);
   font: 700 0.6rem/1 var(--display);
-  letter-spacing: 0.02em;
-  color: var(--chalk-3);
+  letter-spacing: 0;
+  overflow: hidden;
+  color: var(--chalk-2);
 }
 
 /* A mark beside a team name or abbreviation. */

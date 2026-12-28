@@ -168,6 +168,10 @@ export const ExtrasIndexSchema = z
       .string()
       .regex(/^[a-f0-9]{64}$/)
       .nullable(),
+    postseasonSha256: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
     rosters: z.array(
       z
         .object({
@@ -179,3 +183,40 @@ export const ExtrasIndexSchema = z
   })
   .strict();
 export type ExtrasIndex = z.infer<typeof ExtrasIndexSchema>;
+
+const GameId = z.string().regex(/^00[45]\d{7}$/);
+const Points = z.number().int().min(0).max(99);
+/** Verified period scores and play-in results, built by `build-league-postseason.ts`. */
+export const PostseasonExtrasSchema = z
+  .object({
+    kind: z.literal('nba-stats-postseason-extras'),
+    version: z.literal(1),
+    retrievedFrom: z.iso.datetime(),
+    retrievedAt: z.iso.datetime(),
+    playIn: z.array(
+      z
+        .object({
+          season: z.string().regex(/^\d{4}-\d{2}$/),
+          gameId: GameId,
+          date: z.iso.date(),
+          homeId: NbaId,
+          awayId: NbaId,
+          homeScore: z.number().int().positive(),
+          awayScore: z.number().int().positive(),
+        })
+        .strict(),
+    ),
+    /** Per game, one [home, away] pair per period; every pair list adds up to the final. */
+    periods: z.record(
+      GameId,
+      z
+        .array(z.tuple([Points, Points]))
+        .min(4)
+        .max(10),
+    ),
+    rejected: z.array(
+      z.object({ gameId: GameId, season: Text(7), reason: Text(200) }).strict(),
+    ),
+  })
+  .strict();
+export type PostseasonExtras = z.infer<typeof PostseasonExtrasSchema>;

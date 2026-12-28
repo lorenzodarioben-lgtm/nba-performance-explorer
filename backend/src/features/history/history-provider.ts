@@ -1,3 +1,4 @@
+import snapshot from './wikidata-seasons.json' with { type: 'json' };
 import { z } from 'zod';
 import {
   HistoricalSeasonSchema,
@@ -110,7 +111,10 @@ export function mapHistoricalSeasons(body: unknown) {
 export interface HistoryProvider {
   source: 'wikidata' | 'fixture';
   getSeasons(): Promise<
-    ReturnType<typeof mapHistoricalSeasons> & { retrievedAt: string }
+    ReturnType<typeof mapHistoricalSeasons> & {
+      retrievedAt: string;
+      snapshot?: boolean;
+    }
   >;
 }
 export class WikidataHistoryProvider implements HistoryProvider {
@@ -198,4 +202,24 @@ export class WikidataHistoryProvider implements HistoryProvider {
       (value) => (value.seasons.length ? 24 * 60 * 60_000 : 60_000),
     );
   }
+}
+
+// Preserve the canonical season/entity pairs and original retrieval time on outages.
+export function withHistorySnapshot(source: HistoryProvider): HistoryProvider {
+  return {
+    source: source.source,
+    async getSeasons() {
+      try {
+        const current = await source.getSeasons();
+        if (current.seasons.length) return current;
+      } catch (error) {
+        if (!(error instanceof HistorySourceError)) throw error;
+      }
+      return {
+        ...snapshot,
+        seasons: HistoricalSeasonSchema.array().parse(snapshot.seasons),
+        snapshot: true,
+      };
+    },
+  };
 }

@@ -36,12 +36,14 @@ describe('TeamLogo', () => {
     expect(img).toHaveAttribute('loading', 'eager');
   });
 
-  it('keeps the footprint, shows the abbreviation, or nothing when no verified mark exists', () => {
+  it('shows the team’s initials, its abbreviation, or nothing when no verified mark exists', () => {
     const blank = render(<TeamLogo team={sonics} season="2005-06" size={20} />);
     expect(blank.container.querySelector('img')).toBeNull();
     expect(blank.container.querySelector('[data-team-logo="fallback"]')).toHaveStyle({
       width: '20px',
     });
+    // Never an empty slot: "Seattle SuperSonics" reads SS where the abbreviation sits beside it.
+    expect(blank.container.textContent).toBe('SS');
     const abbr = render(<TeamLogo team={sonics} season="2005-06" fallback="abbr" />);
     expect(abbr.container.textContent).toBe('SEA');
     const none = render(<TeamLogo team={sonics} season="2005-06" fallback="none" />);

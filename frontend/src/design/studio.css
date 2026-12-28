@@ -379,6 +379,10 @@
   margin: 4px 0 0;
   padding: 12px;
 }
+/* Competition and player names need the full width. */
+.fr .studio__region--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
 .fr .studio__region label {
   flex-direction: column;
   align-items: stretch;
@@ -414,4 +418,39 @@
 }
 .shotcourt:has(.shotcourt__picker) {
   touch-action: none;
+}
+
+/* Shot charts outside the studio: game pages, player pages, comparisons. */
+.shotcards {
+  display: grid;
+  gap: var(--s5, 24px);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 560px;
+  margin-block: var(--s4, 16px);
+}
+.shotcards[data-courts='2'] {
+  max-width: none;
+}
+@media (min-width: 760px) {
+  .shotcards[data-courts='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.shotcard {
+  margin: 0;
+  min-width: 0;
+}
+.shotcard svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shotcard figcaption {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.shotcard__read {
+  display: block;
+  margin-top: 4px;
+  min-height: 1.5em;
 }

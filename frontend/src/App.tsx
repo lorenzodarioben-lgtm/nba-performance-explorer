@@ -5,14 +5,36 @@ import { AppFooter } from './AppFooter';
 import { AppHeader } from './AppHeader';
 import { FoundationPage } from './features/foundation/FoundationPage';
 import { PlayerComparisonPage } from './features/player-comparison/PlayerComparisonPage';
-import { PlayerHubLayout } from './features/player-hub/PlayerHubLayout';
-import { PlayerProfilePage } from './features/players/PlayerProfilePage';
 import { RouteEntrance } from './motion/choreography';
 import { MotionPreferenceProvider } from './motion/MotionPreference';
 import { DemoBand } from './ui/DataMode';
 import { LoadingLine } from './ui/DataState';
+import { OfflineNotice } from './ui/OfflineNotice';
 import { ToastProvider } from './ui/Toast';
+import { useArchiveGenerationRefresh } from './features/league/use-final-refresh';
+import { useCurrentUpdates } from './features/current/current-updates';
 
+import { loadPage } from './routing/loadPage';
+
+const PlayerHubLayout = loadPage(
+  () =>
+    import('./features/player-hub/PlayerHubLayout').then((m) => ({
+      default: m.PlayerHubLayout,
+    })),
+  'Loading player hub…',
+);
+const PlayerProfilePage = loadPage(
+  () =>
+    import('./features/players/PlayerProfilePage').then((m) => ({
+      default: m.PlayerProfilePage,
+    })),
+  'Loading player profile…',
+);
+
+const Predictions = loadPage(
+  () => import('./features/predictions/Predictions'),
+  'Loading predictions…',
+);
 const ExplorerPage = lazy(() =>
   import('./features/explorer/ExplorerPage').then((m) => ({ default: m.ExplorerPage })),
 );
@@ -29,11 +51,14 @@ const ComparisonLabPage = lazy(() =>
 const MyNbaPage = lazy(() =>
   import('./features/my-nba/MyNbaPage').then((m) => ({ default: m.MyNbaPage })),
 );
-const TeamsPage = lazy(() =>
-  import('./features/teams/TeamsPage').then((m) => ({ default: m.TeamsPage })),
+const TeamsPage = loadPage(
+  () => import('./features/teams/TeamsPage').then((m) => ({ default: m.TeamsPage })),
+  'Loading teams…',
 );
-const TeamDetailPage = lazy(() =>
-  import('./features/teams/TeamsPage').then((m) => ({ default: m.TeamDetailPage })),
+const TeamDetailPage = loadPage(
+  () =>
+    import('./features/teams/TeamsPage').then((m) => ({ default: m.TeamDetailPage })),
+  'Loading team…',
 );
 const AnalyticsLabPage = lazy(() =>
   import('./features/analytics-lab/AnalyticsLabPage').then((m) => ({
@@ -58,64 +83,84 @@ const GameResearchPage = lazy(() =>
   })),
 );
 
-const HistoryPage = lazy(() =>
-  import('./features/history/HistoryPage').then((m) => ({ default: m.HistoryPage })),
+const HistoryPage = loadPage(
+  () =>
+    import('./features/history/HistoryPage').then((m) => ({ default: m.HistoryPage })),
+  'Loading history…',
 );
 
-const LeagueStandingsPage = lazy(() =>
-  import('./features/league/LeagueStandingsPage').then((m) => ({
-    default: m.LeagueStandingsPage,
-  })),
+const LeagueStandingsPage = loadPage(
+  () =>
+    import('./features/league/LeagueStandingsPage').then((m) => ({
+      default: m.LeagueStandingsPage,
+    })),
+  'Loading standings…',
 );
-const LeagueLeadersPage = lazy(() =>
-  import('./features/league/LeagueLeadersPage').then((m) => ({
-    default: m.LeagueLeadersPage,
-  })),
+const LeagueLeadersPage = loadPage(
+  () =>
+    import('./features/league/LeagueLeadersPage').then((m) => ({
+      default: m.LeagueLeadersPage,
+    })),
+  'Loading league leaders…',
 );
-const LeagueGamesPage = lazy(() =>
-  import('./features/league/LeagueGamesPage').then((m) => ({
-    default: m.LeagueGamesPage,
-  })),
+const LeagueGamesPage = loadPage(
+  () =>
+    import('./features/league/LeagueGamesPage').then((m) => ({
+      default: m.LeagueGamesPage,
+    })),
+  'Loading the scoreboard…',
 );
-const GameRoute = lazy(() =>
-  import('./features/league/LeagueGamePage').then((m) => ({
-    default: m.GameRoute,
-  })),
+const GameRoute = loadPage(
+  () =>
+    import('./features/league/LeagueGamePage').then((m) => ({
+      default: m.GameRoute,
+    })),
+  'Loading the game…',
 );
 const LeaguePlayerRoom = lazy(() =>
   import('./features/league/LeaguePlayerRoom').then((m) => ({
     default: m.LeaguePlayerRoom,
   })),
 );
-const LeagueMovementPage = lazy(() =>
-  import('./features/league/LeagueMovementPage').then((m) => ({
-    default: m.LeagueMovementPage,
-  })),
+const LeagueMovementPage = loadPage(
+  () =>
+    import('./features/league/LeagueMovementPage').then((m) => ({
+      default: m.LeagueMovementPage,
+    })),
+  'Loading leaderboard movement…',
 );
 const LeagueLineupsPage = lazy(() =>
   import('./features/league/LeagueLineupsPage').then((m) => ({
     default: m.LeagueLineupsPage,
   })),
 );
-const LeagueHonoursPage = lazy(() =>
-  import('./features/league/LeagueHonoursPage').then((m) => ({
-    default: m.LeagueHonoursPage,
-  })),
+const LeagueHonoursPage = loadPage(
+  () =>
+    import('./features/league/LeagueHonoursPage').then((m) => ({
+      default: m.LeagueHonoursPage,
+    })),
+  'Loading champions and awards…',
 );
-const LeagueErasPage = lazy(() =>
-  import('./features/league/LeagueErasPage').then((m) => ({
-    default: m.LeagueErasPage,
-  })),
+const LeagueErasPage = loadPage(
+  () =>
+    import('./features/league/LeagueErasPage').then((m) => ({
+      default: m.LeagueErasPage,
+    })),
+  'Loading the eras…',
 );
-const LeagueRecordBookPage = lazy(() =>
-  import('./features/league/LeagueRecordBookPage').then((m) => ({
-    default: m.LeagueRecordBookPage,
-  })),
+const LeagueRecordBookPage = loadPage(
+  () =>
+    import('./features/league/LeagueRecordBookPage').then((m) => ({
+      default: m.LeagueRecordBookPage,
+    })),
+  'Loading the record book…',
 );
-const LeagueTeamRankingsPage = lazy(() =>
-  import('./features/league/LeagueTeamRankingsPage').then((m) => ({
-    default: m.LeagueTeamRankingsPage,
-  })),
+const LeagueTeamRankingsPage = loadPage(
+  () =>
+    import('./features/league/LeagueTeamRankingsPage').then((m) => ({
+      default: m.LeagueTeamRankingsPage,
+    })),
+  'Loading team rankings…',
 );
 const LeagueArchivePage = lazy(() =>
   import('./features/wiki-archive/LeagueArchivePage').then((m) => ({
@@ -203,10 +248,12 @@ const HistoricalDraftPage = lazy(() =>
   })),
 );
 
-const TeamSeasonPage = lazy(() =>
-  import('./features/team-season/TeamSeasonPage').then((m) => ({
-    default: m.TeamSeasonPage,
-  })),
+const TeamSeasonPage = loadPage(
+  () =>
+    import('./features/team-season/TeamSeasonPage').then((m) => ({
+      default: m.TeamSeasonPage,
+    })),
+  'Loading team season…',
 );
 const RecordedSeasonRoom = lazy(() =>
   import('./features/player-season/RecordedSeasonRoom').then((m) => ({
@@ -262,22 +309,28 @@ const SeriesFilmRoomPage = lazy(() =>
     default: m.SeriesFilmRoomPage,
   })),
 );
-const PlayoffBracketPage = lazy(() =>
-  import('./features/playoffs/PlayoffBracketPage').then((m) => ({
-    default: m.PlayoffBracketPage,
-  })),
+const PlayoffBracketPage = loadPage(
+  () =>
+    import('./features/playoffs/PlayoffBracketPage').then((m) => ({
+      default: m.PlayoffBracketPage,
+    })),
+  'Loading playoff bracket…',
 );
-const StandingsRacePage = lazy(() =>
-  import('./features/team-season/StandingsRacePage').then((m) => ({
-    default: m.StandingsRacePage,
-  })),
+const StandingsRacePage = loadPage(
+  () =>
+    import('./features/team-season/StandingsRacePage').then((m) => ({
+      default: m.StandingsRacePage,
+    })),
+  'Loading standings race…',
 );
 
-const PlayersLanding = lazy(() =>
-  import('./pages/PlayersLanding').then((m) => ({ default: m.PlayersLanding })),
+const PlayersLanding = loadPage(
+  () => import('./pages/PlayersLanding').then((m) => ({ default: m.PlayersLanding })),
+  'Loading players…',
 );
-const LabsLanding = lazy(() =>
-  import('./pages/LabsLanding').then((m) => ({ default: m.LabsLanding })),
+const LabsLanding = loadPage(
+  () => import('./pages/LabsLanding').then((m) => ({ default: m.LabsLanding })),
+  'Loading labs…',
 );
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
@@ -329,6 +382,10 @@ const PLAYER_HUB_ROOMS: readonly { path: string; element: ReactNode }[] = [
 // it is grouped here by section for reading.
 const ROUTES: readonly { path: string; element: ReactNode }[] = [
   { path: '/', element: <FoundationPage /> },
+  {
+    path: '/predictions/:view?',
+    element: lazyRoute('Loading predictions…', <Predictions />),
+  },
   // Players
   { path: '/players', element: lazyRoute('Loading players…', <PlayersLanding />) },
   { path: '/explore', element: lazyRoute('Loading explorer…', <ExplorerPage />) },
@@ -573,6 +630,8 @@ function AppLayout() {
   const { pathname } = useLocation();
   const group = routeGroup(pathname);
   useScrollToTopOnNavigate(group);
+  useArchiveGenerationRefresh();
+  useCurrentUpdates();
   return (
     <div className="flex min-h-[100dvh] flex-col bg-night">
       <a className="skip-link" href="#content">
@@ -596,6 +655,7 @@ function AppLayout() {
         </RouteEntrance>
       </div>
       <AppFooter />
+      <OfflineNotice />
     </div>
   );
 }

@@ -300,7 +300,7 @@ html[data-motion='reduced'] .brand img {
   transform-origin: right;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1310px) {
   .mast__search {
     min-width: 0;
     width: 38px;
@@ -343,6 +343,30 @@ html[data-motion='reduced'] .brand img {
   }
   .brand__name {
     font-size: 1.0625rem;
+  }
+}
+/* The smallest phones: the menu button must stay on screen, so the header tightens around it. */
+@media (max-width: 380px) {
+  .mast__bar {
+    gap: 8px;
+  }
+  .brand {
+    min-width: 0;
+    flex: 0 1 auto;
+    gap: 8px;
+  }
+  .brand__name {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .mast__tools {
+    flex: none;
+    gap: 6px;
+  }
+  .mast__menu {
+    gap: 0;
+    padding: 0 10px;
+    font-size: 0;
   }
 }
 

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams, useSearchParams } from 'react-router';
+import { useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   InsightQuerySchema,
   PlayerInsightsResponseSchema,
@@ -18,6 +19,7 @@ import styles from '../research/research.module.css';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { useHubIdentity } from '../player-hub/hub-context';
 import { SeasonTotalsPanel } from './SeasonTotalsPanel';
+import { PlayerPending } from '../league/PendingFigures';
 import { FormChart, FormScoreboard } from './FormVisuals';
 import { Slate } from '../../ui/Slate';
 import type { TapeSpec } from '../../ui/Tape';
@@ -220,7 +222,14 @@ export function PlayerInsightsPage() {
             </section>
           ) : null}
           {data.season && (
-            <SeasonTotalsPanel playerId={data.player.id} season={data.season} />
+            <>
+              <PlayerPending
+                playerId={data.player.id}
+                season={data.season}
+                source="season-table"
+              />
+              <SeasonTotalsPanel playerId={data.player.id} season={data.season} />
+            </>
           )}
           <Slate title="Observed form and splits" tapes={[QUERIED]} />
           <ResearchTable label="Observed averages">

@@ -65,6 +65,8 @@ export function tapeForProvenance(provenance: DataProvenance): TapeSpec {
       return { code: 'Archive', source: 'Wikipedia · CC BY-SA', variant: 'archive' };
     case 'wikidata':
       return { code: 'WD', source: 'Wikidata · CC0', variant: 'archive' };
+    case 'kaggle-nba-stats':
+      return { code: '18 PO', source: 'Kaggle + NBA Stats', variant: 'archive' };
     case 'kaggle-cc0':
       return { code: '18 PO', source: 'Kaggle · CC0', variant: 'partial' };
     case 'open-research':

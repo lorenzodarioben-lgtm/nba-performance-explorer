@@ -12,8 +12,10 @@ import {
 } from '@nba-performance-explorer/contracts';
 import { value, type PlayerGameLine } from './league-archive.js';
 import type { LineField } from './league-data.js';
+import { disputeNote } from './league-totals-check.js';
 import {
   capabilities,
+  disputesOf,
   LeagueRequestError,
   snapshotProvenance,
   teamRef,
@@ -77,6 +79,8 @@ export class LeaguePlayers {
     lines: { season: string; l: PlayerGameLine }[],
     fields: [LineField, string][],
     lowest = false,
+    /** True for a figure NBA.com's feeds disagree about: it cannot be a high or a low. */
+    contested: (gameId: string, field: LineField) => boolean = () => false,
   ): Mark[] {
     const out: Mark[] = [];
     for (const [key, lbl] of fields) {
@@ -85,7 +89,9 @@ export class LeaguePlayers {
         // A "low" is among games actually played: a line with minutes recorded above zero.
         .filter(
           (x): x is typeof x & { v: number } =>
-            x.v !== null && (!lowest || (value(x.l.line, 'min') ?? 0) > 0),
+            x.v !== null &&
+            !contested(x.l.gameId, key) &&
+            (!lowest || (value(x.l.line, 'min') ?? 0) > 0),
         );
       if (!withValue.length) continue;
       const target = lowest
@@ -127,33 +133,38 @@ export class LeaguePlayers {
     const regular: { season: string; l: PlayerGameLine }[] = [];
     const playoffs: { season: string; l: PlayerGameLine }[] = [];
     const seasonRows: LeaguePlayerResponse['seasons'] = [];
+    const unsettled = new Set<string>();
+    const contested = (gameId: string, field: LineField) =>
+      unsettled.has(`${gameId}|${field}`);
     const incompleteSeasons: LeaguePlayerResponse['coverage']['incompleteSeasons'] = [];
     let name = '';
     for (const season of seasons) {
       const s = archive.summary(season);
       name = s.players.find((p) => p.playerId === playerId)!.name;
-      const reg = archive
-        .playerLines(season, 'regular-season')
-        .filter((l) => l.playerId === playerId);
-      const po = archive
-        .playerLines(season, 'playoffs')
-        .filter((l) => l.playerId === playerId);
+      const { reg, po, games, postGames } = archive.playerSeason(season, playerId);
       regular.push(...reg.map((l) => ({ season, l })));
       playoffs.push(...po.map((l) => ({ season, l })));
-      const games = archive.seasonGames(season).scopes['regular-season'].games;
       const stints = s.scopes['regular-season'].players
         .filter((p) => p.playerId === playerId)
         .sort((a, b) => a.firstGame.localeCompare(b.firstGame));
       // Box scores that do not add up, among this player's teams' games that season.
-      const teams = new Set(stints.map((p) => p.teamId));
+      const teams = new Set([
+        ...stints.map((p) => p.teamId),
+        ...po.map((l) => l.teamId),
+      ]);
       const incomplete = new Set([
         ...s.scopes['regular-season'].incompleteBoxGames,
         ...(s.scopes.playoffs?.incompleteBoxGames ?? []),
       ]);
-      const affected = games.filter(
+      const affected = [...games, ...postGames].filter(
         (g) => incomplete.has(g[0]) && (teams.has(g[2]) || teams.has(g[3])),
       ).length;
       if (affected) incompleteSeasons.push({ season, teamGamesAffected: affected });
+      const dispute = disputesOf(s.scopes['regular-season']).get(playerId);
+      for (const id of dispute?.conflicts ?? [])
+        for (const field of dispute!.held) unsettled.add(`${id}|${field}`);
+      const total = (p: (typeof stints)[number], field: LineField) =>
+        dispute?.held.includes(field) ? null : value(p.totals, field);
       seasonRows.push({
         season,
         age: s.players.find((p) => p.playerId === playerId)?.age ?? null,
@@ -169,20 +180,24 @@ export class LeaguePlayers {
               g[1] >= p.firstGame &&
               g[1] <= p.lastGame,
           ).length,
-          points: value(p.totals, 'pts'),
-          rebounds: value(p.totals, 'reb'),
-          assists: value(p.totals, 'ast'),
-          minutes: value(p.totals, 'min'),
+          points: total(p, 'pts'),
+          rebounds: total(p, 'reb'),
+          assists: total(p, 'ast'),
+          minutes: total(p, 'min'),
         })),
+        ...(dispute ? { totalsNote: disputeNote(dispute) } : {}),
         playoffGames: po.length,
         highs: this.marks(
           reg.map((l) => ({ season, l })),
           SEASON_HIGHS,
+          false,
+          contested,
         ),
         lows: this.marks(
           reg.map((l) => ({ season, l })),
           SEASON_LOWS,
           true,
+          contested,
         ),
       });
     }
@@ -200,6 +215,7 @@ export class LeaguePlayers {
     const mayPredateArchive = seasons[0] === firstArchiveSeason;
     const wholeCareer =
       !mayPredateArchive &&
+      gaps.length === 0 &&
       incompleteSeasons.length === 0 &&
       seasons.every((s) => capabilities(archive.summary(s)).playerStats);
     // Milestones: the game in which a cumulative regular-season total first reached each mark.
@@ -242,13 +258,13 @@ export class LeaguePlayers {
       seasons: seasonRows,
       gaps,
       careerHighs: {
-        regularSeason: this.marks(regular, HIGH_FIELDS),
+        regularSeason: this.marks(regular, HIGH_FIELDS, false, contested),
         playoffs: this.marks(playoffs, HIGH_FIELDS),
       },
       milestones: milestones.sort((a, b) => a.game.date.localeCompare(b.game.date)),
       provenance: snapshotProvenance(
         latest,
-        `${name}: ${regular.length} regular-season and ${playoffs.length} playoff box lines in ${seasons.length} archived seasons (${seasons[0]} to ${seasons.at(-1)}).${wholeCareer ? ' The archive holds every box line of this career to date.' : ' The archive may not hold every game of this career; see the coverage notes.'}`,
+        `${name}: ${regular.length} regular-season and ${playoffs.length} playoff box lines in ${seasons.length} archived seasons (${seasons[0]} to ${seasons.at(-1)}).${wholeCareer ? ' No missing box lines detected within the covered seasons.' : ' The archive may not hold every game of this career; see the coverage notes.'}`,
       ),
     });
     this.cache.set(playerId, response);
@@ -476,6 +492,7 @@ export class LeaguePlayers {
       const appeared = s.scopes[base.scope]!.players.some(
         (p) => String(p.playerId) === q.player,
       );
+      const heldBack = base.held.find((h) => h.playerId === q.player);
       marker = {
         playerId: q.player,
         name: this.league.name(s, Number(q.player)),
@@ -484,9 +501,11 @@ export class LeaguePlayers {
         rank: row?.rank ?? null,
         reason: row
           ? null
-          : appeared
-            ? 'Outside the qualified cohort (games or attempts below the minimum, or inputs missing).'
-            : `No ${base.scope} games in ${base.season}.`,
+          : heldBack
+            ? heldBack.reason.slice(0, 200)
+            : appeared
+              ? 'Outside the qualified cohort (games or attempts below the minimum, or inputs missing).'
+              : `No ${base.scope} games in ${base.season}.`,
       };
       const CATS: [LeagueLeaderMetric, string][] = [
         ['points', 'Points per game'],

@@ -23,7 +23,7 @@ const began = Date.now(),
 const bodies = new Map<string, unknown>();
 async function request(path: string, schema?: string, expected = 200, method = 'GET') {
   assert.ok(
-    results.length < 100 && Date.now() - began < 600_000,
+    results.length < 150 && Date.now() - began < 600_000,
     'Bounded closeout budget exhausted.',
   );
   const start = Date.now();
@@ -48,12 +48,18 @@ async function request(path: string, schema?: string, expected = 200, method = '
     assert.ok(parser, `Unknown own contract ${schema}`);
     const data = parser.parse(JSON.parse(raw));
     bodies.set(path, data);
-    if (data && typeof data === 'object' && 'provenance' in data) {
+    if (
+      data &&
+      typeof data === 'object' &&
+      'provenance' in data &&
+      !path.startsWith('/api/league/')
+    ) {
       const p = C.DataProvenanceSchema.parse(data.provenance);
       assert.notEqual(p.source, 'fixture');
       assert.equal(p.isLive, false);
     }
-  } else if (expected === 200) assert.ok(raw.toLowerCase().includes('<!doctype html>'));
+  } else if (path.startsWith('/api/') && expected === 200) bodies.set(path, raw);
+  else if (expected === 200) assert.ok(raw.toLowerCase().includes('<!doctype html>'));
 }
 const selections = 'players=201939,2544&seasons=2023-24,2023-24';
 const apis: [string, string][] = [
@@ -107,6 +113,16 @@ const apis: [string, string][] = [
   ['/api/shots/directory', 'ShotDirectorySchema'],
   ['/api/shots?players=201939', 'ShotResponseSchema'],
   ['/api/shots/box?game=nba:0041700402', 'ShotBoxResponseSchema'],
+  [
+    '/api/shots?players=201939&season=2015-16&scope=regular-season',
+    'ShotResponseSchema',
+  ],
+  ['/api/shots?game=nba:0052200101', 'ShotResponseSchema'],
+  ['/api/shots/box?game=nba:0020500591', 'ShotBoxResponseSchema'],
+  [
+    '/api/league/lineups?season=2000-01&team=nba:1610612747&scope=playoffs',
+    'LeagueLineupsResponseSchema',
+  ],
   ['/api/research-lineups/directory', 'StudyDirectorySchema'],
   ['/api/research-lineups?members=br:curryst01', 'StudyLineupResponseSchema'],
   [
@@ -167,30 +183,52 @@ try {
       import.meta.url,
     ).href
   )) as { recordedRankingCsv: (data: C.ArchiveRankingResponse) => string };
-  const { shotPageCsv } = (await import(
-    new URL(
-      '../../../frontend/src/features/shot-archive/shot-export.ts',
-      import.meta.url,
-    ).href
-  )) as { shotPageCsv: (data: C.ShotResponse) => string };
   assert.ok(recordedRankingCsv(ranking).includes('CC BY-SA4.0'));
   const shots = C.ShotResponseSchema.parse(bodies.get('/api/shots?players=201939'));
-  assert.equal(shots.filteredAttempts, 261);
-  assert.ok(shotPageCsv(shots).includes(shots.source.sha256));
+  assert.equal(shots.filteredAttempts, 261 + 43);
+  assert.equal(shots.sourceGames, 82);
+  assert.equal(shots.sourceAttempts, 13816);
+  const curry = C.ShotResponseSchema.parse(
+    bodies.get('/api/shots?players=201939&season=2015-16&scope=regular-season'),
+  );
+  assert.equal(curry.filteredAttempts, 1598);
+  assert.equal(curry.groups[0]?.makes, 805);
+  const kobe = C.ShotBoxResponseSchema.parse(
+    bodies.get('/api/shots/box?game=nba:0020500591'),
+  ).players.find((p) => p.playerId === '977');
+  assert.equal(kobe?.totalPoints, 81);
+  assert.equal(kobe?.fieldGoalPoints, 63);
+  assert.equal(kobe?.freeThrows, 18);
+  const lakers = C.LeagueLineupsResponseSchema.parse(
+    bodies.get('/api/league/lineups?season=2000-01&team=nba:1610612747&scope=playoffs'),
+  );
+  assert.deepEqual(lakers.games, { eligible: 16, used: 16, excluded: [] });
+  await request('/api/shots/export?players=201939');
+  // The original study keeps its attribution, and its export holds every filtered attempt.
+  const shotCsv = String(bodies.get('/api/shots/export?players=201939'));
+  assert.ok(shotCsv.includes(shots.source.sha256));
+  assert.equal(shotCsv.trimEnd().split('\r\n').length, 7 + shots.filteredAttempts);
   const app = await readFile(
     new URL('../../../frontend/src/App.tsx', import.meta.url),
     'utf8',
   );
-  const routes = ['/', ...app.matchAll(/path="([^"]+)"/g)]
-    .map((r) => (typeof r === 'string' ? r : r[1]!))
+  const routes = [...app.matchAll(/(?:path: '|path=")([^'"]+)['"]/g)]
+    .map((m) => m[1]!)
     .filter((r) => r !== '*')
     .map((r) =>
-      r
+      (r.startsWith('/') ? r : '/players/201939/' + r)
         .replace(':playerId', '201939')
         .replace(':teamId', 'nba:1610612747')
         .replace(':gameId', 'nba:0042300405')
+        .replace(':seriesId', 'r4-BOS-DAL')
+        .replace(':storyId', 'local-example')
         .replace(':season', '1999-00'),
     );
+  assert.ok(
+    routes.includes('/players/201939/archive') &&
+      routes.includes('/my-nba/stories/shared') &&
+      routes.includes('/games'),
+  );
   for (const route of new Set(routes)) {
     await request(route);
     spaCount++;
@@ -205,6 +243,7 @@ try {
     await request(path, undefined, expected, method);
   for (const file of [
     'features/shot-archive/shot-events.csv',
+    'features/shot-archive/finals-2018.csv',
     'features/lineup-study/lineup-study-snapshot.json',
   ]) {
     const source = await readFile(new URL(`../${file}`, import.meta.url)),

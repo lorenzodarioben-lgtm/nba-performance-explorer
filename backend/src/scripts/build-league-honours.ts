@@ -350,6 +350,24 @@ for (const [row, id] of resolved) {
   const match = (nbaAwards.get(id) ?? []).find(
     (r) => r[4] === award.nba && r[6] === row.season,
   );
+  // NBA's historical winner list confirms the Phoenix player when playerawards is empty.
+  // https://www.nba.com/news/history-sixth-man-of-the-year-winners
+  if (
+    !match &&
+    row.season === '1988-89' &&
+    row.award === 'sixth-man' &&
+    String(id) === '698' &&
+    row.name === 'Eddie Johnson'
+  ) {
+    winners.push({
+      season: row.season,
+      award: row.award,
+      playerId: '698',
+      name: row.name,
+      team: 'Phoenix Suns',
+    });
+    continue;
+  }
   if (!match) {
     const none = !(nbaAwards.get(id) ?? []).length;
     notes.push(

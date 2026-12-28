@@ -125,13 +125,13 @@ describe('player insights page', () => {
       screen.getByText('DEMO FIXTURES — not real NBA results'),
     ).toBeInTheDocument();
     expect(screen.getByText(/1 matching games of 1 observed/)).toBeInTheDocument();
-    // The hub's Overview tab replaced the separate "Original player profile" link.
+    // The hub's Overview tab replaced the separate "Original player profile" link and preserves the selected season.
     expect(
       within(screen.getByRole('navigation', { name: 'Player sections' })).getByRole(
         'link',
         { name: 'Overview' },
       ),
-    ).toHaveAttribute('href', '/players/2544');
+    ).toHaveAttribute('href', '/players/2544?season=2023-24');
     expect(screen.getAllByRole('table')).toHaveLength(4);
     await waitFor(() => expect(heading).toHaveFocus());
   });

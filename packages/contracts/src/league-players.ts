@@ -83,6 +83,8 @@ export const LeaguePlayerResponseSchema = z
               })
               .strict(),
           ),
+          /** Set when NBA.com's own season table disagrees with these box-score totals. */
+          totalsNote: z.string().max(400).optional(),
           playoffGames: z.number().int().nonnegative(),
           highs: z.array(MarkSchema),
           lows: z.array(MarkSchema),

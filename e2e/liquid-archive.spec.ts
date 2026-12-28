@@ -1,9 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
+import { holdClock, settle, startClock } from './liquid-clock';
+
 const evidence =
-  process.env.LIQUID_ARCHIVE_EVIDENCE_DIR ??
-  'docs/visual-polish/screenshots/liquid-archive';
+  process.env.LIQUID_ARCHIVE_EVIDENCE_DIR ?? 'e2e/.artifacts/evidence/liquid-archive';
 mkdirSync(evidence, { recursive: true });
 async function expectTransparentHero(page: Page) {
   const layers = await page.locator('.homehero__search').evaluate((hero) => {
@@ -220,8 +221,12 @@ test('archive filters, decade chapters, source index and season pages retain hon
   await expect(page.getByLabel('Champion source entity')).toHaveValue('');
   await expect(rail).toBeVisible();
   await rail.getByRole('button', { name: /^2020s/ }).click();
+  // Decided seasons name their champion; the season under way says it has none yet.
   await expect(
-    page.getByRole('link', { name: /champion unavailable in source/ }).first(),
+    page.getByRole('link', { name: '2025-26 season: New York Knicks' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: '2026-27 season: not decided yet' }),
   ).toBeVisible();
   await rail.getByRole('button', { name: /^2000s/ }).click();
   await page
@@ -262,37 +267,45 @@ test('archive filters, decade chapters, source index and season pages retain hon
   await expect(page.locator('.timeline')).toHaveCount(0);
 });
 
-async function raster(page: Page) {
-  return page.locator('.homecmp__liquid').evaluate((element) => {
-    const canvas = element as HTMLCanvasElement,
-      w = canvas.width,
-      h = canvas.height;
-    const data = canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
-    const visited = new Uint8Array(w * h),
-      queue = new Int32Array(w * h),
-      areas: number[] = [];
-    const ink = (i: number) => data[i * 4 + 3]! > 170;
-    for (let i = 0; i < w * h; i++) {
-      if (visited[i] || !ink(i)) continue;
-      let head = 0,
-        tail = 1,
-        area = 0;
-      queue[0] = i;
-      visited[i] = 1;
-      while (head < tail) {
-        const pixel = queue[head++]!;
-        area++;
-        for (const next of [pixel - 1, pixel + 1, pixel - w, pixel + w]) {
-          if (next < 0 || next >= w * h || visited[next] || !ink(next)) continue;
-          if (Math.abs((next % w) - (pixel % w)) > 1) continue;
-          visited[next] = 1;
-          queue[tail++] = next;
-        }
+/**
+ * Every drawn frame with droplets since the last call, each read just before it was cleared.
+ * Screenshots taken at fixed moments miss a short-lived droplet when the computer is busy.
+ */
+async function drawnFrames(page: Page) {
+  return page.evaluate(() => {
+    const probe = (
+      window as unknown as {
+        dropletProbe: { frames: { image: ImageData; droplets: number }[] };
       }
-      if (area >= 4) areas.push(area);
-    }
-    areas.sort((a, b) => b - a);
-    return { body: areas[0] ?? 0, detached: areas.slice(1), dpr: w / 208 };
+    ).dropletProbe;
+    return probe.frames.splice(0).map(({ image, droplets }) => {
+      const { data, width: w, height: h } = image;
+      const visited = new Uint8Array(w * h),
+        queue = new Int32Array(w * h),
+        areas: number[] = [];
+      const ink = (i: number) => data[i * 4 + 3]! > 170;
+      for (let i = 0; i < w * h; i++) {
+        if (visited[i] || !ink(i)) continue;
+        let head = 0,
+          tail = 1,
+          area = 0;
+        queue[0] = i;
+        visited[i] = 1;
+        while (head < tail) {
+          const pixel = queue[head++]!;
+          area++;
+          for (const next of [pixel - 1, pixel + 1, pixel - w, pixel + w]) {
+            if (next < 0 || next >= w * h || visited[next] || !ink(next)) continue;
+            if (Math.abs((next % w) - (pixel % w)) > 1) continue;
+            visited[next] = 1;
+            queue[tail++] = next;
+          }
+        }
+        if (area >= 4) areas.push(area);
+      }
+      areas.sort((x, y) => y - x);
+      return { body: areas[0] ?? 0, detached: areas.slice(1), droplets, dpr: w / 208 };
+    });
   });
 }
 
@@ -302,13 +315,15 @@ test('real swipes separate visible liquid droplets, stay bounded and stop at res
   test.skip(info.project.name !== 'desktop', 'touch keeps the original static circle');
   test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await startClock(page);
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   const ball = page.locator('.homecmp__vs');
   await ball.scrollIntoViewIfNeeded();
   await expect(ball).toHaveAttribute('data-liquid', 'ready');
-  await page.waitForTimeout(1200);
+  await holdClock(page);
+  await page.clock.runFor(1200);
   const box = (await ball.boundingBox())!,
     cx = box.x + 44,
     cy = box.y + 44;
@@ -320,99 +335,88 @@ test('real swipes separate visible liquid droplets, stay bounded and stop at res
   await page.mouse.move(cx - 75, cy);
   for (let x = -65; x <= 65; x += 10) {
     await page.mouse.move(cx + x, cy);
-    await page.waitForTimeout(80);
+    await page.clock.runFor(80);
     await expect(ball).toHaveAttribute('data-droplets', '0');
     if (x === -45)
       await page.screenshot({ path: `${evidence}/motion-01-gentle.png`, clip });
   }
-  await expect(ball).toHaveAttribute('data-active', 'false', { timeout: 6000 });
+  await settle(page, ball);
   for (let x = -65; x <= 65; x += 20) {
     await page.mouse.move(cx + x, cy);
-    await page.waitForTimeout(45);
+    await page.clock.runFor(45);
   }
-  await expect(ball).toHaveAttribute('data-active', 'false', { timeout: 6000 });
-  const cpu = await page.context().newCDPSession(page);
-  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await settle(page, ball);
   await page.evaluate(() => {
-    const state = { draws: 0, intervals: [] as number[], last: 0, recording: true };
+    const state = {
+      draws: 0,
+      frames: [] as { image: ImageData; droplets: number }[],
+    };
     Object.assign(window, { dropletProbe: state });
-    const ctx = document
-      .querySelector<HTMLCanvasElement>('.homecmp__liquid')!
-      .getContext('2d')!;
+    const canvas = document.querySelector<HTMLCanvasElement>('.homecmp__liquid')!;
+    const owner = document.querySelector<HTMLElement>('.homecmp__vs')!;
+    const ctx = canvas.getContext('2d')!;
     const clear = ctx.clearRect.bind(ctx);
     ctx.clearRect = (...args) => {
       state.draws++;
+      const droplets = Number(owner.dataset.droplets);
+      if (droplets)
+        state.frames.push({
+          image: ctx.getImageData(0, 0, canvas.width, canvas.height),
+          droplets,
+        });
       clear(...args);
     };
-    const sample = (time: number) => {
-      if (state.last) state.intervals.push(time - state.last);
-      state.last = time;
-      if (state.recording) requestAnimationFrame(sample);
-    };
-    requestAnimationFrame(sample);
   });
   await page.mouse.move(cx - 150, cy);
-  await page.waitForTimeout(30);
+  await page.clock.runFor(30);
   await page.mouse.move(cx + 150, cy);
-  await expect
-    .poll(async () => Number(await ball.getAttribute('data-droplets')))
-    .toBeGreaterThan(0);
-  const samples = [];
   for (let frame = 0; frame < 4; frame++) {
-    await page.waitForTimeout(frame ? 50 : 25);
-    samples.push(await raster(page));
+    await page.clock.runFor(frame ? 50 : 25);
     await page.screenshot({ path: `${evidence}/motion-0${frame + 2}-fast.png`, clip });
   }
-  expect(
-    Math.max(...samples.map((sample) => sample.detached.length)),
-  ).toBeGreaterThanOrEqual(1);
   expect(
     await page
       .locator('.homecmp__vs-label, .homecmp__title, .homecmp__photo')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON())),
   ).toEqual(positions);
-  await expect(ball).toHaveAttribute('data-active', 'false', { timeout: 6000 });
+  await settle(page, ball);
+  const samples = await drawnFrames(page);
+  expect(Math.max(...samples.map((frame) => frame.droplets))).toBeGreaterThan(0);
+  expect(
+    Math.max(...samples.map((frame) => frame.detached.length)),
+  ).toBeGreaterThanOrEqual(1);
   await page.mouse.move(cx - 100, cy - 100);
-  await page.waitForTimeout(30);
+  await page.clock.runFor(30);
   await page.mouse.move(cx + 100, cy + 100);
-  await expect
-    .poll(async () => Number(await ball.getAttribute('data-droplets')))
-    .toBeGreaterThan(0);
-  await page.waitForTimeout(110);
-  expect((await raster(page)).detached.length).toBeGreaterThan(0);
+  await page.clock.runFor(110);
   await page.screenshot({ path: `${evidence}/motion-06-diagonal.png`, clip });
+  await settle(page, ball);
+  const diagonal = await drawnFrames(page);
+  expect(Math.max(...diagonal.map((frame) => frame.droplets))).toBeGreaterThan(0);
+  expect(
+    Math.max(...diagonal.map((frame) => frame.detached.length)),
+  ).toBeGreaterThanOrEqual(1);
   for (let swipe = 0; swipe < 8; swipe++) {
     await page.mouse.move(cx + (swipe % 2 ? 150 : -150), cy);
-    await page.waitForTimeout(55);
+    await page.clock.runFor(55);
     expect(Number(await ball.getAttribute('data-droplets'))).toBeLessThanOrEqual(16);
   }
   await page.mouse.move(cx + 300, cy + 200);
-  await expect(ball).toHaveAttribute('data-active', 'false', { timeout: 6000 });
+  await settle(page, ball);
   await expect(ball).toHaveAttribute('data-droplets', '0');
-  await page.screenshot({ path: `${evidence}/motion-07-recovered.png`, clip });
-  const performance = await page.evaluate(() => {
-    const state = (
-      window as unknown as {
-        dropletProbe: { draws: number; intervals: number[]; recording: boolean };
-      }
-    ).dropletProbe;
-    state.recording = false;
-    const sorted = state.intervals.sort((a, b) => a - b);
-    return {
-      draws: state.draws,
-      frames: sorted.length,
-      medianMs: sorted[Math.floor(sorted.length * 0.5)],
-      p95Ms: sorted[Math.floor(sorted.length * 0.95)],
-    };
-  });
-  await page.waitForTimeout(250);
+  // Every drawn frame of the eight rapid swipes stayed within the droplet limit.
   expect(
-    await page.evaluate(
+    Math.max(...(await drawnFrames(page)).map((frame) => frame.droplets)),
+  ).toBeLessThanOrEqual(16);
+  await page.screenshot({ path: `${evidence}/motion-07-recovered.png`, clip });
+  const draws = () =>
+    page.evaluate(
       () =>
         (window as unknown as { dropletProbe: { draws: number } }).dropletProbe.draws,
-    ),
-  ).toBe(performance.draws);
-  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    );
+  const atRest = await draws();
+  await page.clock.runFor(250);
+  expect(await draws()).toBe(atRest);
   await page.mouse.move(cx - 150, cy);
   await page.mouse.move(cx + 150, cy);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -425,6 +429,6 @@ test('real swipes separate visible liquid droplets, stay bounded and stop at res
   );
   writeFileSync(
     `${evidence}/motion-checks.json`,
-    JSON.stringify({ cpuThrottle: 4, samples, performance }, null, 2) + '\n',
+    JSON.stringify({ samples, draws: atRest }, null, 2) + '\n',
   );
 });

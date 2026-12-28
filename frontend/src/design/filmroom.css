@@ -217,7 +217,7 @@
 
 .fr-game__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 18px 28px;
   margin: 14px 0;
 }
@@ -228,7 +228,8 @@
   text-transform: uppercase;
   color: var(--chalk-3);
 }
-.fr-game__facts {
+.statgrid.fr-game__facts {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   margin-top: 14px;
 }
 .fr .fr-note {

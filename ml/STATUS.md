@@ -1,0 +1,13 @@
+M1–M5 complete. Frozen lock and predictions, model manifest, report, study and separate forecast ledgers under work/. Next command from root for a stable demo is .\ml\env\Scripts\python.exe ml/forecast.py replay 0022500001. See README.md for updated snapshots.
+
+## Pass 5B
+
+M1. Checked manifest digests, issued record and annual refits. Keep work/5b isolated.
+Plan before score or grade inspection. Fit rolling ridge totals and margins from 2021 onward, expanding out-of-season paired errors from 2022. Compare with prior league scoring at 2023 and 2024 origins by point MAE first, also margin/total MAE, central 80% coverage and width. 2025 is retrospective only. Check reconstructed standings in January and March. No 5A tuning. Injury comparison at 10am Eastern, paired date uncertainty. Prospective rule is latest genuine issue on matching tip revision at least 15 minutes before tip or earlier play evidence. No retrospective or hypothetical issues.
+M2. work/5b/input.json verified. 452 finals, 778 future games through April 11, 30 x 82, standings matched, full state and rotation equality.
+M3. b_score.py produced evaluation.json and annual score layers. Both development origins favour ridge. Original PHI@LAL probability exactly matched. 2025 retrospective team MAE 9.62.
+M4. b_sim.py locked all 91 postseason games including hosts. NYK reproduced. Small current run passed path invariants.
+M5. b_checks.py passed no-op, swap, streak, exact 5A inputs, small historical forecasts and bracket. 18 reports, 14 matched. Team default retained.
+M6. API replay transitioned 94f7eec1f48498b60114 to 25c3e04b0710afa93602 on port 5318 without restart. Duplicate unchanged, broken slot held through restart. Rehearsal stopped. M7 full run bb428c639370e9914631 passed, 10000 paths, 778 issues, 8.74 seconds wall.
+
+M7 verified. See PASS_5B_REPORT.md and PASS_5C_HANDOFF.md. Replay of path 1537 matched the published Cleveland title route. The full paired Jokić absence run gave −2.72 pp playoff change (0.196 pp paired SE). Warm season API median 3.19 ms. Live grading remains empty. After replacing a sandbox-private temporary directory with a byte-verified inherited-permission copy, the persistent listener on 127.0.0.1:5317 served the original revision under the local account. Producer now creates ordinary revision directories. Final isolated producer check 4b50522c8fcf04ffe523 deduplicated correctly. Pass 5A protocol, manifest hashes and both models verified. Persistent preview only, watcher off. Resume with Invoke-RestMethod http://127.0.0.1:5317/api/predictions/status. No frontend edits, staging or deployment.

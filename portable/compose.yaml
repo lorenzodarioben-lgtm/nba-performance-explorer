@@ -1,0 +1,40 @@
+name: nba-explorer
+services:
+  app:
+    image: nba-explorer:${RELEASE_TAG:-pass6a}
+    build:
+      context: ..
+      dockerfile: portable/Dockerfile
+    network_mode: host
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 25s
+    user: '10001:10001'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    volumes:
+      - type: bind
+        source: ${NBA_STATE:?Set absolute NBA_STATE directory}
+        target: /state
+        bind:
+          create_host_path: false
+    environment:
+      PORT: '${PORT:-5320}'
+      NBA_PUBLIC_ORIGIN: '${NBA_PUBLIC_ORIGIN:-}'
+    mem_limit: 3g
+    cpus: 1.8
+    pids_limit: 128
+    healthcheck:
+      test: ['CMD', 'python', 'portable/run.py', 'ready']
+      interval: 60s
+      timeout: 12s
+      start_period: 90s
+      retries: 3
+    logging:
+      driver: local
+      options:
+        max-size: '8m'
+        max-file: '3'

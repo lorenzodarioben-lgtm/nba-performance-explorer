@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   RecordedAnalyticsQuerySchema,
   RecordedAnalyticsResponseSchema,
@@ -139,21 +140,28 @@ export function RecordedAnalyticsPage() {
         <QueryFeedback pending={query.isPending} failed={query.isError} />
       )}
       <div className={styles.controls}>
-        {(['x', 'y'] as const).map((key) => (
-          <label key={key}>
-            {key === 'x' ? 'Recorded X metric' : 'Recorded Y metric'}
-            <select
-              value={
-                params.get(key) ?? (key === 'x' ? 'pointsPerGame' : 'reboundsPerGame')
-              }
-              onChange={(e) => update(key, e.target.value)}
-            >
-              {ArchiveRankingMetricSchema.options.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
-        ))}
+        {(['x', 'y'] as const).map((key) => {
+          const other =
+            params.get(key === 'x' ? 'y' : 'x') ??
+            (key === 'x' ? 'reboundsPerGame' : 'pointsPerGame');
+          return (
+            <label key={key}>
+              {key === 'x' ? 'Recorded X metric' : 'Recorded Y metric'}
+              <select
+                value={
+                  params.get(key) ?? (key === 'x' ? 'pointsPerGame' : 'reboundsPerGame')
+                }
+                onChange={(e) => update(key, e.target.value)}
+              >
+                {ArchiveRankingMetricSchema.options.map((m) => (
+                  <option key={m} value={m} disabled={m === other}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </label>
+          );
+        })}
         <label>
           Recorded analytics scope
           <select

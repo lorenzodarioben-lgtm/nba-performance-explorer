@@ -331,7 +331,7 @@ describe('scoreboard and game pages', () => {
     const top = screen.getByRole('region', { name: 'Top performances' });
     expect(within(top).getByRole('link', { name: 'Fixture Star' })).toHaveAttribute(
       'href',
-      '/players/1628369',
+      '/players/1628369?season=2026-27',
     );
     expect(top).toHaveTextContent('41');
     expect(

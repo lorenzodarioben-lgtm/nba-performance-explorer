@@ -13,8 +13,11 @@ import {
   type LeagueSeasonInfo,
   type LeagueStandingsResponse,
   type LeagueTeamRef,
+  LeaguePendingResponseSchema,
+  type LeaguePendingResponse,
 } from '@nba-performance-explorer/contracts';
 import { LeagueArchive, value } from './league-archive.js';
+import { disputeNote, disputeSummary, fieldNames } from './league-totals-check.js';
 import {
   LINE_FIELDS,
   type Line,
@@ -24,7 +27,7 @@ import {
 
 export class LeagueRequestError extends Error {
   constructor(
-    readonly status: 404 | 422,
+    readonly status: 404 | 422 | 503,
     readonly code: string,
     message: string,
   ) {
@@ -74,7 +77,11 @@ export function snapshotProvenance(
     servedAt: new Date().toISOString(),
     retrievedAt: retrievedAt(s),
     sourceUpdatedAt: null,
-    coverage: coverage.slice(0, 600),
+    coverage: (s.source.requests.some((r) => r.endpoint === 'basketballreference')
+      ? 'Includes Basketball Reference game logs reconciled to NBA.com team boxes. ' +
+        coverage
+      : coverage
+    ).slice(0, 600),
     warnings: warnings.map((w) => w.slice(0, 600)).slice(0, 20),
   };
 }
@@ -276,12 +283,31 @@ function qualificationText(o: {
 
 export function midrankPercentiles(values: number[]): number[] {
   const n = values.length;
-  return values.map((x) => {
-    const lower = values.filter((y) => y < x).length;
-    const equal = values.filter((y) => y === x).length;
-    return (100 * (lower + 0.5 * equal)) / n;
-  });
+  if (!n) return [];
+  const sorted = [...values].sort((a, b) => a - b);
+  const score = new Map<number, number>();
+  let i = 0;
+  while (i < n) {
+    let j = i + 1;
+    while (j < n && sorted[j] === sorted[i]) j++;
+    score.set(sorted[i]!, (100 * (i + 0.5 * (j - i))) / n);
+    i = j;
+  }
+  return values.map((x) => score.get(x)!);
 }
+
+/** The counts behind a percentage. */
+const PERCENT_FIELDS: Partial<Record<LeagueLeaderMetric, LineField[]>> = {
+  fieldGoalPercentage: ['fgm', 'fga'],
+  threePointPercentage: ['fg3m', 'fg3a'],
+  freeThrowPercentage: ['ftm', 'fta'],
+  trueShootingPercentage: ['pts', 'fga', 'fta'],
+  effectiveFieldGoalPercentage: ['fgm', 'fg3m', 'fga'],
+};
+
+/** Players of a season whose NBA.com totals are in dispute, by ID. */
+export const disputesOf = (sc: LeagueSeasonSummary['scopes'][LeagueScope]) =>
+  new Map((sc?.sourceTotalsCheck?.disputes ?? []).map((d) => [d.playerId, d]));
 
 export class LeagueService {
   constructor(readonly archive: LeagueArchive = new LeagueArchive()) {}
@@ -292,7 +318,9 @@ export class LeagueService {
     return {
       season,
       status: s.status,
-      notes: s.statusNotes.map((n) => n.slice(0, 400)),
+      notes: [...s.statusNotes, disputeSummary([...disputesOf(reg).values()])].flatMap(
+        (n) => (n ? [n.slice(0, 400)] : []),
+      ),
       teams: s.teams.length,
       regularSeasonGames: reg.gameCount,
       playoffGames: s.scopes.playoffs?.gameCount ?? 0,
@@ -428,6 +456,43 @@ export class LeagueService {
     });
   }
 
+  /** What the latest season still holds back, and the games it comes from. */
+  pending(): LeaguePendingResponse {
+    const season = this.archive.seasons.at(-1)!;
+    const s = this.archive.summary(season);
+    const reg = s.scopes['regular-season'];
+    const disputes = [...disputesOf(reg).values()];
+    const wanted = new Set(disputes.flatMap((d) => d.conflicts));
+    const games = new Map(
+      wanted.size
+        ? this.archive
+            .seasonGames(season)
+            .scopes['regular-season']!.games.filter((g) => wanted.has(g[0]))
+            .map((g) => [
+              g[0],
+              {
+                id: `nba:${g[0]}`,
+                date: g[1],
+                label: `${teamRef(s, g[3]).abbreviation} at ${teamRef(s, g[2]).abbreviation}`,
+              },
+            ])
+        : [],
+    );
+    return LeaguePendingResponseSchema.parse({
+      season,
+      throughDate: reg.lastDate,
+      summary: disputeSummary(disputes),
+      players: disputes.map((d) => ({
+        playerId: String(d.playerId),
+        name: d.name,
+        fields: d.held.map((f) => fieldNames([f])),
+        tableBehind: d.table,
+        note: disputeNote(d),
+        games: d.conflicts.flatMap((id) => games.get(id) ?? []),
+      })),
+    });
+  }
+
   /** Every qualified player ranked (no paging), with the population and the available modes. */
   rank(q: LeagueLeadersQuery) {
     const season = this.resolve(q.season, 'player');
@@ -459,6 +524,12 @@ export class LeagueService {
         `That team did not play in ${season}.`,
       );
     const possessions = new Map(sc.playerPossessions ?? []);
+    const disputes = disputesOf(sc);
+    const held: NonNullable<LeagueLeadersResponse['held']> = [];
+    const needs: LineField[] = [
+      ...(def.field ? [def.field] : (PERCENT_FIELDS[q.metric] ?? [])),
+      ...(q.mode === 'per-36' ? (['min'] as const) : []),
+    ];
     const modeReason = (mode: LeagueRateMode): string | null => {
       if (def.kind === 'percent')
         return mode === 'totals'
@@ -538,6 +609,20 @@ export class LeagueService {
       const teams = r.teams
         .sort((a, b) => a.first.localeCompare(b.first))
         .map((t) => t.id);
+      const dispute = disputes.get(playerId);
+      // NBA.com's possession count comes from the season table that is behind.
+      if (
+        dispute &&
+        ((q.mode === 'per-100' && dispute.table) ||
+          needs.some((f) => dispute.held.includes(f)))
+      ) {
+        held.push({
+          playerId: String(playerId),
+          name: this.name(s, playerId),
+          reason: disputeNote(dispute),
+        });
+        continue;
+      }
       let v: number;
       let inputs: { label: string; value: number }[] = [];
       if (def.kind === 'games') {
@@ -606,20 +691,33 @@ export class LeagueService {
           b.value - a.value ||
           this.name(s, a.playerId).localeCompare(this.name(s, b.playerId)),
       );
-    const rows = ranked.map((c) => ({
-      rank: ranked.findIndex((x) => x.value === c.value) + 1,
-      playerId: String(c.playerId),
-      name: this.name(s, c.playerId),
-      teams: c.teams.map((t) => teamRef(s, t)),
-      gamesPlayed: c.gp,
-      minutes: value(c.total, 'min'),
-      value: Math.round(c.value * 10000) / 10000,
-      inputs: c.inputs.map((x) => ({
-        label: x.label,
-        value: Math.round(x.value * 1000) / 1000,
-      })),
-      percentile: Math.round(c.percentile * 100) / 100,
-    }));
+    let lastVal: number | undefined;
+    let currentRank = 1;
+    const rows = ranked.map((c, idx) => {
+      if (lastVal !== c.value) {
+        currentRank = idx + 1;
+        lastVal = c.value;
+      }
+      return {
+        rank: currentRank,
+        playerId: String(c.playerId),
+        name: this.name(s, c.playerId),
+        teams: c.teams.map((t) => teamRef(s, t)),
+        gamesPlayed: c.gp,
+        minutes: disputes.get(c.playerId)?.held.includes('min')
+          ? null
+          : value(c.total, 'min'),
+        ...(disputes.has(c.playerId)
+          ? { note: disputeNote(disputes.get(c.playerId)!) }
+          : {}),
+        value: Math.round(c.value * 10000) / 10000,
+        inputs: c.inputs.map((x) => ({
+          label: x.label,
+          value: Math.round(x.value * 1000) / 1000,
+        })),
+        percentile: Math.round(c.percentile * 100) / 100,
+      };
+    });
     return {
       season,
       s,
@@ -632,6 +730,7 @@ export class LeagueService {
       counts,
       modes,
       rows,
+      held,
     };
   }
 
@@ -648,6 +747,7 @@ export class LeagueService {
       counts,
       modes,
       rows,
+      held,
     } = this.rank(q);
     const page = rows.slice((q.page - 1) * PAGE_SIZE, q.page * PAGE_SIZE);
     const modeText =
@@ -688,6 +788,7 @@ export class LeagueService {
       rows: page,
       total: rows.length,
       population: counts,
+      held,
       modes,
       provenance: snapshotProvenance(
         s,

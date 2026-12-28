@@ -2,19 +2,19 @@
 // first use; game files (every box line) are read lazily and kept in a small LRU cache so a long
 // running server never holds more than a few seasons of box lines in memory.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, openSync, readSync, closeSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import {
   LeagueIndexSchema,
   LeagueSeasonGamesSchema,
   LeagueSeasonSummarySchema,
-  LINE_FIELDS,
+  value,
   type LeagueIndex,
   type LeagueScope,
   type LeagueSeasonGames,
   type LeagueSeasonSummary,
   type Line,
-  type LineField,
+  type ScopeGames,
 } from './league-data.js';
 
 const GAMES_CACHE = 4;
@@ -34,13 +34,28 @@ export interface PlayerGameLine {
 
 export class LeagueArchive {
   readonly index: LeagueIndex;
-  private readonly summaries = new Map<string, LeagueSeasonSummary>();
-  private readonly games = new Map<string, LeagueSeasonGames>();
+  private readonly summaries: Map<string, LeagueSeasonSummary>;
+  private readonly games: Map<string, LeagueSeasonGames>;
 
-  constructor(private readonly dir: URL = new URL('./data/', import.meta.url)) {
+  constructor(
+    private readonly dir: URL = new URL('./data/', import.meta.url),
+    private readonly update?: LeagueArchive,
+    /** An archive over the same folder whose already parsed seasons are used again. */
+    parsed?: LeagueArchive,
+  ) {
+    const same = parsed?.dir.href === dir.href ? parsed : undefined;
+    this.summaries = same?.summaries ?? new Map<string, LeagueSeasonSummary>();
+    this.games = same?.games ?? new Map<string, LeagueSeasonGames>();
     this.index = LeagueIndexSchema.parse(
       JSON.parse(readFileSync(new URL('index.json', dir), 'utf8')),
     );
+    if (update) {
+      const latest = update.index.seasons.at(-1)!;
+      this.index.seasons = [
+        ...this.index.seasons.filter((e) => e.season !== latest.season),
+        latest,
+      ];
+    }
   }
 
   get seasons() {
@@ -62,6 +77,7 @@ export class LeagueArchive {
   }
 
   summary(season: string): LeagueSeasonSummary {
+    if (this.update?.has(season)) return this.update.summary(season);
     const hit = this.summaries.get(season);
     if (hit) return hit;
     const entry = this.index.seasons.find((s) => s.season === season);
@@ -73,7 +89,17 @@ export class LeagueArchive {
     return parsed;
   }
 
+  /** Reads every summary, letting other requests (health checks above all) run in between. */
+  async readSummaries() {
+    for (const season of this.seasons) {
+      if (this.summaries.has(season)) continue;
+      this.summary(season);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  }
+
   seasonGames(season: string): LeagueSeasonGames {
+    if (this.update?.has(season)) return this.update.seasonGames(season);
     const hit = this.games.get(season);
     if (hit) {
       this.games.delete(season);
@@ -91,12 +117,50 @@ export class LeagueArchive {
     return parsed;
   }
 
+  // Independent records let long careers load without scanning entire seasons.
+  private readonly ranges = new Map<string, Record<string, [number, number, string]>>();
+  playerSeason(season: string, playerId: number): PlayerSeasonSlice {
+    if (this.update?.has(season)) return this.update.playerSeason(season, playerId);
+    const entry = this.index.seasons.find((e) => e.season === season);
+    const file = new URL(`${season}.${entry?.gamesSha256}.players`, this.dir);
+    const offsets = new URL(file.href + '.json');
+    if (!this.ranges.has(season) && existsSync(offsets))
+      this.ranges.set(season, JSON.parse(readFileSync(offsets, 'utf8')));
+    const range = this.ranges.get(season)?.[String(playerId)];
+    if (range) {
+      const [start, size, digest] = range;
+      const bytes = Buffer.alloc(size);
+      const fd = openSync(file, 'r');
+      try {
+        if (
+          readSync(fd, bytes, 0, size, start) !== size ||
+          createHash('sha256').update(bytes).digest('hex') !== digest
+        )
+          throw Error('Invalid player season record');
+        return JSON.parse(gunzipSync(bytes).toString('utf8')) as PlayerSeasonSlice;
+      } finally {
+        closeSync(fd);
+      }
+    }
+    const scopes = this.seasonGames(season).scopes;
+    return {
+      reg: this.playerLines(season, 'regular-season', playerId),
+      po: this.playerLines(season, 'playoffs', playerId),
+      games: scopes['regular-season'].games,
+      postGames: scopes.playoffs?.games ?? [],
+    };
+  }
+
   /** Every player's box line in a season scope, with the game's date, opponent and result. */
-  playerLines(season: string, scope: LeagueScope): PlayerGameLine[] {
+  playerLines(season: string, scope: LeagueScope, playerId?: number): PlayerGameLine[] {
     const data = this.seasonGames(season).scopes[scope];
     if (!data) return [];
     const games = new Map(data.games.map((g) => [g[0], g]));
-    return data.playerLines.map((l) => {
+    const rows =
+      playerId === undefined
+        ? data.playerLines
+        : data.playerLines.filter((l) => l[1] === playerId);
+    return rows.map((l) => {
       const g = games.get(l[0])!;
       const home = g[2] === l[2];
       return {
@@ -132,5 +196,11 @@ export class LeagueArchive {
   }
 }
 
-export const value = (line: Line, field: LineField) =>
-  line[LINE_FIELDS.indexOf(field)] ?? null;
+export { value };
+
+export interface PlayerSeasonSlice {
+  reg: PlayerGameLine[];
+  po: PlayerGameLine[];
+  games: ScopeGames['games'];
+  postGames: ScopeGames['games'];
+}

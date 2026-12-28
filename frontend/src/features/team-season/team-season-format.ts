@@ -1,4 +1,9 @@
-import type { TeamSeasonGame } from '@nba-performance-explorer/contracts';
+export interface FocusableGame {
+  location: 'home' | 'away';
+  opponentConference: 'East' | 'West' | null;
+  margin: number | null;
+  restDays: number | null;
+}
 
 export type SeasonFocus =
   | 'all'
@@ -21,7 +26,7 @@ export const FOCUS_OPTIONS: readonly { value: SeasonFocus; label: string }[] = [
   { value: 'back-to-back', label: 'Back-to-back' },
 ];
 
-export function focusMatches(game: TeamSeasonGame, focus: SeasonFocus) {
+export function focusMatches(game: FocusableGame, focus: SeasonFocus) {
   switch (focus) {
     case 'all':
       return true;

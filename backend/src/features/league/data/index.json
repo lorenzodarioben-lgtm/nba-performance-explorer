@@ -1,91 +1,91 @@
 {
  "kind": "nba-stats-league-index",
  "version": 1,
- "builtAt": "2026-10-15T21:15:05.435Z",
+ "builtAt": "2026-12-23T11:25:10.353Z",
  "seasons": [
   {
    "season": "1983-84",
    "status": "partial",
-   "summarySha256": "d0913fb08fbfe9da63d1d19c33fab9bd2ad49fa859c07ddd86faa1abd32d39d0",
-   "gamesSha256": "2f72c8e304eec677c535d0fbb6df9e280b3696aba0c9df2f305a823ad5ddf7bc"
+   "summarySha256": "79e1887d699a8598e7990d9c260ee97d3419ee40e4a3b2d8042d014b670fe679",
+   "gamesSha256": "17f33f7342b2f6be92e192e48ffaf0c4cc2b33e5fdf428a0c83210d7cd0d4996"
   },
   {
    "season": "1984-85",
    "status": "partial",
-   "summarySha256": "8b129193587565bfb754ff1acaa7c8341df3813124225dee96e8b47ed76c3857",
-   "gamesSha256": "27836e2bd72ffbb21b6d81c6dacba44bee8ff675d4cf371a06f3f31909fc2bf7"
+   "summarySha256": "2932119dbf909b663fdd8874308075adfc0a1f87eea0c2f50a0898267d6b0976",
+   "gamesSha256": "8de3617aad6395958adf02d72c0c9b263428d3d86688a16b469101b9f9511d45"
   },
   {
    "season": "1985-86",
    "status": "partial",
-   "summarySha256": "3bc4ac15f4da206827779bae1dc037d48307ae67041077e8416b4a86eb4883ca",
-   "gamesSha256": "4afc5cd2e39ef571e34c65574f879b2290c6df6156dbcbd3d6c642a9fe96ca25"
+   "summarySha256": "bed1649107fae7e25940622b7382e010aadfd19fc75f4b00733d13784734cf4a",
+   "gamesSha256": "80bd4eb86820f3756ff62c969ade6e0575367fbaeefbab3432c2e8e99148592c"
   },
   {
    "season": "1986-87",
-   "status": "partial",
-   "summarySha256": "bc49ce64959e4dc726511c4baad44941d1d44dcb6115453dbf7b15f05a8dd46e",
-   "gamesSha256": "a9392fe733c1e02e33312b2c05565b1db781a00037a7420e479aaa23204c2238"
+   "status": "complete",
+   "summarySha256": "673bdc5927c0002958829126ae33a5ec955e97209459c92317f5a71954a60c8b",
+   "gamesSha256": "7ed06b0a9d972dbd246b801479002b62e96f06cd7885ec19944d22190976dbc1"
   },
   {
    "season": "1987-88",
    "status": "complete",
-   "summarySha256": "f88267d8a6785ed733e727eee93c49a55f70501fc591964ddfe4929dc71b0be4",
-   "gamesSha256": "77fe338ad741c5b02ab59ff236fec3ec6e6d7a94e32388b7114af24a80336852"
+   "summarySha256": "a29571a3ea49f37e8dadc3f26ada56f5c070ef36dd42b84e9619ab4252267020",
+   "gamesSha256": "cdbe527931a0a3260ba451aaea410d53d8b1004c7db340cd838df1949bc5d533"
   },
   {
    "season": "1988-89",
-   "status": "partial",
-   "summarySha256": "da85d425d5d71178a5f7959dcb7fc0aa5948d96b4d02b11984abe69ff16a26da",
-   "gamesSha256": "782870bb39bdb23eb1e7300dc0128591094bf64c4ac8171beb037471f4584a35"
+   "status": "complete",
+   "summarySha256": "689bee4cca4621daa603867130d38a3f1e060de907326eb72d7f9aa729011719",
+   "gamesSha256": "bb6ca4b7f6eac64009628a1bf9d143e2c10957baf5afe37c46ae40c9bc72157a"
   },
   {
    "season": "1989-90",
    "status": "complete",
-   "summarySha256": "532f8a575d54aa693ccc05aec28567f25d8a90f2e5c1cc29e9732f6a838fd41b",
-   "gamesSha256": "3ee0913c9a97877f8c1d226daacc64c63f5056453a61a190ba54ede2addcdf37"
+   "summarySha256": "1b170597bab84c20314d55a163465861fd6b1b2104682c02cb56bcf77f25f22a",
+   "gamesSha256": "cfb5458de235688f04d2492eb40b7d88b3d84811cfa5f45b295738b3cb36cb2f"
   },
   {
    "season": "1990-91",
-   "status": "partial",
-   "summarySha256": "ff8926ccffebab34d942c4edee4794093d222af57071f342f645e2eb92f59504",
-   "gamesSha256": "6c29c21cc5499cd7cdd13a35d9f0fd87364714befbd3142d93625bb5d8245204"
+   "status": "complete",
+   "summarySha256": "ee564d83a6298309a1931dcecd26fc6897e38a520c7d790d79ca60597b4fd2ae",
+   "gamesSha256": "a4d6fe8160c4c8024308c57e979a07b0740b407de332d6a85bd4a39e2c889580"
   },
   {
    "season": "1991-92",
-   "status": "partial",
-   "summarySha256": "4b12e762b7db3c496bd38239010f4e3679b8d23f1bbb749936843b536be9fb31",
-   "gamesSha256": "c8468070f92dd2f529abc54017a43d1907b945afb0d56850ebc56fcfbf92b34c"
+   "status": "complete",
+   "summarySha256": "2a04163c0bae652fcf3723974cf7c8d1f8199148cb0eaa21231b34295126433d",
+   "gamesSha256": "92de478f00461c1f86b7f40aabcbe1a5baec8712e7b5f1d133c973f2e874e4da"
   },
   {
    "season": "1992-93",
-   "status": "partial",
-   "summarySha256": "0354ae08bd73395c9cd36415cd455b0f62104ac309e0ad4fe83a06bc8259cd0f",
-   "gamesSha256": "8e88543e77c14ec88c8b80216ea2d837a1b650b61a2b01ed0d75f1200a3235d1"
+   "status": "complete",
+   "summarySha256": "2872d776694fa2003c152c85d72f062ef08a7b8fa150571cc9cc08ff277a3852",
+   "gamesSha256": "bd436637becffe3b393072eaebe7ee5713c9f9f37402005b62b7a069842401f7"
   },
   {
    "season": "1993-94",
-   "status": "partial",
-   "summarySha256": "2fdc6b72ec9b4b2b0160e5d47d46491c865ee4f275675488304fe8021f44642b",
-   "gamesSha256": "8c3cfad1a19aa481b575691e43ca0e7f60e77238e2f84e4336a983eb847594ef"
+   "status": "complete",
+   "summarySha256": "3eedf2b1dcaad25dfacbc11f865f0e89a02c4ce27d3811357c63476d66db758e",
+   "gamesSha256": "6e09496c7721f37a60041647913984af61172a05151edc979acfb4691a37f192"
   },
   {
    "season": "1994-95",
-   "status": "partial",
-   "summarySha256": "daf8623ff1d1db44e95094aa2604c2087b0738ac30f9e7f9ac33711b677f022a",
-   "gamesSha256": "12951f462ed0a57e9c562b94b022469ab1fe373c556c1f906afef5b739381865"
+   "status": "complete",
+   "summarySha256": "522c207102410f5cc9338e917cfe39c956d4524ca12e99a78b0f46da4c96e8d3",
+   "gamesSha256": "cfaf9405d07e43b633a5c748bf4b70fcb791e38df836d1f38a183afcd505d971"
   },
   {
    "season": "1995-96",
-   "status": "partial",
-   "summarySha256": "634e42bb089aa371b46a4a077954159bbe262c5448d99ee5efeae5efb8dd253d",
-   "gamesSha256": "8b8927660cb0e95c594993c98b50f4a4d24b7b21e8507e24459abd4696999ce3"
+   "status": "complete",
+   "summarySha256": "763215b668148f4287d676f759ee4b747c17dbfc3c8dcd50ad42f87fb60ea8d7",
+   "gamesSha256": "42b1820353a5917eca887f22074af3bb509fcaa9981780b0a1980aa309c18afa"
   },
   {
    "season": "1996-97",
    "status": "partial",
-   "summarySha256": "69dbe998ae594b6b2348d874b9c9809e0097e19052cfa4c737e8b64678cc111e",
-   "gamesSha256": "91065778458d74a537213ee24251e5e5b15f98fb9aacf33d67e740c32d6ed6d2"
+   "summarySha256": "193da25926d2087089fca41400b3538a1bfb1c21c4910f37f4cd018b2af5c89c",
+   "gamesSha256": "f837019309530b326634ae5ba887eb458887d408770f975911dd8566ef68a456"
   },
   {
    "season": "1997-98",
@@ -96,8 +96,8 @@
   {
    "season": "1998-99",
    "status": "partial",
-   "summarySha256": "dc0139646c5cb1f82f4e4ad1945924741b403b0bd3e11463abf8ad67644bf894",
-   "gamesSha256": "dbe7c7dc2c6f79451ed5aaadf99d2200c5ac3094f85e5d9b12e5f26d3973aed3"
+   "summarySha256": "ecf2b9e20f25fc4d49012795f551945d2656f06a430f2de685b6a8a4ffa2d44d",
+   "gamesSha256": "acf74413605a770cb55e972a33e801bb95ad0c514ca1d4e7d17cefc415cc86ac"
   },
   {
    "season": "1999-00",
@@ -260,6 +260,12 @@
    "status": "complete",
    "summarySha256": "68c04053f4477c118924f11b9d7a76096a576039f14e0dfb093026e819fb57d8",
    "gamesSha256": "08748a34763ccb6838aedde05a5939bde7055f744bc39296170ecb497e359466"
+  },
+  {
+   "season": "2026-27",
+   "status": "complete",
+   "summarySha256": "b4f62fb7f939b7acdc4e9d3d5110358e695b0dac8f3705a5de5ee71418684c20",
+   "gamesSha256": "d0c6b36237edec4c153bac3853ba70e9802eb6792efe2f44e2f1e253287f2d85"
   }
  ]
 }

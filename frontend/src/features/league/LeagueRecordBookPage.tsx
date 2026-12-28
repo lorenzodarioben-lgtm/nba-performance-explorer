@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { PlayerAvatar } from '../../ui/PlayerAvatar';
 import {
   LeagueRecordsQuerySchema,
@@ -10,7 +11,7 @@ import { ResearchShell, ResearchTable } from '../research/ResearchShell';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import styles from '../research/research.module.css';
 import { LineChart } from '../../charts/LineChart';
-import { fetchLeague, seasonDisplay } from './league-api';
+import { fetchLeague, seasonDisplay, seasonSoFar } from './league-api';
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
 
 const CATEGORIES: [LeagueRecordCategory, string][] = [
@@ -204,7 +205,7 @@ export function LeagueRecordBookPage() {
                     </th>
                     <td>
                       <Link to={leaderLink(r.season, q)}>
-                        {seasonDisplay(r.season)}
+                        {r.game ? seasonDisplay(r.season) : seasonSoFar(r.season)}
                       </Link>
                     </td>
                     <td>{r.teams.map((t) => t.abbreviation).join(' / ')}</td>
@@ -260,7 +261,7 @@ export function LeagueRecordBookPage() {
               <tbody>
                 {data.progression.map((p, i) => (
                   <tr key={`${p.playerId}-${p.game?.id ?? p.season}-${i}`}>
-                    <td>{p.game?.date ?? seasonDisplay(p.season)}</td>
+                    <td>{p.game?.date ?? seasonSoFar(p.season)}</td>
                     <td>{fmt(p.value)}</td>
                     <th scope="row">
                       <Link to={`/players/${p.playerId}`} className="withface">

@@ -69,3 +69,14 @@ e2e/.artifacts/
 
 # Owner-supplied raw image staging folder: read by scripts/assets, never committed
 /NBA_ASSETS/
+
+# Local captures, editor state and reproducible Worker output
+/.claude/
+/scorefast/.wrangler/
+/scorefast/public/
+/scorefast/built/
+/scorefast/games_date_*.json
+/scorefast/calendar_month_*.json
+/calendarcheck.cjs
+/daycheck.cjs
+/scorefast/wrangler.release.jsonc

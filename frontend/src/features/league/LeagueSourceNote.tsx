@@ -4,9 +4,9 @@ import { LoadingLine, Notice } from '../../ui/DataState';
 import { LeagueApiError } from './league-api';
 
 const MODE_TEXT: Record<LeagueProvenance['mode'], string> = {
-  'committed-snapshot': 'Archived NBA.com data shipped with the app',
+  'committed-snapshot': 'Archived NBA.com data',
   live: 'Fetched from NBA.com for this request',
-  cached: 'NBA.com response reused from this server’s short cache',
+  cached: 'NBA.com response saved by this server',
 };
 
 /** Source, freshness and coverage for any league response. */
@@ -45,9 +45,12 @@ export function LeagueSourceNote({ provenance }: { provenance: LeagueProvenance 
 export function LeagueFeedback({
   pending,
   error,
+  onRetry,
 }: {
   pending: boolean;
   error: unknown;
+  /** Offered when the source, not the request, was at fault. */
+  onRetry?: () => void;
 }) {
   if (pending) return <LoadingLine>Loading the league archive…</LoadingLine>;
   if (!error) return null;
@@ -57,6 +60,13 @@ export function LeagueFeedback({
         ? error.message
         : 'The league archive could not answer this request.'}{' '}
       No substitute statistics are shown.
+      {onRetry && !(error instanceof LeagueApiError && error.status < 500) ? (
+        <p>
+          <button type="button" className="btn btn--sm" onClick={onRetry}>
+            Try again
+          </button>
+        </p>
+      ) : null}
     </Notice>
   );
 }

@@ -8,6 +8,10 @@ const localChromium = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const executablePath =
   process.env.PW_CHROMIUM_PATH ??
   (existsSync(localChromium) ? localChromium : undefined);
+// E2E_BASE_URL points the suite at a server that is already running, such as a production build
+// on a free port. Without it the suite starts, or reuses, the development servers.
+const external = process.env.E2E_BASE_URL;
+const baseURL = external ?? 'http://localhost:5173';
 
 export default defineConfig({
   testDir: '.',
@@ -18,7 +22,7 @@ export default defineConfig({
   workers: 2,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL,
     reducedMotion: 'reduce',
     launchOptions: executablePath ? { executablePath } : {},
   },
@@ -36,11 +40,15 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'npm run dev',
-    cwd: '..',
-    url: 'http://localhost:5173',
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  ...(external
+    ? {}
+    : {
+        webServer: {
+          command: 'npm run dev',
+          cwd: '..',
+          url: baseURL,
+          reuseExistingServer: true,
+          timeout: 120_000,
+        },
+      }),
 });

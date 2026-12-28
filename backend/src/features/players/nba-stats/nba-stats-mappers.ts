@@ -232,6 +232,14 @@ const AVAILABLE_SEASONS_RESULT_SET = 'AvailableSeasons';
 const AVAILABLE_SEASONS_COLUMNS = ['SEASON_ID'] as const;
 
 export function mapPlayerProfile(body: unknown): PlayerProfile | null {
+  // For an ID it does not know, NBA.com answers 200 with an empty object.
+  if (
+    typeof body === 'object' &&
+    body !== null &&
+    !Array.isArray(body) &&
+    !Object.keys(body).length
+  )
+    return null;
   selectResultSet(body, AVAILABLE_SEASONS_RESULT_SET, AVAILABLE_SEASONS_COLUMNS);
   const table = selectResultSet(body, PROFILE_RESULT_SET, PROFILE_COLUMNS);
 

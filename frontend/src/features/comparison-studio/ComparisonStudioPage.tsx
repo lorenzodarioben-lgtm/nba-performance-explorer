@@ -1,14 +1,14 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { PlayerAvatar } from '../../ui/PlayerAvatar';
 import { z } from 'zod';
 import {
   RecordedDirectorySchema,
   RecordedPlayerComparisonResponseSchema,
   ResearchPlayerIdSchema,
-  ShotDirectorySchema,
   type RecordedPlayerComparisonResponse,
 } from '@nba-performance-explorer/contracts';
 
@@ -21,6 +21,7 @@ import {
 } from '../research/ResearchShell';
 import { SavedViews } from '../my-nba/SavedViews';
 import { downloadShotFile } from '../shot-archive/shot-export';
+import { useShotDirectory } from '../shot-archive/ShotChartCard';
 import {
   chartSvgExport,
   comparisonStudioCsv,
@@ -260,14 +261,7 @@ function Result({
   updating: boolean;
 }) {
   const board = useRef<HTMLDivElement>(null);
-  const shots = useQuery({
-    queryKey: ['research', 'shots', 'directory'],
-    queryFn: ({ signal }) =>
-      fetchResearch('/api/shots/directory', signal, ShotDirectorySchema.parse),
-    staleTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const shots = useShotDirectory('2023-24', 'regular-season');
   const inShots = data.players.filter((p) =>
     shots.data?.players.some((s) => s.id === p.playerId),
   );
@@ -425,12 +419,12 @@ function Result({
           ) : null}
           {inShots.length >= 2 ? (
             <Link
-              to={`/lab/shots?players=${inShots
+              to={`/lab/shots?season=2023-24&scope=regular-season&players=${inShots
                 .slice(0, 2)
                 .map((p) => p.playerId)
                 .join(',')}`}
             >
-              Their 2018 playoff shots
+              Their 2023–24 shot charts
             </Link>
           ) : null}
         </p>

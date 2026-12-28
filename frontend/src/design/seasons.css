@@ -49,6 +49,51 @@
   max-width: 14rem;
   margin: 12px 0 16px;
 }
+/* A figure still being verified: said in place, in the amber the app uses for open questions. */
+.pending-note,
+.fr .pending-note {
+  margin: 12px 0 18px;
+  padding: 0;
+  border: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--chalk-2);
+}
+p.pending-note {
+  max-width: 76ch;
+}
+.pending-note :is(strong, summary) {
+  color: var(--amber);
+}
+.pending-note a {
+  color: var(--chalk);
+  text-decoration: underline;
+  text-decoration-color: var(--red-hi);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.fr .pending-note summary {
+  width: fit-content;
+  min-height: 32px;
+  font-size: 14.5px;
+}
+.fr .pending-note ul {
+  columns: 2 320px;
+  column-gap: 40px;
+  margin: 8px 0 0;
+}
+.pending-note li {
+  break-inside: avoid;
+}
+.pending-cell {
+  font-size: 13px;
+  color: var(--amber);
+}
+.cov-status {
+  /* This page has no section bar, and the section's own top padding clears the mast. */
+  scroll-margin-top: calc(var(--mast-h) - 48px);
+  outline: none;
+}
 .fr .team-note {
   color: var(--chalk-3);
   font-size: 14px;
@@ -93,7 +138,7 @@
 .fr .link-button {
   color: var(--chalk);
   text-decoration: underline;
-  text-decoration-color: var(--red);
+  text-decoration-color: var(--red-hi);
   text-underline-offset: 3px;
   cursor: pointer;
 }
@@ -152,6 +197,7 @@
   background: var(--chalk);
   color: var(--night);
 }
+.fr .game-calendar__day[aria-pressed='true'] b,
 .fr .game-calendar__day[aria-pressed='true'] small {
   color: var(--night);
 }
@@ -175,33 +221,84 @@
 }
 
 /* Game page: highs, box scores and play-by-play. */
-.fr .gamehero__teams {
+.matchup {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
+  margin-top: 20px;
 }
-.fr .gamehero__abbr {
-  display: block;
-  font: 800 2.5rem/0.9 var(--display);
+.matchup__side {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  color: var(--chalk);
 }
-.fr .gamehero__name {
-  display: block;
+.matchup__side + .matchup__side {
+  border-left: 1px solid var(--line-2);
+}
+.matchup__side {
+  padding-right: clamp(14px, 3vw, 36px);
+}
+.matchup__side--home {
+  flex-direction: row-reverse;
+  padding: 0 0 0 clamp(14px, 3vw, 36px);
+  text-align: right;
+}
+.matchup__id {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.matchup__abbr {
+  font: 800 clamp(2.25rem, 4.5vw, 3.5rem) / 0.85 var(--display);
+}
+.fr .matchup__name {
+  justify-self: start;
   color: var(--chalk-2);
 }
-.fr .gamehero__label {
-  display: block;
+.fr .matchup__side--home .matchup__name {
+  justify-self: end;
+}
+.matchup__label {
   font: 500 11px/1.4 var(--mono);
-  color: var(--chalk-3);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.fr .gamehero__score {
-  display: block;
-  font: 800 3rem/1 var(--display);
   color: var(--chalk-3);
 }
-.fr .gamehero__side.is-won .gamehero__score {
-  color: var(--chalk);
+.matchup__score {
+  font: 800 clamp(3rem, 7vw, 5.5rem) / 0.85 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.matchup__side.is-lost .matchup__abbr,
+.matchup__side.is-lost .matchup__score {
+  color: var(--chalk-3);
+}
+.matchup__live {
+  color: var(--red-hi);
+}
+@media (max-width: 700px) {
+  .matchup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matchup__side,
+  .matchup__side--home {
+    flex-direction: row;
+    gap: 14px;
+    padding: 12px 0;
+    text-align: left;
+  }
+  .matchup__side + .matchup__side {
+    border-top: 1px solid var(--line-2);
+    border-left: 0;
+  }
+  .fr .matchup__side--home .matchup__name {
+    justify-self: start;
+  }
+  .matchup__side .tlogo {
+    width: 48px;
+    height: 48px;
+  }
 }
 .fr .game-highs {
   display: grid;

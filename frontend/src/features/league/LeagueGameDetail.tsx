@@ -1,3 +1,5 @@
+import { useFinalRefresh } from './use-final-refresh';
+import { gameRefresh } from './game-refresh';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
@@ -8,6 +10,7 @@ import {
   type LeaguePlayByPlayResponse,
   type LeaguePlayEvent,
 } from '@nba-performance-explorer/contracts';
+import { GameShots } from '../shot-archive/GameShots';
 import { ResearchTable } from '../research/ResearchShell';
 import { Slate } from '../../ui/Slate';
 import { TeamLogo } from '../../ui/TeamLogo';
@@ -15,7 +18,11 @@ import { seasonOfDate } from '../teams/teamLogos';
 import { LineChart } from '../../charts/LineChart';
 import { fetchLeague } from './league-api';
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
+import { GamePending } from './PendingFigures';
 import { longDate, statusLine } from './game-format';
+import { GameNow, OnTheFloor, PregameRecord } from '../current/GameNow';
+import { localDay } from '../current/current-format';
+import { TipCountdown } from '../current/TipCountdown';
 
 const periodLabel = (p: number) => (p <= 4 ? `Q${p}` : p === 5 ? 'OT' : `${p - 4}OT`);
 const TAPES = [{ code: 'NBA.com', source: 'Box score', variant: 'archive' as const }];
@@ -42,18 +49,28 @@ export function LeagueGameDetail({
       ),
     retry: false,
     staleTime: 20_000,
-    refetchInterval: (q) => (q.state.data?.game.status === 'live' ? 30_000 : false),
-    refetchOnWindowFocus: false,
+    refetchInterval: (q) =>
+      q.state.data ? gameRefresh([q.state.data.game]) : q.state.error ? false : 60_000,
+    refetchOnWindowFocus: true,
   });
   const data = detail.data;
+  useFinalRefresh(data ? [data.game] : []);
   const played = data && (data.game.status === 'final' || data.game.status === 'live');
   return (
     <>
-      <LeagueFeedback pending={detail.isPending} error={detail.error} />
+      <LeagueFeedback
+        pending={detail.isPending}
+        error={detail.error}
+        onRetry={() => void detail.refetch()}
+      />
       {data ? (
         <>
           {withHero ? <Hero data={data} /> : null}
-          {data.notes.length ? (
+          {data.game.status === 'live' && data.box ? (
+            <OnTheFloor box={data.box} />
+          ) : null}
+          {data.game.status === 'scheduled' ? <GameNow gameId={data.game.id} /> : null}
+          {data.notes.length && data.game.status !== 'scheduled' ? (
             <ul className="league-unavailable">
               {data.notes.map((note) => (
                 <li key={note}>{note}</li>
@@ -63,9 +80,24 @@ export function LeagueGameDetail({
           {data.lineScore ? <LineScoreTable data={data} /> : null}
           {data.highs.length ? <Highs data={data} /> : null}
           {data.box ? <BoxScores data={data} /> : null}
+          {played && data.game.type !== 'preseason' ? (
+            <PregameRecord gameId={data.game.id} />
+          ) : null}
+          {played &&
+          data.game.date >= FIRST_PLAY_BY_PLAY &&
+          !data.game.id.startsWith('nba:003') ? (
+            <GameShots game={data.game} season={seasonOfDate(data.game.date)} />
+          ) : null}
           <LeagueSourceNote provenance={data.provenance} />
           {played ? (
-            <PlayByPlay gameId={gameId} live={data.game.status === 'live'} />
+            data.game.date < FIRST_PLAY_BY_PLAY ? (
+              <p className="team-note">
+                NBA.com publishes no play-by-play or shot locations for games before the
+                1996–97 season.
+              </p>
+            ) : (
+              <PlayByPlay gameId={gameId} live={data.game.status === 'live'} />
+            )
           ) : null}
         </>
       ) : null}
@@ -73,39 +105,49 @@ export function LeagueGameDetail({
   );
 }
 
+/** NBA.com's event data starts with the 1996–97 season. */
+const FIRST_PLAY_BY_PLAY = '1996-07-01';
+
 function Hero({ data }: { data: LeagueGameDetailResponse }) {
   const g = data.game;
   const season = seasonOfDate(g.date);
-  const side = (s: typeof g.home, label: string) => (
+  const top = Math.max(g.home.score ?? 0, g.away.score ?? 0);
+  const tip = g.status === 'scheduled' ? g.startTimeUtc : null;
+  const side = (s: typeof g.home, label: string, home: boolean) => (
     <div
-      className={`gamehero__side ${g.status === 'final' && s.score !== null && s.score === Math.max(g.home.score ?? 0, g.away.score ?? 0) ? 'is-won' : ''}`}
+      className={`matchup__side ${home ? 'matchup__side--home' : ''} ${g.status === 'final' && s.score !== null && s.score < top ? 'is-lost' : ''}`}
     >
-      <TeamLogo team={s.team} season={season} size={64} fallback="blank" priority />
-      <span className="gamehero__abbr">{s.team.abbreviation}</span>
-      <Link to={`/teams/${s.team.id}`} className="gamehero__name">
-        {s.team.name}
-      </Link>
-      <span className="gamehero__label">
-        {label}
-        {s.record ? ` · ${s.record}` : ''}
-      </span>
-      <span className="gamehero__score">{s.score ?? '—'}</span>
+      <TeamLogo team={s.team} season={season} size={64} priority />
+      <div className="matchup__id">
+        <span className="matchup__abbr">{s.team.abbreviation}</span>
+        <Link to={`/teams/${s.team.id}?season=${season}`} className="matchup__name">
+          {s.team.name}
+        </Link>
+        <span className="matchup__label">
+          {label}
+          {s.record ? ` · ${s.record}` : ''}
+        </span>
+      </div>
+      {tip ? null : <span className="matchup__score num">{s.score ?? '—'}</span>}
     </div>
   );
   return (
     <section className="gamehero" aria-label="Game summary">
       <div className="gamehero__meta">
-        <span>{statusLine(g)}</span>
-        <span>{longDate(g.date)}</span>
+        <span className={g.status === 'live' ? 'matchup__live' : undefined}>
+          {tip ? 'Scheduled' : statusLine(g)}
+        </span>
+        <span>{tip ? localDay(tip) : longDate(g.date)}</span>
         {g.label ? <span>{g.label}</span> : null}
         {g.neutralSite ? <span>Neutral site</span> : null}
         {data.venue?.arena ? (
           <span>{[data.venue.arena, data.venue.city].filter(Boolean).join(', ')}</span>
         ) : null}
       </div>
-      <div className="gamehero__teams">
-        {side(g.away, 'Away')}
-        {side(g.home, g.neutralSite ? 'Designated home' : 'Home')}
+      <div className={`matchup ${tip ? 'matchup--tip' : ''}`}>
+        {side(g.away, 'Away', false)}
+        {tip ? <TipCountdown at={tip} /> : null}
+        {side(g.home, g.neutralSite ? 'Designated home' : 'Home', true)}
       </div>
       {g.note ? <p className="team-note">{g.note}</p> : null}
       {data.venue?.attendance || data.venue?.officials.length ? (
@@ -127,7 +169,13 @@ function LineScoreTable({ data }: { data: LeagueGameDetailResponse }) {
   return (
     <ResearchTable label="Line score">
       <table>
-        <caption>Points by period, from NBA.com’s box score</caption>
+        <caption>
+          {ls.source === 'archive'
+            ? 'Points by period, from the archived NBA.com game summary'
+            : ls.source === 'plays'
+              ? 'Points by period, added up from the archived play-by-play'
+              : 'Points by period, from NBA.com’s box score'}
+        </caption>
         <thead>
           <tr>
             <th scope="col">Team</th>
@@ -165,6 +213,7 @@ function LineScoreTable({ data }: { data: LeagueGameDetailResponse }) {
 }
 
 function Highs({ data }: { data: LeagueGameDetailResponse }) {
+  const season = seasonOfDate(data.game.date);
   return (
     <section className="pmod" aria-labelledby="game-highs">
       <Slate id="game-highs" title="Game highs" tapes={TAPES} />
@@ -175,7 +224,8 @@ function Highs({ data }: { data: LeagueGameDetailResponse }) {
             {h.players.map((p, i) => (
               <span key={p.playerId}>
                 {i ? ', ' : ''}
-                <Link to={`/players/${p.playerId}`}>{p.name}</Link> ({p.team})
+                <Link to={`/players/${p.playerId}?season=${season}`}>{p.name}</Link> (
+                {p.team})
               </span>
             ))}
           </li>
@@ -187,6 +237,7 @@ function Highs({ data }: { data: LeagueGameDetailResponse }) {
 
 function BoxScores({ data }: { data: LeagueGameDetailResponse }) {
   const box = data.box!;
+  const season = seasonOfDate(data.game.date);
   return (
     <section className="pmod" aria-labelledby="box-scores">
       <Slate
@@ -197,6 +248,7 @@ function BoxScores({ data }: { data: LeagueGameDetailResponse }) {
           box.source === 'archive' ? 'Archived NBA.com box lines' : 'NBA.com box score',
         ]}
       />
+      <GamePending gameId={data.game.id} />
       {box.teams
         .slice()
         .sort((a, b) => Number(a.home) - Number(b.home))
@@ -232,9 +284,9 @@ function BoxScores({ data }: { data: LeagueGameDetailResponse }) {
                 <table>
                   <caption>
                     {played.length} players{' '}
-                    {box.source === 'archive'
-                      ? '(starters not recorded in the archive)'
-                      : '(★ starter)'}
+                    {played.some((p) => p.starter)
+                      ? '(★ starter)'
+                      : '(starters not published for this game)'}
                   </caption>
                   <thead>
                     <tr>
@@ -272,7 +324,9 @@ function BoxScores({ data }: { data: LeagueGameDetailResponse }) {
                       .map((p) => (
                         <tr key={p.playerId}>
                           <th scope="row">
-                            <Link to={`/players/${p.playerId}`}>{p.name}</Link>
+                            <Link to={`/players/${p.playerId}?season=${season}`}>
+                              {p.name}
+                            </Link>
                             {p.starter ? ' ★' : ''}
                             {p.position ? <small> {p.position}</small> : null}
                           </th>
@@ -377,7 +431,7 @@ const TYPE_FILTERS: [string, string, (e: LeaguePlayEvent) => boolean][] = [
 
 function PlayByPlay({ gameId, live }: { gameId: string; live: boolean }) {
   const query = useQuery({
-    queryKey: ['league', 'pbp', gameId],
+    queryKey: ['league', 'pbp', gameId, live],
     queryFn: ({ signal }) =>
       fetchLeague(
         `/api/league/games/${encodeURIComponent(gameId)}/play-by-play`,
@@ -387,7 +441,7 @@ function PlayByPlay({ gameId, live }: { gameId: string; live: boolean }) {
     retry: false,
     staleTime: live ? 20_000 : 60 * 60_000,
     refetchInterval: live ? 30_000 : false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
   return (
     <section className="pmod" aria-labelledby="play-by-play">

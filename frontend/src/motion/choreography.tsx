@@ -338,7 +338,7 @@ export function RouteEntrance({
       className={className}
       initial={allowed ? { opacity: 0, y: 10 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={transitions.filmSlow}
+      transition={transitions.film}
     >
       {children}
     </motion.div>

@@ -1,12 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { z } from 'zod';
 import {
   CanonicalTeamIdSchema,
   GameDateSchema,
+  LeagueSeasonLabelSchema,
+  LeagueStandingsRaceResponseSchema,
   RecordedStandingsRaceResponseSchema,
+  type LeagueStandingsRaceResponse,
   type RecordedStandingsRaceResponse,
 } from '@nba-performance-explorer/contracts';
 
@@ -14,6 +18,14 @@ import { fetchResearch } from '../research/api';
 import { QueryFeedback, ResearchShell, SourceNote } from '../research/ResearchShell';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { calendarLabel } from '../league/Scoreboard';
+import {
+  fetchLeague,
+  newestFirst,
+  seasonDisplay,
+  useLeagueSeasons,
+} from '../league/league-api';
+import { LeagueFeedback, LeagueSourceNote } from '../league/LeagueSourceNote';
+import { postseasonFormat } from '../league/postseason-format';
 import { useSeen } from '../../motion/choreography';
 import { useMotionAllowed } from '../../motion/MotionPreference';
 import { easings, springs } from '../../motion/tokens';
@@ -25,12 +37,15 @@ import {
   raceSeries,
   standingsAt,
   type RaceRow,
+  type RaceTeam,
   type RaceView,
 } from './race-standings';
 import { signed } from './team-season-format';
 
 const StateSchema = z
   .object({
+    season: LeagueSeasonLabelSchema.optional(),
+    source: z.enum(['recorded']).optional(),
     conference: z.enum(['East', 'West']).optional(),
     team: CanonicalTeamIdSchema.optional(),
     date: GameDateSchema.optional(),
@@ -38,18 +53,55 @@ const StateSchema = z
   })
   .strict();
 
-// 2023–24 postseason format (a league rule, not a source field): 1–6 direct, 7–10 play-in.
-const PLAYOFF_CUT = 6;
-const PLAY_IN_CUT = 10;
 const STEP_MS = 110;
+
+interface NormalizedRaceData {
+  season: string;
+  conference: 'East' | 'West';
+  dates: readonly string[];
+  teams: readonly RaceTeam[];
+  reconciledGames: number;
+  quarantinedGameIds: readonly string[];
+  playoffCut: number;
+  playInCut: number | null;
+  formatLabel: string;
+  publishedAgreement: { teams: number; agreeing: number } | null;
+  leagueData?: LeagueStandingsRaceResponse;
+  recordedData?: RecordedStandingsRaceResponse;
+}
 
 export function StandingsRacePage() {
   const [params, setParams] = useSearchParams();
   const state = StateSchema.safeParse(Object.fromEntries(params));
   const valid =
     state.success && [...params.keys()].every((k) => params.getAll(k).length === 1);
-  const conference = (valid && state.data.conference) || 'East';
-  const query = useQuery({
+  const isRecorded = valid && state.data.source === 'recorded';
+  const requestedSeason = valid ? state.data.season : undefined;
+
+  const seasons = useLeagueSeasons();
+  const leagueQuery = useQuery({
+    // Both conferences come together, so a link naming only a team can open on its own side.
+    queryKey: ['league', 'standings-race', requestedSeason ?? 'latest'],
+    queryFn: ({ signal }) =>
+      fetchLeague(
+        `/api/league/standings-race${requestedSeason ? `?season=${requestedSeason}` : ''}`,
+        signal,
+        LeagueStandingsRaceResponseSchema.parse,
+      ),
+    enabled: valid && !isRecorded,
+    retry: false,
+    staleTime: 60 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+
+  const team = valid ? state.data.team : undefined;
+  const conference: 'East' | 'West' =
+    (valid && state.data.conference) ||
+    (!isRecorded &&
+      leagueQuery.data?.teams.find((t) => t.team.id === team)?.conference) ||
+    'East';
+
+  const recordedQuery = useQuery({
     queryKey: ['research', 'recorded-standings-race', conference],
     queryFn: ({ signal }) =>
       fetchResearch(
@@ -57,11 +109,12 @@ export function StandingsRacePage() {
         signal,
         RecordedStandingsRaceResponseSchema.parse,
       ),
-    enabled: valid,
+    enabled: valid && isRecorded,
     retry: false,
     staleTime: 60 * 60_000,
     refetchOnWindowFocus: false,
   });
+
   const update = (patch: Record<string, string | null>, replace = false) => {
     const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(patch)) {
@@ -70,39 +123,109 @@ export function StandingsRacePage() {
     }
     setParams(next, { replace });
   };
+
+  const normalized: NormalizedRaceData | null = useMemo(() => {
+    if (!valid) return null;
+    if (
+      isRecorded &&
+      recordedQuery.data &&
+      recordedQuery.data.conference === conference
+    ) {
+      const d = recordedQuery.data;
+      const fmt = postseasonFormat(d.season);
+      return {
+        season: d.season,
+        conference,
+        dates: d.dates,
+        teams: d.teams,
+        reconciledGames: d.reconciledGames,
+        quarantinedGameIds: d.quarantinedGameIds,
+        playoffCut: fmt.playoffCut,
+        playInCut: fmt.playInCut,
+        formatLabel: fmt.label,
+        publishedAgreement: null,
+        recordedData: d,
+      };
+    }
+    if (!isRecorded && leagueQuery.data) {
+      const d = leagueQuery.data;
+      return {
+        season: d.season,
+        conference,
+        dates: d.dates,
+        teams: d.teams.filter((t) => t.conference === conference),
+        reconciledGames: d.reconciledGames,
+        quarantinedGameIds: d.quarantinedGameIds,
+        playoffCut: d.postseasonFormat.playoffCut,
+        playInCut: d.postseasonFormat.playInCut,
+        formatLabel: d.postseasonFormat.label,
+        publishedAgreement: d.publishedAgreement,
+        leagueData: d,
+      };
+    }
+    return null;
+  }, [valid, isRecorded, recordedQuery.data, leagueQuery.data, conference]);
+
+  const activeSeason = normalized?.season ?? requestedSeason ?? '2023-24';
+
   return (
     <ResearchShell
       title="The standings race"
       lede={
         <p>
-          Replay the 2023–24 regular season one date at a time: each team&apos;s
-          observed record, counted only from final scores both team pages agree on, with
-          the ladder reordering as the season unfolds.
+          Replay any archived NBA regular season one date at a time: each team&apos;s
+          observed record, reconstructed strictly from eligible completed games on or
+          before the selected date, with the conference ladder reordering as the season
+          unfolds.
         </p>
       }
     >
       <nav className="intel-links" aria-label="Related standings">
-        <Link to="/standings">Published final standings</Link>
-        <Link to="/standings/recorded">Team rankings</Link>
+        <Link to={`/standings?season=${activeSeason}`}>
+          {seasonDisplay(activeSeason)} standings
+        </Link>
+        <Link to={`/games/bracket?season=${activeSeason}`}>
+          {seasonDisplay(activeSeason)} playoff bracket
+        </Link>
+        {isRecorded ? (
+          <Link to="/standings/race?season=2023-24">Switch to the NBA.com archive</Link>
+        ) : (
+          <Link to="/standings/race?source=recorded">
+            Recorded 2023–24 Wikipedia study
+          </Link>
+        )}
       </nav>
       {!valid ? (
         <p role="alert">
           Invalid race view. <Link to="/standings/race">Reset the race</Link>.
         </p>
+      ) : isRecorded ? (
+        <QueryFeedback
+          pending={recordedQuery.isPending}
+          failed={recordedQuery.isError}
+        />
       ) : (
-        <QueryFeedback pending={query.isPending} failed={query.isError} />
+        <LeagueFeedback pending={leagueQuery.isPending} error={leagueQuery.error} />
       )}
-      {valid && query.data && query.data.conference === conference ? (
+      {valid && normalized ? (
         <Race
-          data={query.data}
+          key={`${isRecorded ? 'rec' : 'nba'}-${normalized.season}-${conference}`}
+          data={normalized}
+          seasons={seasons.data?.seasons.map((s) => s.season) ?? []}
+          isRecorded={isRecorded}
           conference={conference}
           team={state.data.team ?? null}
           date={state.data.date ?? null}
           view={state.data.view ?? 'above'}
-          onView={(value) => update({ view: value === 'above' ? null : value }, true)}
-          onConference={(value) =>
-            update({ conference: value === 'East' ? null : value, team: null })
+          onSeason={(nextSeason) =>
+            update({
+              season: nextSeason,
+              source: null,
+              date: null,
+            })
           }
+          onView={(value) => update({ view: value === 'above' ? null : value }, false)}
+          onConference={(value) => update({ conference: value, team: null })}
           onTeam={(value) => update({ team: value }, true)}
           onDate={(value) => update({ date: value }, true)}
           sharePath={`/standings/race${params.size ? `?${params}` : ''}`}
@@ -114,35 +237,50 @@ export function StandingsRacePage() {
 
 function Race({
   data,
+  seasons,
+  isRecorded,
   conference,
   team,
   date,
   view,
+  onSeason,
   onView,
   onConference,
   onTeam,
   onDate,
   sharePath,
 }: {
-  data: RecordedStandingsRaceResponse;
+  data: NormalizedRaceData;
+  seasons: readonly string[];
+  isRecorded: boolean;
   conference: 'East' | 'West';
   team: string | null;
   date: string | null;
   view: RaceView;
+  onSeason: (season: string) => void;
   onView: (value: RaceView) => void;
   onConference: (value: 'East' | 'West') => void;
   onTeam: (value: string | null) => void;
   onDate: (value: string | null) => void;
   sharePath: string;
 }) {
-  const last = data.dates.length - 1;
+  const last = Math.max(0, data.dates.length - 1);
   const fromUrl = date ? dateIndex(data.dates, date) : last;
-  const [index, setIndex] = useState(fromUrl < 0 ? 0 : fromUrl);
+  const resolvedUrlIndex = fromUrl < 0 ? 0 : Math.min(fromUrl, last);
+  const [index, setIndex] = useState(resolvedUrlIndex);
+  const [prevUrlIndex, setPrevUrlIndex] = useState(resolvedUrlIndex);
   const [playing, setPlaying] = useState(false);
   const allowed = useMotionAllowed();
   const sliderId = useId();
+  const seasonSelectId = useId();
 
-  // The URL follows the scrubber only when the reader stops (pausing or releasing it).
+  // Keep scrubber in sync when Back/Forward changes the URL `date` parameter.
+  if (prevUrlIndex !== resolvedUrlIndex) {
+    setPrevUrlIndex(resolvedUrlIndex);
+    setPlaying(false);
+    setIndex(resolvedUrlIndex);
+  }
+
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
@@ -156,18 +294,46 @@ function Race({
     }, STEP_MS);
     return () => window.clearInterval(timer);
   }, [playing, last]);
+
+  const commitDate = (nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(nextIndex, last));
+    const targetDate = clamped === last ? null : (data.dates[clamped] ?? null);
+    if (targetDate !== date) onDate(targetDate);
+  };
+
   useEffect(() => {
-    if (!playing) onDate(index === last ? null : data.dates[index]!);
-    // onDate is a fresh closure each render; the scrub position is what matters.
+    if (!playing) commitDate(index);
+    // Sync URL once playback pauses or finishes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, index]);
+  }, [playing]);
 
   const rows = useMemo(() => standingsAt(data.teams, index), [data.teams, index]);
   const highlighted = team && data.teams.some((t) => t.team.id === team) ? team : null;
-  const currentDate = data.dates[index]!;
+  const currentDate = data.dates[index] ?? data.dates[last] ?? '';
+  const orderedSeasons = useMemo(
+    () => newestFirst(seasons.map((s) => ({ season: s }))).map((s) => s.season),
+    [seasons],
+  );
+
   return (
     <>
       <div className="pmod__controls race-controls">
+        {!isRecorded && orderedSeasons.length > 0 ? (
+          <label htmlFor={seasonSelectId} className="field-label">
+            Season
+            <select
+              id={seasonSelectId}
+              value={data.season}
+              onChange={(e) => onSeason(e.target.value)}
+            >
+              {orderedSeasons.map((s) => (
+                <option key={s} value={s}>
+                  {seasonDisplay(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <Segmented
           label="Conference"
           options={[
@@ -208,14 +374,16 @@ function Race({
             min={0}
             max={last}
             value={index}
-            aria-valuetext={calendarLabel(currentDate)}
+            aria-valuetext={currentDate ? calendarLabel(currentDate) : ''}
             onChange={(e) => {
+              const next = Number(e.target.value);
               setPlaying(false);
-              setIndex(Number(e.target.value));
+              setIndex(next);
+              commitDate(next);
             }}
           />
           <output className="race-scrub__date" htmlFor={sliderId}>
-            {calendarLabel(currentDate)}
+            {currentDate ? calendarLabel(currentDate) : '—'}
           </output>
         </div>
       </div>
@@ -231,8 +399,12 @@ function Race({
         />
         <RaceLadder
           rows={rows}
+          season={data.season}
+          isRecorded={isRecorded}
           conference={conference}
           date={currentDate}
+          playoffCut={data.playoffCut}
+          playInCut={data.playInCut}
           highlighted={highlighted}
           onTeam={onTeam}
           allowed={allowed}
@@ -241,36 +413,53 @@ function Race({
 
       <p className="lchart__note">
         {view === 'above'
-          ? 'Lines plot wins minus losses after each date with a verified game.'
+          ? 'Lines plot wins minus losses after each date with a completed game.'
           : view === 'gb'
             ? 'Lines plot games behind the observed leader on each date; the leader sits on the top line.'
-            : 'Lines plot ladder position on each date; the solid rules mark 6th and 10th, the 2023–24 playoff and play-in cut-offs.'}{' '}
-        Order uses observed win percentage, then wins; there are no official
-        tiebreakers, and games behind is computed from the observed records. A dagger
-        marks a team with quarantined games already on its schedule, which are not
-        counted.
+            : data.playInCut
+              ? `Lines plot ladder position on each date; the solid rules mark ${data.playoffCut}th and ${data.playInCut}th (${data.formatLabel}).`
+              : `Lines plot ladder position on each date; the solid rule marks ${data.playoffCut}th (${data.formatLabel}).`}{' '}
+        Derived order uses observed win percentage, then wins, then name — distinct from
+        official NBA tie-break procedures.
+        {data.publishedAgreement
+          ? ` End-of-season W–L verified against NBA.com published standings for ${data.publishedAgreement.agreeing} of ${data.publishedAgreement.teams} teams.`
+          : ''}{' '}
+        A dagger marks a team with quarantined (canceled or unverified) games on its
+        schedule, which are not counted.
       </p>
       <SaveResearchButton
         kind="analysis"
-        label={`${conference} standings race${highlighted ? ` · ${rows.find((r) => r.team.id === highlighted)?.team.abbreviation ?? ''}` : ''}`}
+        label={`${seasonDisplay(data.season)} ${conference} standings race${highlighted ? ` · ${rows.find((r) => r.team.id === highlighted)?.team.abbreviation ?? ''}` : ''}`}
         path={sharePath}
       />
-      <SourceNote provenance={data.provenance} />
-      <p>
-        Adapted from the recorded 2023–24 team pages on Wikipedia (
-        {data.attributions.length} revisions, CC BY-SA 4.0), {data.reconciledGames}{' '}
-        source-agreed finals; {data.quarantinedGameIds.length} game IDs quarantined
-        league-wide. Conference alignment from{' '}
-        <a href={data.conferenceSource.url} target="_blank" rel="noreferrer">
-          {data.conferenceSource.title}, revision {data.conferenceSource.revision}
-        </a>
-        .
-      </p>
+      {data.leagueData ? (
+        <LeagueSourceNote provenance={data.leagueData.provenance} />
+      ) : data.recordedData ? (
+        <>
+          <SourceNote provenance={data.recordedData.provenance} />
+          <p>
+            Adapted from the recorded 2023–24 team pages on Wikipedia (
+            {data.recordedData.attributions.length} revisions, CC BY-SA 4.0),{' '}
+            {data.recordedData.reconciledGames} source-agreed finals;{' '}
+            {data.recordedData.quarantinedGameIds.length} game IDs quarantined
+            league-wide. Conference alignment from{' '}
+            <a
+              href={data.recordedData.conferenceSource.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {data.recordedData.conferenceSource.title}, revision{' '}
+              {data.recordedData.conferenceSource.revision}
+            </a>
+            .
+          </p>
+        </>
+      ) : null}
     </>
   );
 }
 
-const PAD = { top: 16, right: 44, bottom: 28, left: 40 };
+const PAD = { top: 16, right: 68, bottom: 28, left: 40 };
 
 function RaceChart({
   data,
@@ -280,7 +469,7 @@ function RaceChart({
   onTeam,
   animate,
 }: {
-  data: RecordedStandingsRaceResponse;
+  data: NormalizedRaceData;
   index: number;
   view: RaceView;
   highlighted: string | null;
@@ -296,7 +485,6 @@ function RaceChart({
     return data.teams.map((t) => ({ team: t.team, values: values.get(t.team.id)! }));
   }, [data.teams, data.dates.length, view]);
   const all = series.flatMap((s) => s.values);
-  // Above .500 rises upwards; games behind and rank put the leader at the top.
   const inverted = view !== 'above';
   const lo = view === 'above' ? Math.min(-5, ...all) : view === 'rank' ? 1 : 0;
   const hi =
@@ -309,9 +497,15 @@ function RaceChart({
     [lo, hi],
     inverted ? [PAD.top, PAD.top + plotH] : [PAD.top + plotH, PAD.top],
   );
+  const rankTicks = [
+    1,
+    data.playoffCut,
+    ...(data.playInCut ? [data.playInCut] : []),
+    data.teams.length,
+  ];
   const ticks =
     view === 'rank'
-      ? [1, 6, 10, data.teams.length].filter((t, i, a) => t <= hi && a.indexOf(t) === i)
+      ? rankTicks.filter((t, i, a) => t <= hi && a.indexOf(t) === i)
       : niceTicks(lo, hi, 5);
   const fmt = (v: number) =>
     view === 'above'
@@ -322,7 +516,6 @@ function RaceChart({
           : v.toFixed(1)
         : `#${v}`;
   const focus = hover ?? highlighted;
-  // One label per month, skipping a month whose first date would crowd the previous label.
   const months: { i: number; d: string }[] = [];
   data.dates.forEach((d, i) => {
     const previous = months.at(-1);
@@ -345,7 +538,7 @@ function RaceChart({
           width={width}
           height={height}
           role="img"
-          aria-label={`Wins minus losses for ${count} dates; the ladder beside it lists the standings on the chosen date.`}
+          aria-label={`${seasonDisplay(data.season)} ${data.conference} conference race across ${count} dates; the ladder beside it lists the standings on the chosen date.`}
           className="lchart__svg"
         >
           {ticks.map((tick) => (
@@ -353,7 +546,8 @@ function RaceChart({
               <line
                 className={
                   (view === 'above' && tick === 0) ||
-                  (view === 'rank' && (tick === 6 || tick === 10))
+                  (view === 'rank' &&
+                    (tick === data.playoffCut || tick === data.playInCut))
                     ? 'racechart__zero'
                     : 'ch-grid'
                 }
@@ -395,8 +589,6 @@ function RaceChart({
                 onPointerLeave={() => setHover(null)}
                 onClick={() => onTeam(team.id === highlighted ? null : team.id)}
               >
-                {/* One element for the life of the chart: the draw-in runs once, scrubbing
-                    only changes its path data. */}
                 <motion.path
                   d={d}
                   className="racechart__line"
@@ -431,15 +623,23 @@ function RaceChart({
 
 function RaceLadder({
   rows,
+  season,
+  isRecorded,
   conference,
   date,
+  playoffCut,
+  playInCut,
   highlighted,
   onTeam,
   allowed,
 }: {
   rows: readonly RaceRow[];
+  season: string;
+  isRecorded: boolean;
   conference: string;
   date: string;
+  playoffCut: number;
+  playInCut: number | null;
   highlighted: string | null;
   onTeam: (team: string | null) => void;
   allowed: boolean;
@@ -447,19 +647,19 @@ function RaceLadder({
   return (
     <section
       className="ladder raceladder"
-      aria-label={`${conference}ern Conference on ${calendarLabel(date)}`}
+      aria-label={`${conference}ern Conference on ${date ? calendarLabel(date) : seasonDisplay(season)}`}
     >
       <h2 className="ladder__title">
         {conference}
-        <span>Through {calendarLabel(date)}</span>
+        <span>Through {date ? calendarLabel(date) : '—'}</span>
       </h2>
       <ol className="ladder__rows">
-        {rows.map((row) => (
+        {rows.map((row, place) => (
           <motion.li
             key={row.team.id}
             layout={allowed ? 'position' : false}
             transition={springs.data}
-            className={`ladder__row raceladder__row ${row.rank === PLAYOFF_CUT ? 'is-cut-playoff' : row.rank === PLAY_IN_CUT ? 'is-cut-playin' : ''} ${row.team.id === highlighted ? 'is-picked' : ''}`}
+            className={`ladder__row raceladder__row ${place + 1 === playoffCut ? 'is-cut-playoff' : place + 1 === playInCut ? 'is-cut-playin' : ''} ${row.team.id === highlighted ? 'is-picked' : ''}`}
           >
             <span className="ladder__rank">{row.rank}</span>
             <button
@@ -481,9 +681,13 @@ function RaceLadder({
               {row.gamesBehind === 0 ? '—' : row.gamesBehind.toFixed(1)}
             </span>
             <Link
-              to={`/teams/${row.team.id}/season`}
+              to={
+                isRecorded
+                  ? `/teams/${row.team.id}/season?source=recorded`
+                  : `/teams/${row.team.id}/season?season=${season}`
+              }
               className="raceladder__go"
-              aria-label={`${row.team.name} season`}
+              aria-label={`${row.team.name} ${seasonDisplay(season)} season`}
             >
               →
             </Link>
@@ -491,9 +695,13 @@ function RaceLadder({
         ))}
       </ol>
       <p className="ladder__key">
-        <span className="ladder__key-playoff">Top 6</span>
-        <span className="ladder__key-playin">7–10</span>
-        <span>Observed records · GB from observed records</span>
+        <span className="ladder__key-playoff">Top {playoffCut}</span>
+        {playInCut ? (
+          <span className="ladder__key-playin">
+            {playoffCut + 1}–{playInCut}
+          </span>
+        ) : null}
+        <span>Derived order · GB from observed records</span>
       </p>
     </section>
   );

@@ -59,6 +59,7 @@ describe('champions from the archived Finals', () => {
 
 describe('award winners agreed by two sources', () => {
   it('lists each award with its real winners, including ties', () => {
+    expect(winners('sixth-man', '1988-89')).toEqual(['698 Eddie Johnson']);
     expect(winners('mvp', '2022-23')).toEqual(['203954 Joel Embiid']);
     expect(winners('clutch', '2022-23')).toEqual(["1628368 De'Aaron Fox"]);
     expect(winners('roy', '1994-95').sort()).toEqual([

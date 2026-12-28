@@ -1,5 +1,8 @@
 import { motion } from 'motion/react';
-import type { TeamSeasonSplit } from '@nba-performance-explorer/contracts';
+import type {
+  LeagueTeamSeasonResponse,
+  TeamSeasonSplit,
+} from '@nba-performance-explorer/contracts';
 
 import { useSeen } from '../../motion/choreography';
 import { useMotionAllowed } from '../../motion/MotionPreference';
@@ -7,7 +10,9 @@ import { easings } from '../../motion/tokens';
 import { Slate } from '../../ui/Slate';
 import { percent, signed } from './team-season-format';
 
-const GROUPS: readonly { id: TeamSeasonSplit['group']; label: string }[] = [
+type SplitRow = TeamSeasonSplit | LeagueTeamSeasonResponse['splits'][number];
+
+const GROUPS: readonly { id: SplitRow['group']; label: string }[] = [
   { id: 'overall', label: 'Season' },
   { id: 'venue', label: 'Venue' },
   { id: 'opponent', label: 'Opponent' },
@@ -24,7 +29,7 @@ export function SplitBoard({
   splits,
   chronologyKnown,
 }: {
-  splits: readonly TeamSeasonSplit[];
+  splits: readonly SplitRow[];
   chronologyKnown: boolean;
 }) {
   const allowed = useMotionAllowed();
@@ -38,7 +43,13 @@ export function SplitBoard({
         tapes={[{ code: 'FROM AGREED FINALS', variant: 'derived' }]}
         meta={['Verified games only', 'Under 5 games: small sample']}
       />
-      <div ref={ref} className="splitboard">
+      <div
+        ref={ref}
+        className="splitboard"
+        role="group"
+        aria-label="Season splits table"
+        tabIndex={0}
+      >
         <table>
           <caption className="sr-only">
             Win-loss record, win percentage, points and margin per game for each split.

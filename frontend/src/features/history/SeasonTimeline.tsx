@@ -1,4 +1,5 @@
 import type { HistoryResponse } from '@nba-performance-explorer/contracts';
+import { seasonOver } from '../league/league-api';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
 
@@ -100,7 +101,7 @@ export function SeasonTimeline({
             </button>
           </div>
           <p className="timeline__note">
-            Open a season to examine its recorded champion statements.
+            Open a season to see its champion and where that is recorded.
           </p>
         </div>
         <ol
@@ -108,20 +109,20 @@ export function SeasonTimeline({
           style={{ '--chapter-rows': Math.ceil(records.length / 2) } as CSSProperties}
         >
           {records.map((season) => {
-            const champion = season.winners.map((w) => w.label ?? w.id).join(' / ');
+            const champion = championName(season);
             return (
               <li key={season.id}>
                 <Link
                   to={`/history/${season.season}`}
                   className={`timeline__cell ${current === season.season ? 'is-on' : ''} ${champion ? '' : 'is-empty'}`}
-                  aria-label={`${season.season} season: ${champion || 'champion unavailable in source'}`}
+                  aria-label={`${season.season} season: ${champion || noChampion(season.season).toLowerCase()}`}
                   aria-current={current === season.season ? 'page' : undefined}
                 >
                   <span className="timeline__year">
                     {season.season.replace('-', '–')}
                   </span>
                   <span className="timeline__champ">
-                    {champion || 'Champion unavailable'}
+                    {champion || noChampion(season.season)}
                   </span>
                   <Icon name="arrowUpRight" size={17} />
                 </Link>
@@ -133,6 +134,15 @@ export function SeasonTimeline({
     </div>
   );
 }
+
+/** The champion Wikidata states, or the one the archived Finals decided. */
+export const championName = (season: Season) =>
+  season.winners.map((w) => w.label ?? w.id).join(' / ') ||
+  (season.archiveChampion?.name ?? '');
+
+/** Why a season has no champion: its Finals are still to come, or no source names one. */
+export const noChampion = (season: string, now = new Date()) =>
+  seasonOver(season, now) ? 'Champion unavailable' : 'Not decided yet';
 
 /** A season page opener: the season in giant type and its champion statements. */
 export function SeasonHero({ season }: { season: Season }) {
@@ -149,13 +159,13 @@ export function SeasonHero({ season }: { season: Season }) {
         {season.season.replace('-', '–')}
       </motion.span>
       <div className="seasonhero__champ">
-        <span className="t-eyebrow">Champion statement</span>
-        <b>
-          {season.winners.length
-            ? season.winners.map((w) => w.label ?? w.id).join(' / ')
-            : 'Unavailable in source'}
-        </b>
-        <span className="t-meta">Wikidata · CC0 · labels may use modern names</span>
+        <span className="t-eyebrow">Champion</span>
+        <b>{championName(season) || noChampion(season.season)}</b>
+        <span className="t-meta">
+          {season.archiveChampion
+            ? 'NBA.com · from the archived Finals results'
+            : 'Wikidata · CC0 · labels may use modern names'}
+        </span>
       </div>
     </section>
   );

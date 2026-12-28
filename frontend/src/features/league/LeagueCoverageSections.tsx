@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { useIsFetching, useQuery } from '@tanstack/react-query';
+import { Link, useLocation } from 'react-router';
 import { LeagueStatusResponseSchema } from '@nba-performance-explorer/contracts';
 import { ResearchTable } from '../research/ResearchShell';
 import { Slate } from '../../ui/Slate';
@@ -10,6 +11,8 @@ import {
   useLeagueSeasons,
 } from './league-api';
 import { LeagueFeedback } from './LeagueSourceNote';
+import { longDate } from './game-format';
+import { PendingList, usePendingFigures } from './PendingFigures';
 
 const STATE_TEXT = {
   archived: 'Archived with the app',
@@ -31,9 +34,47 @@ export function LeagueCoverageSections() {
     refetchOnWindowFocus: false,
   });
   const seasons = useLeagueSeasons();
+  const pending = usePendingFigures().data;
+  // A game page's "Sources" link leads here, below tables that take a moment to arrive. The
+  // section keeps its place at the top until everything on the page has loaded and settled.
+  const section = useRef<HTMLElement>(null);
+  const { hash, key } = useLocation();
+  const wanted = hash === '#cov-status';
+  const loading = useIsFetching() > 0;
+  const holding = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const target = section.current;
+    if (!wanted || !target || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => target.scrollIntoView());
+    // The reader's own scrolling always wins.
+    const own = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const stop = () => {
+      watch.disconnect();
+      own.forEach((e) => window.removeEventListener(e, stop));
+    };
+    own.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    watch.observe(document.body);
+    // After the page heading has taken focus, so the keyboard continues from here.
+    const frame = requestAnimationFrame(() => target.focus({ preventScroll: true }));
+    holding.current = stop;
+    return () => {
+      cancelAnimationFrame(frame);
+      stop();
+    };
+  }, [wanted, key]);
+  useEffect(() => {
+    if (!wanted || loading) return;
+    const timer = window.setTimeout(() => holding.current?.(), 1500);
+    return () => window.clearTimeout(timer);
+  }, [wanted, loading, key]);
   return (
     <>
-      <section className="pmod" aria-labelledby="cov-status">
+      <section
+        ref={section}
+        tabIndex={-1}
+        className="pmod cov-status"
+        aria-labelledby="cov-status"
+      >
         <Slate
           id="cov-status"
           title="Source status now"
@@ -45,6 +86,16 @@ export function LeagueCoverageSections() {
           answer is older than that, unavailable means the latest request failed.
           Opening this page asks NBA.com’s schedule and scoreboard once.
         </p>
+        {pending ? (
+          <p>
+            <strong>
+              {seasonDisplay(pending.season)} results and box scores run through{' '}
+              {longDate(pending.throughDate)}.
+            </strong>{' '}
+            {pending.summary ?? 'Nothing in them is held back.'}
+          </p>
+        ) : null}
+        {pending ? <PendingList data={pending} /> : null}
         <LeagueFeedback pending={status.isPending} error={status.error} />
         {status.data ? (
           <ResearchTable label="Source status">

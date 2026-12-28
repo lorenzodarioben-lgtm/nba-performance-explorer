@@ -33,6 +33,29 @@ interface SourceTape {
 
 const SOURCES: readonly SourceTape[] = [
   {
+    key: 'league-archive',
+    tape: { code: 'NBA.com', source: 'Archive since 1983–84', variant: 'archive' },
+    name: 'NBA.com league archive (1983–84 to 2026–27)',
+    licence: 'NBA.com Stats & CDN · archived locally and refreshed automatically',
+    covers: [
+      'Regular-season and playoff game results, box scores, standings and leaders for every season since 1983–84',
+      'Standings races, playoff brackets, Series Film Room, team seasons, eras, record book and honours',
+      'Current-season scoreboard, live game states, play-by-play (1996–97 on) and lineups (1996–97 on)',
+    ],
+    gaps: [
+      'Play-by-play and five-man lineups start in 1996–97; NBA.com’s own lineup ratings start in 2007–08',
+      'Incomplete historical box-score seasons are flagged honestly and excluded from player leaderboards',
+    ],
+    usedIn: [
+      { to: '/games', label: 'Scoreboard' },
+      { to: '/standings', label: 'Standings' },
+      { to: '/standings/race', label: 'Standings race' },
+      { to: '/games/bracket', label: 'Playoff bracket' },
+      { to: '/leaders', label: 'Leaders' },
+      { to: '/history/record-book', label: 'Record book' },
+    ],
+  },
+  {
     key: 'nba',
     tape: { code: 'NBA.com', source: 'Queried', variant: 'queried' },
     name: 'NBA.com, on request',
@@ -43,8 +66,8 @@ const SOURCES: readonly SourceTape[] = [
       'Game logs with points, rebounds and assists',
     ],
     gaps: [
-      'Fetched when you open a page; not a live feed',
-      'No standings, shot locations or play-by-play from this tape',
+      'Fetched when you open a page; requires network access to NBA.com',
+      'No court shot-location coordinates from this tape',
     ],
     usedIn: [
       { to: '/players', label: 'Players' },
@@ -91,16 +114,17 @@ const SOURCES: readonly SourceTape[] = [
   },
   {
     key: 'shots',
-    tape: { code: '18 PO', source: 'Kaggle · CC0', variant: 'partial' },
-    name: '2018 playoff shots',
-    licence: 'CC0 · Boon P, version 1',
+    tape: { code: 'NBA.com', source: 'Shots', variant: 'archive' },
+    name: 'Shots since 1996–97',
+    licence:
+      'NBA Stats records collected by shufinskiy/nba_data; the 2018 playoffs also come from Boon P (CC0)',
     covers: [
-      'Field-goal events with court coordinates reconciled to the basket',
-      'Source shot zones, players and teams as recorded',
+      'Every regular-season, playoff and play-in attempt since 1996–97',
+      'NBA.com’s own zones, players and teams, checked against each box score',
     ],
     gaps: [
-      'Playoffs only; coverage ends June 3, before the playoffs finished',
-      'Not a full-season or league-average sample',
+      'Older layups, dunks and tips often have no measured spot',
+      'NBA.com has no shot locations before 1996–97',
     ],
     usedIn: [
       { to: '/lab/shots', label: 'Shot Studio' },
@@ -144,11 +168,11 @@ const LEGEND: readonly { variant: TapeVariant; tape: TapeSpec }[] = [
 ];
 
 const NOT_ON_TAPE = [
-  'Live or current-season scores, standings, schedules and rosters',
-  'Official possession-based lineups, on/off ratings and play-by-play',
-  'League-wide percentiles or rankings from an official player population',
-  'Full player box scores for archived games',
-  'Shot locations outside the partial 2018 playoffs',
+  'Injury reports or medical reasons for absence (only schedule-based games missed)',
+  'Play-by-play events or lineup splits before 1996–97',
+  'Shot locations before 1996–97',
+  'Player-tracking, defender-distance or shot-clock feeds',
+  'Single all-time cross-era player rankings beyond league-relative seasonal indices',
 ] as const;
 
 // Reader-facing names and destinations for the capability IDs the service reports. An ID the
@@ -172,7 +196,7 @@ const CAPABILITY: Readonly<Record<string, { name: string; to?: string }>> = {
   'raw-shooting-efficiency': { name: 'Raw shooting totals' },
   'local-research': { name: 'Saved on this device', to: '/my-nba' },
   'games-standings-leaders': { name: 'Games, standings and leaders', to: '/games' },
-  'shots-lineups-history': { name: 'Shot events', to: '/lab/shots' },
+  'shots-lineups-history': { name: 'Shot charts', to: '/lab/shots' },
   'league-analytics': { name: 'League-wide analytics' },
 };
 
@@ -322,9 +346,10 @@ export function ExplorerPage() {
         />
         <Reveal delay={0.35} className="landing__lede">
           <p>
-            Every number in the explorer is cut from a named source. This is the full
-            list: what each tape covers, what it leaves out, and what the data service
-            reports about itself right now. Nothing here is a live feed.
+            Every number in the explorer is cut from a named source: an NBA.com archive
+            (1983–84 through 2026–27), live NBA.com current-season feeds when reachable,
+            and committed specialist studies. This page lists what each tape covers,
+            what it leaves out, and what the data service reports right now.
           </p>
         </Reveal>
         <Reveal delay={0.45} className="landing__search">
@@ -344,7 +369,7 @@ export function ExplorerPage() {
             The tapes
           </h2>
           <p className="t-meta">
-            Six sources, each credited where it is used.{' '}
+            Seven sources, each credited where it is used.{' '}
             <Link to="/explore/coverage">Counts, fields and retrieval dates →</Link>
           </p>
         </div>

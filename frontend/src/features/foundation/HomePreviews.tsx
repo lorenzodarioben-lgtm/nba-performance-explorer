@@ -1,8 +1,10 @@
 import {
-  ArchiveGamesResponseSchema,
-  ArchiveLeagueResponseSchema,
-  ShotResponseSchema,
+  LeagueGameDetailResponseSchema,
+  LeagueHonoursResponseSchema,
+  LeagueStandingsResponseSchema,
 } from '@nba-performance-explorer/contracts';
+import { marksOf } from '../shot-archive/ShotCourt';
+import { studioPath, useShots } from '../shot-archive/ShotChartCard';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -12,18 +14,20 @@ import { BasketballCourt } from '../../charts/BasketballCourt';
 import { Reveal } from '../../motion/choreography';
 import { Icon } from '../../ui/Icon';
 import { Tape, type TapeSpec } from '../../ui/Tape';
-import { fetchResearch } from '../research/api';
+import {
+  fetchLeague,
+  newestFirst,
+  seasonDisplay,
+  useLeagueSeasons,
+} from '../league/league-api';
+import { longDate } from '../league/game-format';
 
 // Home previews read the same genuine archives their destination pages use (and share their
 // query keys, so the data is already in the cache when the reader follows the link). While a
 // preview loads it shows a still frame; if its archive is unavailable it says so plainly.
 
-const WIKI: TapeSpec = {
-  code: '23–24',
-  source: 'Wikipedia · CC BY-SA',
-  variant: 'archive',
-};
-const SHOTS: TapeSpec = { code: '18 PO', source: 'Kaggle · CC0', variant: 'partial' };
+const NBA: TapeSpec = { code: 'NBA.com', source: 'Archive', variant: 'archive' };
+const SHOTS: TapeSpec = { code: 'NBA.com', source: 'Shots', variant: 'archive' };
 
 function PreviewCard({
   to,
@@ -68,126 +72,119 @@ function Unavailable() {
   return <p className="preview__off">This archive is not reachable right now.</p>;
 }
 
+const CURRY = { players: '201939', season: '2015-16', scope: 'regular-season' };
 function ShotPreview() {
-  const query = useQuery({
-    queryKey: ['research', 'shot-events', 'players=201939'],
-    queryFn: ({ signal }) =>
-      fetchResearch('/api/shots?players=201939', signal, ShotResponseSchema.parse),
-    retry: false,
-    staleTime: 3600_000,
-    refetchOnWindowFocus: false,
-  });
-  const shots = query.data?.shots.filter(
-    (shot) => shot.x !== null && shot.y !== null && shot.y <= 417.5,
-  );
+  const query = useShots(CURRY);
   const group = query.data?.groups[0];
+  const marks = group ? marksOf(group).filter((mark) => mark.y <= 417.5) : null;
   return (
     <PreviewCard
-      to="/lab/shots?players=201939"
+      to={studioPath(CURRY)}
       eyebrow="Shot Studio"
-      title="Stephen Curry, 2018 playoffs"
+      title="Stephen Curry, 2015–16"
       tape={SHOTS}
       cta="Open the shot chart"
     >
       {query.isPending ? (
         <Still label="Court" />
-      ) : query.isError || !shots ? (
+      ) : query.isError || !marks || !group ? (
         <Unavailable />
       ) : (
         <>
           <BasketballCourt side="bottom" className="preview__court">
             {(projection) =>
-              shots.map((shot) => {
-                const [x, y] = projection.point(shot.x as number, shot.y as number);
-                return shot.made ? (
+              marks.map((mark) => {
+                const [x, y] = projection.point(mark.x, mark.y);
+                return mark.made ? (
                   <circle
-                    key={shot.id}
+                    key={mark.id}
                     cx={x}
                     cy={y}
-                    r={4.5}
+                    r={3}
                     fill="#f4f3f1"
                     stroke="#0a0a0b"
-                    strokeWidth={1}
+                    strokeWidth={0.75}
                     className="shot-mark"
                   />
                 ) : (
                   <path
-                    key={shot.id}
-                    d={`M${x - 4} ${y - 4}L${x + 4} ${y + 4}M${x - 4} ${y + 4}L${x + 4} ${y - 4}`}
+                    key={mark.id}
+                    d={`M${x - 2.5} ${y - 2.5}L${x + 2.5} ${y + 2.5}M${x - 2.5} ${y + 2.5}L${x + 2.5} ${y - 2.5}`}
                     stroke="#ef4444"
-                    strokeWidth={2}
+                    strokeWidth={1.4}
                     className="shot-mark"
                   />
                 );
               })
             }
           </BasketballCourt>
-          {group ? (
-            <p className="preview__fact">
-              <b>{group.attempts}</b> recorded attempts ·{' '}
-              <b>
-                {group.fgPercentage === null
-                  ? '—'
-                  : `${(group.fgPercentage * 100).toFixed(1)}%`}
-              </b>{' '}
-              FG · first table page drawn
-            </p>
-          ) : null}
+          <p className="preview__fact">
+            <b>{group.attempts.toLocaleString('en-US')}</b> attempts ·{' '}
+            <b>
+              {group.fgPercentage === null
+                ? '—'
+                : `${(group.fgPercentage * 100).toFixed(1)}%`}
+            </b>{' '}
+            FG
+          </p>
         </>
       )}
     </PreviewCard>
   );
 }
 
+/** The newest archived season's conference leaders; the standings page adds today's table. */
 function StandingsPreview() {
+  const seasons = useLeagueSeasons();
+  const season = newestFirst(seasons.data?.seasons ?? [])[0]?.season;
   const query = useQuery({
-    queryKey: ['research', 'league-archive'],
+    queryKey: ['league', 'standings', season],
     queryFn: ({ signal }) =>
-      fetchResearch(
-        '/api/standings?season=2023-24',
+      fetchLeague(
+        `/api/league/standings?season=${season}`,
         signal,
-        ArchiveLeagueResponseSchema.parse,
+        LeagueStandingsResponseSchema.parse,
       ),
+    enabled: Boolean(season),
     retry: false,
     staleTime: 60 * 60_000,
     refetchOnWindowFocus: false,
   });
+  const failed = seasons.isError || query.isError;
   return (
     <PreviewCard
       to="/standings"
       eyebrow="Seasons"
-      title="2023–24 conference leaders"
-      tape={WIKI}
+      title={
+        season ? `${seasonDisplay(season)} conference leaders` : 'Conference leaders'
+      }
+      tape={NBA}
       cta="Open the standings"
     >
-      {query.isPending ? (
-        <Still label="Standings" />
-      ) : query.isError || !query.data ? (
+      {failed ? (
         <Unavailable />
+      ) : !query.data ? (
+        <Still label="Standings" />
       ) : (
         <div className="preview__ladders">
-          {(['East', 'West'] as const).map((conference) => (
+          {query.data.conferences.map(({ conference, rows }) => (
             <ol
               key={conference}
               className="preview__ladder"
               aria-label={`${conference} top four`}
             >
-              {query.data.standings
-                .filter((row) => row.conference === conference)
-                .sort((a, b) => a.rank - b.rank)
-                .slice(0, 4)
-                .map((row) => (
-                  <li key={row.team.id}>
-                    <span>{row.rank}</span>
-                    <b className="withlogo">
-                      <TeamLogo team={row.team} season="2023-24" size={18} />
-                      {row.team.abbreviation}
-                    </b>
-                    <em className="num">
-                      {row.wins}–{row.losses}
-                    </em>
-                  </li>
-                ))}
+              {rows.slice(0, 4).map((row) => (
+                <li key={row.team.id}>
+                  <span>{row.rank}</span>
+                  <b className="withlogo">
+                    <TeamLogo team={row.team} season={query.data.season} size={18} />
+                    {row.team.abbreviation}
+                  </b>
+                  <em className="num">
+                    {row.wins}–{row.losses}
+                  </em>
+                </li>
+              ))}
             </ol>
           ))}
         </div>
@@ -196,48 +193,60 @@ function StandingsPreview() {
   );
 }
 
+/** The game that decided the latest championship in the archive. */
 function FinalPreview() {
-  const query = useQuery({
-    queryKey: ['research', 'games-archive', 'all'],
+  const honours = useQuery({
+    queryKey: ['league', 'honours'],
     queryFn: ({ signal }) =>
-      fetchResearch(
-        '/api/games?season=2023-24',
+      fetchLeague('/api/league/honours', signal, LeagueHonoursResponseSchema.parse),
+    retry: false,
+    staleTime: Infinity,
+  });
+  const title = honours.data?.champions[0];
+  const query = useQuery({
+    queryKey: ['league', 'game', title?.lastGame],
+    queryFn: ({ signal }) =>
+      fetchLeague(
+        `/api/league/games/${encodeURIComponent(title!.lastGame)}`,
         signal,
-        ArchiveGamesResponseSchema.parse,
+        LeagueGameDetailResponseSchema.parse,
       ),
+    enabled: Boolean(title),
     retry: false,
     staleTime: 60 * 60_000,
     refetchOnWindowFocus: false,
   });
-  const last = query.data?.games
-    .filter((game) => game.date === query.data?.lastDate)
-    .at(-1);
+  const last = query.data?.game;
   return (
     <PreviewCard
       to={last ? `/games/${last.id}` : '/games'}
       eyebrow="Games"
-      title="Last recorded playoff final"
-      tape={WIKI}
+      title={
+        title
+          ? `The game that won the ${seasonDisplay(title.season)} title`
+          : 'The last title'
+      }
+      tape={NBA}
       cta="Open the game"
     >
-      {query.isPending ? (
-        <Still label="Final" />
-      ) : query.isError || !last ? (
+      {honours.isError || query.isError ? (
         <Unavailable />
+      ) : !last ? (
+        <Still label="Final" />
       ) : (
         <div className="preview__score">
-          <span className="preview__final">Final · {last.date}</span>
+          <span className="preview__final">Final · {longDate(last.date)}</span>
           {(['away', 'home'] as const).map((side) => {
-            const score = side === 'away' ? last.awayScore : last.homeScore;
-            const other = side === 'away' ? last.homeScore : last.awayScore;
+            const score = last[side].score;
+            const other = last[side === 'away' ? 'home' : 'away'].score;
             return (
               <span
                 key={side}
-                className={`preview__side ${score > other ? 'is-won' : ''}`}
+                className={`preview__side ${(score ?? 0) > (other ?? 0) ? 'is-won' : ''}`}
               >
                 <b className="withlogo">
-                  <TeamLogo team={last[side]} season="2023-24" size={28} />
-                  {last[side].abbreviation}
+                  <TeamLogo team={last[side].team} season={title!.season} size={28} />
+                  {last[side].team.abbreviation}
                 </b>
                 <em className="num">{score}</em>
               </span>

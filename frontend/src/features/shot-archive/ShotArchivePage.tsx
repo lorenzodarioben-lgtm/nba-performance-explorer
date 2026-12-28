@@ -1,46 +1,58 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   ShotQuerySchema,
-  ShotResponseSchema,
-  ShotDirectorySchema,
   ShotRegionSchema,
+  ShotResponseSchema,
+  shotGameCohort,
   ShotZoneSchema,
+  type ShotDirectory,
   type ShotLeagueBaseline,
+  type ShotResponse,
+  type ShotScope,
 } from '@nba-performance-explorer/contracts';
-import { fetchResearch } from '../research/api';
+import { createApiUrl } from '../../shared/api/createApiUrl';
+import { fetchLeague, LeagueApiError, seasonDisplay } from '../league/league-api';
 import {
+  QueryFeedback,
   ResearchShell,
   ResearchTable,
   SourceNote,
-  QueryFeedback,
 } from '../research/ResearchShell';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import styles from '../research/research.module.css';
-import { shotPageCsv, shotSvgExport, downloadShotFile } from './shot-export';
+import { downloadShotFile, shotSvgExport } from './shot-export';
 import { ShotDistanceProfile } from './ShotDistanceProfile';
+import { useShotDirectory } from './ShotChartCard';
 import { SavedViews } from '../my-nba/SavedViews';
 import { ZoneStrip } from './ZoneStrip';
-import { ShotCourt, type ShotView } from './ShotCourt';
+import { marksOf, periodLabel, ShotCourt, type ShotView } from './ShotCourt';
+import { courtNames, describeFilters, fileSlug, scopeName } from './shot-names';
 import { EFFICIENCY_FULL_SCALE } from './shot-scales';
 import { describeRegion, regionParam, REGION_LIMITS } from './shot-region';
 import { Segmented } from '../../ui/Segmented';
 import { Slate } from '../../ui/Slate';
 import { Icon } from '../../ui/Icon';
-import type { TapeSpec } from '../../ui/Tape';
 
-const SHOTS_TAPE: TapeSpec = {
-  code: '18 PO',
-  source: 'Kaggle · CC0',
-  variant: 'partial',
-};
 const VIEWS: readonly { value: ShotView; label: string }[] = [
   { value: 'dots', label: 'Dots' },
   { value: 'density', label: 'Density' },
   { value: 'efficiency', label: 'Efficiency' },
   { value: 'zones', label: 'Zones' },
 ];
+/** Filters that belong to one season, so choosing another season clears them. */
+const SEASON_BOUND = ['team', 'opponent', 'game', 'from', 'to', 'action', 'page'];
+/** Whose shots, when: a change here is a different chart, not a refinement of this one. */
+const SUBJECT = ['players', 'vs', 'season', 'scope', 'game', 'team'];
+const subjectOf = (query: string) => {
+  const p = new URLSearchParams(query);
+  // A link without a season is the original 2018 study; the first edit writes that out.
+  if (!p.has('season')) p.set('season', '2017-18');
+  if (!p.has('scope')) p.set('scope', 'playoffs');
+  return SUBJECT.map((k) => p.get(k) ?? '').join('|');
+};
 
 function subscribeNarrow(onChange: () => void) {
   if (typeof window.matchMedia !== 'function') return () => {};
@@ -59,6 +71,7 @@ function useNarrow() {
 }
 const ratio = (n: number | null) =>
   n === null ? 'Unavailable' : `${(n * 100).toFixed(1)}%`;
+const whole = (n: number) => n.toLocaleString('en-US');
 
 /** League share and FG% for one source zone, with the filtered group's FG% gap in points. */
 function LeagueZoneCells({
@@ -150,15 +163,104 @@ function RegionFields({
     </fieldset>
   );
 }
+
+/** Puts the chosen player beside themselves, or anyone else, in a different season. */
+function VersusFields({
+  value,
+  player,
+  seasons,
+  onApply,
+}: {
+  value: string | null;
+  player: string;
+  seasons: ShotDirectory['seasons'];
+  onApply: (next: string) => void;
+}) {
+  const [who, season, scope] = (value ?? '').split(':');
+  const directory = useShotDirectory(season ?? '', scope ?? '', {}, Boolean(value));
+  const scopes = seasons.find((s) => s.season === season)?.scopes ?? [];
+  const pick = (next: { who?: string; season?: string; scope?: string }) => {
+    const s = next.season ?? season!;
+    const offered = seasons.find((x) => x.season === s)?.scopes ?? [];
+    const c = next.scope ?? scope ?? 'regular-season';
+    onApply(
+      `${next.who ?? (who || player)}:${s}:${offered.includes(c as ShotScope) ? c : offered[0]}`,
+    );
+  };
+  return (
+    <fieldset className="studio__region studio__region--stack">
+      <legend>Compare with another season</legend>
+      <label>
+        Second season
+        <select
+          value={season ?? ''}
+          onChange={(e) =>
+            e.target.value ? pick({ season: e.target.value }) : onApply('')
+          }
+        >
+          <option value="">None</option>
+          {seasons.map((s) => (
+            <option key={s.season} value={s.season}>
+              {seasonDisplay(s.season)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {value ? (
+        <>
+          <label>
+            Second competition
+            <select value={scope} onChange={(e) => pick({ scope: e.target.value })}>
+              {scopes.map((s) => (
+                <option key={s} value={s}>
+                  {scopeName(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Player in the second season
+            <select value={who} onChange={(e) => pick({ who: e.target.value })}>
+              {!directory.data?.players.some((p) => p.id === who) ? (
+                <option value={who}>
+                  {directory.isPending
+                    ? 'Loading players…'
+                    : 'Not in this season: choose a player'}
+                </option>
+              ) : null}
+              {directory.data?.players.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.teams.join(', ')})
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      ) : null}
+    </fieldset>
+  );
+}
+
 export function ShotArchivePage() {
   // Each court registers its own SVG under its group key, so an export always takes the
   // panel it belongs to (never "the n-th svg on the page").
   const courts = useRef(new Map<string, SVGSVGElement>());
   const [activeShot, setActiveShot] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
+  const [exporting, setExporting] = useState<'idle' | 'busy' | string>('idle');
   const narrow = useNarrow();
   const [params, setParams] = useSearchParams();
+  const bare = params.size === 0;
+  // A link without a season is one of the studio's original 2018 playoff links and still opens
+  // that study. The bare address opens the newest season.
+  const ofGame = shotGameCohort(params.get('game') ?? '');
+  const seasonParam = params.get('season') ?? ofGame?.season ?? '2017-18';
+  const scopeParam = params.get('scope') ?? ofGame?.scope ?? 'playoffs';
   const apiParams = new URLSearchParams(params);
+  if (ofGame) {
+    apiParams.set('season', seasonParam);
+    apiParams.set('scope', scopeParam);
+  }
   apiParams.delete('view');
   const parsed = ShotQuerySchema.safeParse(Object.fromEntries(apiParams));
   const mode = params.get('view') ?? 'dots';
@@ -166,84 +268,203 @@ export function ShotArchivePage() {
     parsed.success &&
     ['dots', 'density', 'efficiency', 'zones'].includes(mode) &&
     [...params.keys()].every((k) => params.getAll(k).length === 1);
-  const directory = useQuery({
-    queryKey: ['research', 'shot-directory'],
-    queryFn: ({ signal }) =>
-      fetchResearch('/api/shots/directory', signal, ShotDirectorySchema.parse),
-    retry: false,
-    staleTime: 3600_000,
-    refetchOnWindowFocus: false,
-  });
+  const selections = (params.get('players')?.split(',') ?? []).filter(Boolean);
+  const directory = useShotDirectory(seasonParam, scopeParam, {}, valid);
+  const narrowed = useShotDirectory(
+    seasonParam,
+    scopeParam,
+    { player: selections[0], team: params.get('team') ?? undefined },
+    valid && !bare && Boolean(selections[0] || params.get('team')),
+  );
+  const seasons = directory.data?.seasons ?? [];
+  const newest = seasons[0];
+  useEffect(() => {
+    if (bare && newest)
+      setParams(
+        {
+          season: newest.season,
+          scope: newest.scopes.includes('regular-season')
+            ? 'regular-season'
+            : newest.scopes[0]!,
+          view: 'density',
+        },
+        { replace: true },
+      );
+  }, [bare, newest, setParams]);
+  const apiQuery = apiParams.toString();
   const query = useQuery({
-    queryKey: ['research', 'shot-events', apiParams.toString()],
+    queryKey: ['research', 'shot-events', apiQuery],
     queryFn: ({ signal }) =>
-      fetchResearch(`/api/shots?${apiParams}`, signal, ShotResponseSchema.parse),
-    enabled: valid,
-    // Filters refine in place: the previous result stays on court until the new one lands.
-    placeholderData: keepPreviousData,
+      fetchLeague(`/api/shots?${apiQuery}`, signal, ShotResponseSchema.parse),
+    enabled: valid && !bare,
+    // Filters refine in place, but another player, season or game never sits under the old chart.
+    placeholderData: (previous, earlier) =>
+      earlier && subjectOf(String(earlier.queryKey[2])) === subjectOf(apiQuery)
+        ? previous
+        : undefined,
     retry: false,
     staleTime: 3600_000,
+    refetchInterval: (q) => (q.state.data?.inProgress ? 30_000 : false),
     refetchOnWindowFocus: false,
   });
-  const data = valid ? query.data : undefined;
+  const data = valid && !bare ? query.data : undefined;
   const region = data?.region ?? null;
-  const update = (key: string, value: string) => {
+  const change = (edit: (p: URLSearchParams) => void) => {
     const copy = new URLSearchParams(params);
-    if (value) copy.set(key, value);
-    else copy.delete(key);
-    if (key !== 'page' && key !== 'view') copy.delete('page');
+    // Once anything is edited the address names its season, so it always reopens the same way.
+    copy.set('season', seasonParam);
+    copy.set('scope', scopeParam);
+    edit(copy);
+    setActiveShot(null);
     setParams(copy);
   };
-  const selections = params.get('players')?.split(',') ?? [];
-  const choosePlayer = (index: number, value: string) => {
-    const copy = [...selections];
-    if (index === 0 && !value) {
-      update('players', '');
-      return;
-    }
-    copy[index] = value;
-    update('players', copy.filter(Boolean).join(','));
-  };
+  const update = (key: string, value: string) =>
+    change((p) => {
+      if (value) p.set(key, value);
+      else p.delete(key);
+      if (key !== 'page' && key !== 'view') p.delete('page');
+    });
+  const chooseSeason = (season: string, scope: string) =>
+    change((p) => {
+      for (const k of SEASON_BOUND) p.delete(k);
+      const offered = seasons.find((s) => s.season === season)?.scopes ?? [];
+      p.set('season', season);
+      p.set(
+        'scope',
+        offered.includes(scope as ShotScope) ? scope : (offered[0] ?? scope),
+      );
+    });
+  const choosePlayer = (index: number, value: string) =>
+    change((p) => {
+      const copy = [...selections];
+      copy[index] = value;
+      if (index === 0 && !value) copy.length = 0;
+      const next = copy.filter(Boolean);
+      if (next.length) p.set('players', next.join(','));
+      else p.delete('players');
+      // One second court at a time: a peer in this season, or a player from another one.
+      if (next.length !== 1) p.delete('vs');
+      p.delete('page');
+      p.delete('game');
+    });
   const share = new URLSearchParams(params);
-  share.set('season', '2017-18');
-  share.set('scope', 'playoffs');
+  share.set('season', seasonParam);
+  share.set('scope', scopeParam);
+  const names = data ? courtNames(data.groups) : [];
+  const groups = useMemo(
+    () =>
+      (data?.groups ?? []).map((g) => ({
+        group: g,
+        marks: marksOf(g),
+        key: `${g.playerId ?? 'all'}:${g.season}:${g.scope}`,
+      })),
+    [data?.groups],
+  );
   const maxDensity = Math.max(
     1,
-    ...(data?.groups.flatMap((group) => group.cells.map((cell) => cell.attempts)) ??
-      []),
+    ...groups.flatMap(({ group }) => group.cells.map((cell) => cell.attempts)),
   );
-  const active = data?.shots.find((shot) => shot.id === activeShot) ?? null;
-  const zone = params.get('zone');
-  const toggleZone = (next: string) => update('zone', zone === next ? '' : next);
   const maxDistanceBin = Math.max(
     1,
-    ...(data?.groups.flatMap((group) => group.distances.map((bin) => bin.attempts)) ??
-      []),
+    ...groups.flatMap(({ group }) => group.distances.map((bin) => bin.attempts)),
   );
+  let active = null;
+  for (const [i, g] of groups.entries()) {
+    const mark = activeShot ? g.marks.find((m) => m.id === activeShot) : undefined;
+    if (mark) active = { ...mark, who: names[i]! };
+  }
+  const row = activeShot ? data?.shots.find((s) => s.id === activeShot) : undefined;
+  const zone = params.get('zone');
+  const toggleZone = (next: string) => update('zone', zone === next ? '' : next);
+  const seasonText = `${seasonDisplay(seasonParam)} ${scopeName(scopeParam as ShotScope).toLowerCase()}`;
+  const filters = describeFilters(params);
+  const saveLabel = data
+    ? `${names.join(' and ')} shots, ${seasonText}${filters ? ` (${filters})` : ''}`.slice(
+        0,
+        100,
+      )
+    : '';
+  const games = narrowed.data?.games ?? directory.data?.games ?? [];
+  const gamesListed = narrowed.data?.gamesListed ?? directory.data?.gamesListed ?? true;
+  const failure = query.error instanceof LeagueApiError ? query.error : null;
+  const tooDense = groups.filter(({ group }) => mode === 'dots' && !group.marks);
+  const exportCsv = async () => {
+    setExporting('busy');
+    try {
+      const all = new URLSearchParams(apiParams);
+      all.delete('page');
+      const response = await fetch(createApiUrl(`/api/shots/export?${all}`));
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        throw new Error(body?.error?.message ?? 'The file could not be prepared.');
+      }
+      downloadShotFile(
+        await response.blob(),
+        'text/csv;charset=utf-8',
+        `shots-${fileSlug(`${names.join('-')}-${seasonParam}-${scopeParam}-${filters}`)}.csv`,
+      );
+      setExporting('idle');
+    } catch (error) {
+      setExporting(
+        error instanceof Error ? error.message : 'The file could not be prepared.',
+      );
+    }
+  };
   return (
-    <ResearchShell title="Recorded shot studio">
-      <p>
-        Authentic field-goal events from part of the 2018 playoffs. Coverage ends June 3
-        before the playoffs finished. Source zones, identities and coordinates are
-        preserved; this is not a current/live/full-season or representative
-        league-average dataset.
-      </p>
-      <p>
-        <Link to="/explore">What&rsquo;s on tape</Link>
-        <Link to="/leaders/recorded">Separate 2023–24 cohort leaders</Link>
-      </p>
+    <ResearchShell
+      title="Shot studio"
+      lede={
+        <p>
+          Every recorded field-goal attempt since 1996–97: regular season, playoffs and
+          play-in, by player, team or game.
+        </p>
+      }
+    >
       {!valid ? (
         <p role="alert" className="notice notice--error">
-          Invalid shot filters. Choose at most two different players, recorded 2017-18
-          playoff scope, ordered date/distance bounds and a court region inside the
-          court with its edges in order.
+          Invalid shot filters. Choose up to two different players, a season from
+          1996–97 on, dates and distances in order, and a court region inside the court.{' '}
+          <Link to="/lab/shots">Start again</Link>
         </p>
+      ) : failure && failure.status === 404 ? (
+        <div role="status" className="notice">
+          <p>{failure.message}</p>
+          <p>
+            Choose another season or competition,{' '}
+            <button
+              type="button"
+              className="reset link-button"
+              onClick={() =>
+                change((p) => {
+                  for (const k of [...SEASON_BOUND, 'players', 'vs']) p.delete(k);
+                })
+              }
+            >
+              or show everyone in this one
+            </button>
+            .
+          </p>
+        </div>
       ) : (
         <QueryFeedback
-          pending={query.isPending || directory.isPending}
-          failed={query.isError || directory.isError}
+          pending={bare ? directory.isPending : query.isPending}
+          failed={query.isError || (bare && directory.isError)}
         />
       )}
+      {valid && query.isError && failure?.status !== 404 ? (
+        <button
+          type="button"
+          className="btn btn--sm"
+          onClick={() => {
+            void query.refetch();
+            void directory.refetch();
+          }}
+        >
+          Try again
+        </button>
+      ) : null}
       <div className="studio">
         <details className="studio__rail" open={!narrow}>
           <summary>
@@ -252,27 +473,36 @@ export function ShotArchivePage() {
           </summary>
           <div className={`${styles.controls} studio__filters`}>
             <label>
-              Recorded shot season
+              Shot season
               <select
-                value={params.get('season') ?? '2017-18'}
-                onChange={(e) => update('season', e.target.value)}
+                value={seasonParam}
+                onChange={(e) => chooseSeason(e.target.value, scopeParam)}
               >
-                {params.get('season') && params.get('season') !== '2017-18' && (
-                  <option value={params.get('season')!}>Unsupported season</option>
+                {!seasons.some((s) => s.season === seasonParam) && (
+                  <option value={seasonParam}>{seasonDisplay(seasonParam)}</option>
                 )}
-                <option value="2017-18">2017–18 (partial playoffs)</option>
+                {seasons.map((s) => (
+                  <option key={s.season} value={s.season}>
+                    {seasonDisplay(s.season)}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
-              Recorded shot scope
+              Shot competition
               <select
-                value={params.get('scope') ?? 'playoffs'}
-                onChange={(e) => update('scope', e.target.value)}
+                value={scopeParam}
+                onChange={(e) => chooseSeason(seasonParam, e.target.value)}
               >
-                {params.get('scope') && params.get('scope') !== 'playoffs' && (
-                  <option value={params.get('scope')!}>Unsupported scope</option>
-                )}
-                <option value="playoffs">Playoffs</option>
+                {(
+                  seasons.find((s) => s.season === seasonParam)?.scopes ?? [
+                    scopeParam as ShotScope,
+                  ]
+                ).map((s) => (
+                  <option key={s} value={s}>
+                    {scopeName(s)}
+                  </option>
+                ))}
               </select>
             </label>
             {[0, 1].map((i) => (
@@ -283,70 +513,107 @@ export function ShotArchivePage() {
                   disabled={i === 1 && !selections[0]}
                   onChange={(e) => choosePlayer(i, e.target.value)}
                 >
-                  <option value="">
-                    {i === 0 ? 'All source players' : 'No comparison'}
-                  </option>
+                  <option value="">{i === 0 ? 'All players' : 'No comparison'}</option>
+                  {selections[i] &&
+                  directory.data &&
+                  !directory.data.players.some((p) => p.id === selections[i]) ? (
+                    <option value={selections[i]}>Not in this season</option>
+                  ) : null}
                   {directory.data?.players.map((p) => (
                     <option
                       key={p.id}
                       value={p.id}
                       disabled={selections[1 - i] === p.id}
                     >
-                      {p.name} · {p.attempts} source attempts
+                      {p.name} ({p.teams.join(', ')}) · {whole(p.attempts)}
                     </option>
                   ))}
                 </select>
               </label>
             ))}
-            <label>
-              Shot team
-              <select
-                value={params.get('team') ?? ''}
-                onChange={(e) => update('team', e.target.value)}
-              >
-                <option value="">All source teams</option>
-                {directory.data?.teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Shot opponent
-              <select
-                value={params.get('opponent') ?? ''}
-                onChange={(e) => update('opponent', e.target.value)}
-              >
-                <option value="">All opponents</option>
-                {directory.data?.teams.map((t) => (
-                  <option key={t.id} value={t.abbreviation}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Recorded shot game
-              <select
-                value={params.get('game') ?? ''}
-                onChange={(e) => update('game', e.target.value)}
-              >
-                <option value="">All recorded games</option>
-                {directory.data?.games.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.date} {g.away.abbreviation} at {g.home.abbreviation} · {g.id}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {selections.length === 1 ? (
+              <VersusFields
+                value={params.get('vs')}
+                player={selections[0]!}
+                seasons={seasons}
+                onApply={(next) =>
+                  change((p) => {
+                    if (next) {
+                      p.set('vs', next);
+                      // These belong to one season, so they cannot narrow both courts.
+                      for (const k of ['team', 'opponent', 'game', 'from', 'to'])
+                        p.delete(k);
+                    } else p.delete('vs');
+                    p.delete('page');
+                  })
+                }
+              />
+            ) : null}
+            {params.get('vs') ? (
+              <p className="studio__regionhint">
+                Team, game and date filters apply to one season, so they are off while
+                two seasons are compared.
+              </p>
+            ) : (
+              <>
+                <label>
+                  Shot team
+                  <select
+                    value={params.get('team') ?? ''}
+                    onChange={(e) => update('team', e.target.value)}
+                  >
+                    <option value="">All teams</option>
+                    {directory.data?.teams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Shot opponent
+                  <select
+                    value={params.get('opponent') ?? ''}
+                    onChange={(e) => update('opponent', e.target.value)}
+                  >
+                    <option value="">All opponents</option>
+                    {directory.data?.teams.map((t) => (
+                      <option key={t.id} value={t.abbreviation}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Shot game
+                  <select
+                    value={params.get('game') ?? ''}
+                    disabled={!gamesListed && !params.get('game')}
+                    onChange={(e) => update('game', e.target.value)}
+                  >
+                    <option value="">
+                      {gamesListed ? 'All games' : 'Choose a player or team first'}
+                    </option>
+                    {params.get('game') &&
+                    !games.some((g) => g.id === params.get('game')) ? (
+                      <option value={params.get('game')!}>This game</option>
+                    ) : null}
+                    {games.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.date} {g.away} at {g.home} · {g.attempts} att
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
             <label>
               Shot zone
               <select
                 value={params.get('zone') ?? ''}
                 onChange={(e) => update('zone', e.target.value)}
               >
-                <option value="">All source zones</option>
+                <option value="">All zones</option>
                 {ShotZoneSchema.options.map((z) => (
                   <option key={z}>{z}</option>
                 ))}
@@ -358,9 +625,29 @@ export function ShotArchivePage() {
                 value={params.get('type') ?? ''}
                 onChange={(e) => update('type', e.target.value)}
               >
-                <option value="">All field goals</option>
-                <option>2PT</option>
-                <option>3PT</option>
+                <option value="">Twos and threes</option>
+                <option value="2PT">Twos</option>
+                <option value="3PT">Threes</option>
+              </select>
+            </label>
+            <label>
+              Shot description
+              <select
+                value={params.get('action') ?? ''}
+                onChange={(e) => update('action', e.target.value)}
+              >
+                <option value="">All shots</option>
+                {params.get('action') &&
+                !directory.data?.actions.some(
+                  (a) => a.name === params.get('action'),
+                ) ? (
+                  <option value={params.get('action')!}>{params.get('action')}</option>
+                ) : null}
+                {directory.data?.actions.map((a) => (
+                  <option key={a.name} value={a.name}>
+                    {a.name} · {whole(a.attempts)}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
@@ -374,26 +661,33 @@ export function ShotArchivePage() {
                 <option value="missed">Misses</option>
               </select>
             </label>
-            {(['from', 'to'] as const).map((k) => (
-              <label key={k}>
-                {k === 'from' ? 'Shot from date' : 'Shot to date'}
-                <input
-                  type="date"
-                  value={params.get(k) ?? ''}
-                  onChange={(e) => update(k, e.target.value)}
-                />
-              </label>
-            ))}
+            {params.get('vs')
+              ? null
+              : (['from', 'to'] as const).map((k) => (
+                  <label key={k}>
+                    {k === 'from' ? 'Shot from date' : 'Shot to date'}
+                    <input
+                      type="date"
+                      value={params.get(k) ?? ''}
+                      min={data?.sourceFrom}
+                      max={data?.sourceTo}
+                      onChange={(e) => update(k, e.target.value)}
+                    />
+                  </label>
+                ))}
             <label>
               Shot period
-              <input
-                type="number"
-                min={1}
-                max={10}
+              <select
                 value={params.get('period') ?? ''}
                 onChange={(e) => update('period', e.target.value)}
-                placeholder="All periods"
-              />
+              >
+                <option value="">All periods</option>
+                {Array.from({ length: 8 }, (_, i) => (
+                  <option key={i} value={i + 1}>
+                    {periodLabel(i + 1)}
+                  </option>
+                ))}
+              </select>
             </label>
             {(['minDistance', 'maxDistance', 'minAttempts'] as const).map((k, i) => (
               <label key={k}>
@@ -455,37 +749,56 @@ export function ShotArchivePage() {
               <button
                 type="button"
                 className="btn btn--sm"
-                onClick={() =>
-                  downloadShotFile(
-                    shotPageCsv(data),
-                    'text/csv;charset=utf-8',
-                    `nba-recorded-2018-shots-page${data.page}.csv`,
-                  )
-                }
+                disabled={exporting === 'busy' || !data.filteredAttempts}
+                onClick={() => void exportCsv()}
               >
                 <Icon name="download" size={15} />
-                Export current shot page CSV
+                {exporting === 'busy'
+                  ? 'Preparing file…'
+                  : `Export ${whole(data.filteredAttempts)} shots (CSV)`}
               </button>
             ) : null}
           </div>
+          {exporting !== 'idle' && exporting !== 'busy' ? (
+            <p role="alert" className="studio__note studio__note--warn">
+              {exporting}
+            </p>
+          ) : null}
           {data ? (
             <>
-              <p className="studio__mode">
-                {mode === 'density'
-                  ? 'Density uses every filtered located event, 5×5 foot cells; brighter means more attempts, not better shooting. All panels share the same count-to-shade scale.'
+              <p className="studio__mode" data-testid="shot-selection">
+                <b>
+                  {[
+                    ...new Set(
+                      data.groups.map(
+                        (g) =>
+                          `${seasonDisplay(g.season)} ${scopeName(g.scope).toLowerCase()}`,
+                      ),
+                    ),
+                  ].join(' and ') || seasonText}
+                </b>
+                {filters ? ` · ${filters}` : ''}. {whole(data.filteredAttempts)}{' '}
+                attempts in {whole(data.filteredGames)}{' '}
+                {data.filteredGames === 1 ? 'game' : 'games'}
+                {data.inProgress ? ', game in progress' : ''}.{' '}
+                {mode === 'density' || tooDense.length
+                  ? 'Brighter 5-foot squares hold more attempts, on one scale for every court.'
                   : mode === 'efficiency'
-                    ? `Efficiency colours only 5×5 foot cells with at least ${data.minAttempts} attempts, by points per attempt compared with the panel's own (shown above each court): red above, blue below, full colour at ${EFFICIENCY_FULL_SCALE} points. Points per attempt puts twos and threes on one scale. Dashed cells hold too few attempts for a rate; each panel is compared with itself, never with the other player.`
+                    ? `Efficiency colours only 5×5 foot cells with at least ${data.minAttempts} attempts, by points per attempt compared with this court’s own average: red above, blue below, full colour at ${EFFICIENCY_FULL_SCALE} points. Dashed cells hold too few attempts for a rate.`
                     : mode === 'zones'
-                      ? 'Zones shade each original source zone by its share of the panel’s attempts and label its FG%. Outlines are approximate drawings; no attempt is reassigned.'
-                      : 'Dots show only the exact table page: filled chalk circles are makes; red crosses are misses. Hover a shot or a table row to link them.'}{' '}
-                Identical basket-relative axes for every panel.
+                      ? 'Each zone is shaded by its share of attempts and shows its FG%. Zone outlines are approximate; no attempt is reassigned.'
+                      : 'White circles are makes, red crosses are misses. Select one to read it.'}
               </p>
+              {tooDense.length ? (
+                <p className="studio__note" role="status">
+                  Too many attempts to draw one by one, so this shows density. Choose a
+                  player or a game to see dots.
+                </p>
+              ) : null}
               {region ? (
                 <p className="studio__mode studio__mode--region" role="status">
-                  <b>Region:</b> {describeRegion(region)}. Every summary, cell, zone,
-                  distance bin and table row counts only located attempts inside it;
-                  attempts without coordinates are left out. Density cells are 5-foot
-                  bins, so a cell can reach past the outline.
+                  <b>Region:</b> {describeRegion(region)}. Every number here counts only
+                  attempts with a measured spot inside it.
                 </p>
               ) : null}
               {mode === 'zones' ? (
@@ -524,237 +837,85 @@ export function ShotArchivePage() {
                     <i style={{ background: 'rgba(239,68,68,0.9)' }} />
                   </span>
                   <span>
-                    −{EFFICIENCY_FULL_SCALE} · panel points per attempt · +
-                    {EFFICIENCY_FULL_SCALE}
+                    −{EFFICIENCY_FULL_SCALE} · court average · +{EFFICIENCY_FULL_SCALE}
                   </span>
                   <span className="efflegend__thin">
                     <i /> fewer than {data.minAttempts} attempts
                   </span>
                 </div>
               ) : null}
-              <div className="studio__panels" data-panels={data.groups.length}>
-                {data.groups.map((g) => {
-                  const key = g.playerId ?? 'all';
-                  return (
-                    <section
-                      key={key}
-                      className="studio__panel"
-                      aria-label={`${g.label} shot summary`}
-                    >
-                      <div className="studio__panelhead">
-                        <h2>{g.label}</h2>
-                        <dl className="studio__stats">
-                          <div>
-                            <dt>Att</dt>
-                            <dd>{g.attempts}</dd>
-                          </div>
-                          <div>
-                            <dt>Makes</dt>
-                            <dd>{g.makes}</dd>
-                          </div>
-                          <div>
-                            <dt>FG</dt>
-                            <dd>{ratio(g.fgPercentage)}</dd>
-                          </div>
-                          <div>
-                            <dt>eFG</dt>
-                            <dd>{ratio(g.efgPercentage)}</dd>
-                          </div>
-                          <div>
-                            <dt>Pts/att</dt>
-                            <dd>{g.pointsPerAttempt?.toFixed(3) ?? 'Unavailable'}</dd>
-                          </div>
-                        </dl>
-                      </div>
-                      <div className="studio__court">
-                        <ShotCourt
-                          view={mode as ShotView}
-                          group={g}
-                          shots={data.shots.filter(
-                            (r) => !g.playerId || r.playerId === g.playerId,
-                          )}
-                          maxDensity={maxDensity}
-                          activeShot={activeShot}
-                          onActiveShot={setActiveShot}
-                          title={g.label}
-                          selectedZone={zone}
-                          onZone={toggleZone}
-                          region={region}
-                          selecting={selecting}
-                          onRegion={(next) => {
-                            setSelecting(false);
-                            update('region', regionParam(next));
-                          }}
-                          svgRef={(node) => {
-                            if (node) courts.current.set(key, node);
-                            else courts.current.delete(key);
-                          }}
-                        />
-                      </div>
-                      {mode === 'dots' &&
-                      g.playerId &&
-                      !data.shots.some((r) => r.playerId === g.playerId) ? (
-                        <p className="studio__note studio__note--warn">
-                          No {g.label} events on table page {data.page}. Dots follow the
-                          exact table page; Density and Zones use every filtered
-                          attempt.
-                        </p>
-                      ) : null}
-                      <p className="studio__note">
-                        {g.missingCoordinates} attempts withheld from geometry due to
-                        missing coordinates. Ratios use at least {data.minAttempts}{' '}
-                        attempts.
-                      </p>
-                      <ShotDistanceProfile
-                        group={g}
-                        maxAttempts={maxDistanceBin}
-                        minAttempts={data.minAttempts}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn--sm btn--quiet"
-                        onClick={() => {
-                          const svg = courts.current.get(key);
-                          if (svg)
-                            downloadShotFile(
-                              shotSvgExport(svg, data, g.label),
-                              'image/svg+xml',
-                              `nba-recorded-2018-shots-${g.playerId ?? 'filtered'}-${mode}.svg`,
-                            );
-                        }}
-                      >
-                        <Icon name="download" size={15} />
-                        Export {g.label} plot SVG
-                      </button>
-                      <ResearchTable label={`${g.label} shot zones`}>
-                        <table>
-                          <caption>
-                            Every filtered event by original source zone, before
-                            pagination
-                            {data.leagueBaseline
-                              ? `; league columns are NBA.com’s averages for all ${data.leagueBaseline.games} games of these playoffs, not narrowed by the filters`
-                              : ''}
-                          </caption>
-                          <thead>
-                            <tr>
-                              {[
-                                'Zone',
-                                'Attempts',
-                                'Makes',
-                                'FG',
-                                'eFG',
-                                'Points/attempt',
-                                ...(data.leagueBaseline
-                                  ? ['League share', 'League FG', 'FG vs league']
-                                  : []),
-                              ].map((label) => (
-                                <th scope="col" key={label}>
-                                  {label}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {g.zones.map((z) => (
-                              <tr key={z.zone}>
-                                <th scope="row">{z.zone}</th>
-                                <td>{z.attempts}</td>
-                                <td>{z.makes}</td>
-                                <td>{ratio(z.fgPercentage)}</td>
-                                <td>{ratio(z.efgPercentage)}</td>
-                                <td>
-                                  {z.pointsPerAttempt?.toFixed(3) ?? 'Unavailable'}
-                                </td>
-                                {data.leagueBaseline ? (
-                                  <LeagueZoneCells
-                                    league={data.leagueBaseline}
-                                    zone={z.zone}
-                                    fg={z.fgPercentage}
-                                  />
-                                ) : null}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </ResearchTable>
-                      {(mode === 'density' || mode === 'efficiency') && (
-                        <ResearchTable label={`${g.label} density values`}>
-                          <table>
-                            <caption>
-                              All filtered 5×5 foot cells; exact values mirror density
-                              plot
-                            </caption>
-                            <thead>
-                              <tr>
-                                {[
-                                  'X from (ft)',
-                                  'Y from (ft)',
-                                  'Attempts',
-                                  'Makes',
-                                  'FG',
-                                ].map((label) => (
-                                  <th scope="col" key={label}>
-                                    {label}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {g.cells.map((c) => (
-                                <tr key={`${c.x}:${c.y}`}>
-                                  <td>{c.x}</td>
-                                  <td>{c.y}</td>
-                                  <td>{c.attempts}</td>
-                                  <td>{c.makes}</td>
-                                  <td>{ratio(c.fgPercentage)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </ResearchTable>
-                      )}
-                    </section>
-                  );
-                })}
+              <div className="studio__panels" data-panels={groups.length}>
+                {groups.map(({ group: g, marks, key }, index) => (
+                  <CourtPanel
+                    key={key}
+                    group={g}
+                    name={names[index]!}
+                    data={data}
+                    mode={mode as ShotView}
+                    marks={marks}
+                    maxDensity={maxDensity}
+                    maxDistanceBin={maxDistanceBin}
+                    activeShot={activeShot}
+                    onActiveShot={setActiveShot}
+                    zone={zone}
+                    onZone={toggleZone}
+                    selecting={selecting}
+                    onRegion={(next) => {
+                      setSelecting(false);
+                      update('region', next);
+                    }}
+                    svgRef={(node) => {
+                      if (node) courts.current.set(key, node);
+                      else courts.current.delete(key);
+                    }}
+                    onExport={() => {
+                      const svg = courts.current.get(key);
+                      if (svg)
+                        downloadShotFile(
+                          shotSvgExport(svg, data, g, names[index]!, filters),
+                          'image/svg+xml',
+                          `shots-${fileSlug(`${names[index]}-${g.season}-${g.scope}-${filters}-${mode}`)}.svg`,
+                        );
+                    }}
+                  />
+                ))}
               </div>
               {data.groups.length === 2 ? (
-                <ZoneStrip a={data.groups[0]!} b={data.groups[1]!} />
-              ) : null}
-              {data.leagueBaseline ? (
-                <p className="t-meta" data-testid="league-zone-baseline">
-                  League baseline:{' '}
-                  {data.leagueBaseline.attempts.toLocaleString('en-US')} attempts in all{' '}
-                  {data.leagueBaseline.games} games, from {data.leagueBaseline.source},
-                  retrieved {data.leagueBaseline.retrievedAt.slice(0, 10)}.{' '}
-                  {data.leagueBaseline.verification} The recorded events above cover{' '}
-                  {data.sourceGames} of those games.
-                </p>
+                <ZoneStrip
+                  a={{ ...data.groups[0]!, label: names[0]! }}
+                  b={{ ...data.groups[1]!, label: names[1]! }}
+                />
               ) : null}
               <div
-                className={`studio__readout ${active ? 'is-active' : ''}`}
+                className={`studio__readout ${active || row ? 'is-active' : ''}`}
                 aria-live="polite"
               >
-                {active ? (
+                {active || row ? (
                   <>
                     <span
-                      className={`studio__result ${active.made ? 'is-made' : 'is-miss'}`}
+                      className={`studio__result ${(active?.made ?? row?.made) ? 'is-made' : 'is-miss'}`}
                     >
-                      {active.made ? 'Made' : 'Missed'}
+                      {(active?.made ?? row?.made) ? 'Made' : 'Missed'}
                     </span>
-                    <b>{active.playerName}</b>
+                    <b>{row?.playerName ?? active?.who}</b>
                     <span>
-                      {active.type} · {active.zone} · {active.distanceFeet} ft
+                      {(active?.three ?? row?.type === '3PT') ? '3PT' : '2PT'}
+                      {row ? ` · ${row.action}` : ''} ·{' '}
+                      {active?.feet ?? row?.distanceFeet ?? 'unknown'} ft
                     </span>
                     <span>
-                      {active.date} · Q{active.period} {active.minutesRemaining}:
-                      {String(active.secondsRemaining).padStart(2, '0')}
+                      {active?.date ?? row?.date} ·{' '}
+                      {periodLabel(active?.period ?? row!.period)}{' '}
+                      {active?.clock ??
+                        `${row!.minutesRemaining}:${String(row!.secondsRemaining).padStart(2, '0')}`}
                     </span>
-                    <span className="t-meta">
-                      Raw {active.x ?? 'Unknown'} / {active.y ?? 'Unknown'}
-                    </span>
+                    <Link to={`/games/${active?.gameId ?? row!.gameId}`}>
+                      {active?.matchup ??
+                        `${row!.away.abbreviation} at ${row!.home.abbreviation}`}
+                    </Link>
                   </>
                 ) : (
-                  <span className="t-meta">Hover a shot or a row to read it</span>
+                  <span className="t-meta">Select a shot or a row to read it</span>
                 )}
               </div>
             </>
@@ -766,23 +927,17 @@ export function ShotArchivePage() {
           <SourceNote provenance={data.provenance} />
           {params.get('result') && (
             <p>
-              Result filter is active. Ratios describe only the selected make/miss
-              subset; makes-only yields 100% FG by definition.
+              Only {params.get('result') === 'made' ? 'makes' : 'misses'} are shown, so
+              shooting percentages here describe that choice, not the player.
             </p>
           )}
-          <p>
-            {data.filteredAttempts} filtered attempts in {data.filteredGames} source
-            games. Archive {data.sourceAttempts} attempts/{data.sourceGames} games/
-            {data.sourcePlayers} players/{data.sourceTeams} teams, {data.sourceFrom} to{' '}
-            {data.sourceTo}. No free throws or unseen game events are inferred.
-          </p>
           <label>
             Shareable shot URL
             <input readOnly value={`${window.location.origin}/lab/shots?${share}`} />
           </label>
           <SaveResearchButton
             kind="analysis"
-            label="Recorded 2018 playoff shot investigation"
+            label={saveLabel}
             path={`/lab/shots?${share}`}
           />
           <SavedViews
@@ -791,129 +946,349 @@ export function ShotArchivePage() {
             title="Saved studio views"
             placeholder="e.g. Curry above the break"
           />
-          <p>
-            {data.coordinateSystem}. {data.coordinateEvidence} Reference court 50×94
-            feet; baseline 5.25 feet behind basket; source coordinates divided by 10 for
-            feet.{' '}
-            <a href="https://nbadb.w4w.dev/docs/guides/shot-chart-analysis">
-              Coordinate orientation evidence
-            </a>{' '}
-            ·{' '}
-            <a href="https://official.nba.com/rule-no-1-court-dimensions-equipment/">
-              Court reference rules
-            </a>
-            . Source zones retained; court outlines do not recategorize attempts.
-          </p>
-          <Slate
-            title="Exact event page"
-            tapes={[SHOTS_TAPE]}
-            meta={[
-              `Page ${data.page}`,
-              `${data.shots.length} of ${data.filteredAttempts}`,
-            ]}
+          <ShotRows
+            data={data}
+            activeShot={activeShot}
+            onActiveShot={setActiveShot}
+            onPage={(p) => update('page', String(p))}
           />
-          <p>
-            Page {data.page}; {data.shots.length} of {data.filteredAttempts} filtered
-            events. All plot dots correspond to these rows; summaries and density use
-            all filtered rows.
-          </p>
-          <div className="studio__pager">
-            <button
-              disabled={data.page <= 1}
-              onClick={() => update('page', String(data.page - 1))}
-            >
-              Previous shot page
-            </button>
-            <button
-              disabled={data.page * data.pageSize >= data.filteredAttempts}
-              onClick={() => update('page', String(data.page + 1))}
-            >
-              Next shot page
-            </button>
-          </div>
-          {!data.shots.length ? (
-            <p role="status">
-              No shot events match this page/selection. Adjust filters or return to page
-              1.
-            </p>
-          ) : (
-            <ResearchTable label="Shot event exact values">
-              <table>
-                <caption>
-                  Authentic shot IDs and raw coordinates; no generated attempts
-                </caption>
-                <thead>
-                  <tr>
-                    {[
-                      'Shot/game ID',
-                      'Player',
-                      'Team',
-                      'Date',
-                      'Period/clock',
-                      'Type/result',
-                      'Zone',
-                      'Distance(ft)',
-                      'Raw X/Y',
-                      'Action',
-                    ].map((label) => (
-                      <th scope="col" key={label}>
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.shots.map((r) => (
-                    <tr
-                      key={r.id}
-                      className={activeShot === r.id ? 'is-hl' : undefined}
-                      onPointerEnter={() => setActiveShot(r.id)}
-                      onPointerLeave={() => setActiveShot(null)}
-                      onFocus={() => setActiveShot(r.id)}
-                    >
-                      <th scope="row">
-                        <a href={`https://www.nba.com/game/${r.gameId.slice(4)}`}>
-                          {r.id}
-                        </a>
-                      </th>
-                      <td>
-                        <Link to={`/players/${r.playerId}`}>{r.playerName}</Link>
-                      </td>
-                      <td>{r.team.abbreviation}</td>
-                      <td>{r.date}</td>
-                      <td>
-                        {r.period} · {r.minutesRemaining}:
-                        {String(r.secondsRemaining).padStart(2, '0')}
-                      </td>
-                      <td>
-                        {r.type} {r.made ? 'Made' : 'Missed'}
-                      </td>
-                      <td>
-                        {r.zone} · {r.area}
-                      </td>
-                      <td>{r.distanceFeet}</td>
-                      <td>
-                        {r.x ?? 'Unknown'} / {r.y ?? 'Unknown'}
-                      </td>
-                      <td>{r.action}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </ResearchTable>
-          )}
           <aside aria-label="Shot dataset attribution" className="source-note">
             <p>
-              <a href={data.source.url}>{data.source.title}</a>, {data.source.creator},
-              version {data.source.version},{' '}
-              <a href={data.source.licenceUrl}>{data.source.licence}</a>. Updated{' '}
-              {data.source.sourceUpdatedAt}; retrieved {data.source.retrievedAt}. Source
-              CSV SHA256 {data.source.sha256}. Adapted into normalized event filters and
-              derived summaries; original provenance {data.source.originalSource}.
+              <a href={data.source.url}>{data.source.title}</a>. {data.source.creator}.
+              {data.source.licence ? (
+                <>
+                  {' '}
+                  {data.source.licenceUrl ? (
+                    <a href={data.source.licenceUrl}>{data.source.licence}</a>
+                  ) : (
+                    data.source.licence
+                  )}
+                  .
+                </>
+              ) : null}{' '}
+              {data.source.originalSource} Retrieved{' '}
+              {data.source.retrievedAt.slice(0, 10)}.
+            </p>
+            <p>
+              Coordinates are tenths of a foot from the basket.{' '}
+              {data.coordinateEvidence} Zones are NBA.com’s own.
+              {seasonParam === '1996-97'
+                ? ' The three-point line was 22 feet all the way round this season.'
+                : ''}
             </p>
           </aside>
         </>
       )}
     </ResearchShell>
+  );
+}
+
+function CourtPanel({
+  group: g,
+  name,
+  data,
+  mode,
+  marks,
+  maxDensity,
+  maxDistanceBin,
+  activeShot,
+  onActiveShot,
+  zone,
+  onZone,
+  selecting,
+  onRegion,
+  svgRef,
+  onExport,
+}: {
+  group: ShotResponse['groups'][number];
+  name: string;
+  data: ShotResponse;
+  mode: ShotView;
+  marks: ReturnType<typeof marksOf>;
+  maxDensity: number;
+  maxDistanceBin: number;
+  activeShot: string | null;
+  onActiveShot: (id: string | null) => void;
+  zone: string | null;
+  onZone: (zone: string) => void;
+  selecting: boolean;
+  onRegion: (region: string) => void;
+  svgRef: (node: SVGSVGElement | null) => void;
+  onExport: () => void;
+}) {
+  const league = g.baseline;
+  const unzoned = g.attempts - g.zones.reduce((a, z) => a + z.attempts, 0);
+  const cells = mode === 'density' || mode === 'efficiency' || !g.marks;
+  return (
+    <section className="studio__panel" aria-label={`${name} shot summary`}>
+      <div className="studio__panelhead">
+        <h2>{name}</h2>
+        <dl className="studio__stats">
+          <div>
+            <dt>Att</dt>
+            <dd>{whole(g.attempts)}</dd>
+          </div>
+          <div>
+            <dt>Makes</dt>
+            <dd>{whole(g.makes)}</dd>
+          </div>
+          <div>
+            <dt>FG</dt>
+            <dd>{ratio(g.fgPercentage)}</dd>
+          </div>
+          <div>
+            <dt>eFG</dt>
+            <dd>{ratio(g.efgPercentage)}</dd>
+          </div>
+          <div>
+            <dt>Pts/att</dt>
+            <dd>{g.pointsPerAttempt?.toFixed(3) ?? 'Unavailable'}</dd>
+          </div>
+        </dl>
+      </div>
+      {g.playerId && g.teams.length ? (
+        <p className="studio__note">{g.teams.map((t) => t.name).join(', ')}</p>
+      ) : null}
+      <div className="studio__court">
+        <ShotCourt
+          view={mode}
+          group={g}
+          marks={marks}
+          maxDensity={maxDensity}
+          activeShot={activeShot}
+          onActiveShot={onActiveShot}
+          title={name}
+          selectedZone={zone}
+          onZone={onZone}
+          region={data.region}
+          selecting={selecting}
+          onRegion={(next) => onRegion(regionParam(next))}
+          svgRef={svgRef}
+        />
+      </div>
+      {!g.attempts ? (
+        <p role="status" className="studio__note studio__note--warn">
+          No attempts match these filters.
+        </p>
+      ) : null}
+      {g.rim.attempts || g.missingCoordinates ? (
+        <p className="studio__note">
+          {g.rim.attempts
+            ? `${whole(g.rim.attempts)} layups, dunks and tips have no measured spot and show as one count at the rim. `
+            : ''}
+          {g.missingCoordinates
+            ? `${whole(g.missingCoordinates)} attempts have no recorded spot: counted in the totals, not drawn.`
+            : ''}
+        </p>
+      ) : null}
+      <ShotDistanceProfile
+        group={{ ...g, label: name }}
+        maxAttempts={maxDistanceBin}
+        minAttempts={data.minAttempts}
+      />
+      <button type="button" className="btn btn--sm btn--quiet" onClick={onExport}>
+        <Icon name="download" size={15} />
+        Export {name} plot SVG
+      </button>
+      <ResearchTable label={`${name} shot zones`}>
+        <table>
+          <caption>
+            Attempts by zone
+            {league
+              ? `. League columns cover all ${whole(league.attempts)} attempts in the ${seasonDisplay(g.season)} ${scopeName(g.scope).toLowerCase()} and ignore the filters`
+              : ''}
+          </caption>
+          <thead>
+            <tr>
+              {[
+                'Zone',
+                'Attempts',
+                'Makes',
+                'FG',
+                'eFG',
+                'Points/attempt',
+                ...(league ? ['League share', 'League FG', 'FG vs league'] : []),
+              ].map((label) => (
+                <th scope="col" key={label}>
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {g.zones.map((z) => (
+              <tr key={z.zone}>
+                <th scope="row">{z.zone}</th>
+                <td>{whole(z.attempts)}</td>
+                <td>{whole(z.makes)}</td>
+                <td>{ratio(z.fgPercentage)}</td>
+                <td>{ratio(z.efgPercentage)}</td>
+                <td>{z.pointsPerAttempt?.toFixed(3) ?? 'Unavailable'}</td>
+                {league ? (
+                  <LeagueZoneCells league={league} zone={z.zone} fg={z.fgPercentage} />
+                ) : null}
+              </tr>
+            ))}
+            {unzoned > 0 ? (
+              <tr>
+                <th scope="row">No zone recorded</th>
+                <td>{whole(unzoned)}</td>
+                <td>{whole(g.makes - g.zones.reduce((a, z) => a + z.makes, 0))}</td>
+                <td colSpan={league ? 6 : 3}>Counted in the totals above</td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </ResearchTable>
+      {league ? (
+        <p className="t-meta" data-testid="league-zone-baseline">
+          League baseline: {whole(league.attempts)} attempts in {whole(league.games)}{' '}
+          games. {league.verification}
+        </p>
+      ) : null}
+      {cells && (
+        <ResearchTable label={`${name} density values`}>
+          <table>
+            <caption>Every 5×5 foot square with an attempt</caption>
+            <thead>
+              <tr>
+                {['X from (ft)', 'Y from (ft)', 'Attempts', 'Makes', 'FG'].map(
+                  (label) => (
+                    <th scope="col" key={label}>
+                      {label}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {g.cells.map((c) => (
+                <tr key={`${c.x}:${c.y}`}>
+                  <td>{c.x}</td>
+                  <td>{c.y}</td>
+                  <td>{whole(c.attempts)}</td>
+                  <td>{whole(c.makes)}</td>
+                  <td>{ratio(c.fgPercentage)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ResearchTable>
+      )}
+    </section>
+  );
+}
+
+function ShotRows({
+  data,
+  activeShot,
+  onActiveShot,
+  onPage,
+}: {
+  data: ShotResponse;
+  activeShot: string | null;
+  onActiveShot: (id: string | null) => void;
+  onPage: (page: number) => void;
+}) {
+  const pages = Math.max(1, Math.ceil(data.filteredAttempts / data.pageSize));
+  return (
+    <>
+      <Slate
+        title="Shot by shot"
+        meta={[
+          `Page ${data.page} of ${whole(pages)}`,
+          `${whole(data.filteredAttempts)} shots`,
+        ]}
+      />
+      <div className="studio__pager">
+        <button disabled={data.page <= 1} onClick={() => onPage(data.page - 1)}>
+          Previous shot page
+        </button>
+        <button disabled={data.page >= pages} onClick={() => onPage(data.page + 1)}>
+          Next shot page
+        </button>
+      </div>
+      {!data.shots.length ? (
+        <p role="status">
+          {data.filteredAttempts
+            ? 'This page is past the last shot. Go back to page 1.'
+            : 'No shots match. Remove a filter to see more.'}{' '}
+          {data.page > 1 ? (
+            <button
+              type="button"
+              className="reset link-button"
+              onClick={() => onPage(1)}
+            >
+              Go to page 1
+            </button>
+          ) : null}
+        </p>
+      ) : (
+        <ResearchTable label="Shot event exact values">
+          <table>
+            <caption>Shots in playing order, with their recorded position</caption>
+            <thead>
+              <tr>
+                {[
+                  'Game',
+                  'Player',
+                  'Team',
+                  'Clock',
+                  'Result',
+                  'Shot',
+                  'Zone',
+                  'Distance (ft)',
+                  'X / Y (0.1 ft)',
+                ].map((label) => (
+                  <th scope="col" key={label}>
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.shots.map((r) => (
+                <tr
+                  key={r.id}
+                  className={activeShot === r.id ? 'is-hl' : undefined}
+                  onPointerEnter={() => onActiveShot(r.id)}
+                  onFocus={() => onActiveShot(r.id)}
+                >
+                  <th scope="row">
+                    <Link to={`/games/${r.gameId}`}>
+                      {r.date} {r.away.abbreviation} at {r.home.abbreviation}
+                    </Link>
+                  </th>
+                  <td>
+                    <Link to={`/players/${r.playerId}`}>{r.playerName}</Link>
+                  </td>
+                  <td>{r.team.abbreviation}</td>
+                  <td>
+                    {periodLabel(r.period)} {r.minutesRemaining}:
+                    {String(r.secondsRemaining).padStart(2, '0')}
+                  </td>
+                  <td>
+                    {r.made ? 'Made' : 'Missed'} {r.type}
+                  </td>
+                  <td>
+                    {r.action}
+                    {r.recovered ? ' (from play-by-play)' : ''}
+                  </td>
+                  <td>{r.zone ? `${r.zone} · ${r.area ?? ''}` : 'Not recorded'}</td>
+                  <td>{r.distanceFeet ?? 'Unknown'}</td>
+                  <td>
+                    {r.position === 'located'
+                      ? `${r.x} / ${r.y}`
+                      : r.position === 'rim'
+                        ? 'At the rim, not measured'
+                        : 'Not recorded'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ResearchTable>
+      )}
+    </>
   );
 }

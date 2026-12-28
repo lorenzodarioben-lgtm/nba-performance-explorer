@@ -219,6 +219,14 @@
   overflow-wrap: anywhere;
   outline: none;
 }
+/* The mask each line rises from reaches above the capitals, so Dončić keeps his accents. */
+.phero__name .kinetic-line {
+  padding-top: 0.3em;
+  margin-top: -0.3em;
+}
+.phero__name--accented .kinetic-line:last-child {
+  margin-top: -0.14em;
+}
 .phero__name .kinetic-line:last-child {
   color: var(--chalk);
   -webkit-text-stroke: 0;
@@ -255,6 +263,16 @@
   font: 600 15px/1.2 var(--ui);
   font-variant-numeric: tabular-nums;
   color: var(--chalk);
+}
+.phero__fact a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--dur-base) var(--ease-film);
+}
+.phero__fact a:is(:hover, :focus-visible) {
+  text-decoration-color: var(--red-hi);
 }
 .phero__actions {
   display: flex;

@@ -7,14 +7,27 @@ import { Icon } from '../../ui/Icon';
 import { useToast } from '../../ui/Toast';
 import { researchRepository } from './local-research';
 
+function isPathSaved(path: string) {
+  try {
+    return researchRepository.load().data.bookmarks.some((b) => b.path === path);
+  } catch {
+    return false;
+  }
+}
+
 export function SaveResearchButton({
   kind,
   label,
   path,
 }: Pick<ResearchBookmark, 'kind' | 'label' | 'path'>) {
-  const [message, setMessage] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [state, setState] = useState(() => ({
+    path,
+    saved: isPathSaved(path),
+    message: '',
+  }));
   const toast = useToast();
+  const saved = state.path === path ? state.saved : isPathSaved(path);
+  const message = state.path === path ? state.message : '';
   return (
     <div className="save-research">
       <button
@@ -29,11 +42,18 @@ export function SaveResearchButton({
               path,
               createdAt: new Date().toISOString(),
             });
-            setMessage(result.warning ?? 'Saved in My NBA on this device.');
-            setSaved(true);
+            setState({
+              path,
+              saved: true,
+              message: result.warning ?? 'Saved in My NBA on this device.',
+            });
             if (!result.warning) toast('Saved to My NBA');
           } catch {
-            setMessage('Could not save: limit reached or invalid internal link.');
+            setState({
+              path,
+              saved,
+              message: 'Could not save: limit reached or invalid internal link.',
+            });
           }
         }}
       >

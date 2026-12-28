@@ -128,6 +128,52 @@ describe('CC0 historical source integrity', () => {
     await expect(provider.getSeasons()).rejects.toMatchObject({ kind: 'timeout' });
     expect((await provider.getSeasons()).seasons).toHaveLength(2);
   });
+  it('names a champion from the archived Finals only where Wikidata has none', async () => {
+    const twoBlank = {
+      results: {
+        bindings: [
+          row('Q1', '1999–2000 NBA season', 'Q10'),
+          row('Q2', '2001-02 NBA season'),
+          row('Q4', '2002-03 NBA season'),
+        ],
+      },
+    };
+    const app = createApp(undefined, {
+      historyProvider: {
+        source: 'wikidata',
+        getSeasons: () =>
+          Promise.resolve({
+            ...mapHistoricalSeasons(twoBlank),
+            retrievedAt: '2026-10-13T19:00:00.000Z',
+          }),
+      },
+      archiveChampions: () => [
+        { season: '1999-00', champion: { id: 'nba:1', name: 'Not used' } },
+        {
+          season: '2001-02',
+          champion: { id: 'nba:2', name: 'Fixture franchise modern label' },
+        },
+      ],
+    });
+    const all = HistoryResponseSchema.parse(
+      (await request(app).get('/api/history/seasons')).body,
+    );
+    const by = (season: string) => all.seasons.find((s) => s.season === season)!;
+    // A stated champion is never replaced, and an undecided season stays blank.
+    expect(by('1999-00')).not.toHaveProperty('archiveChampion');
+    expect(by('2001-02')).toMatchObject({
+      winners: [],
+      archiveChampion: { id: 'nba:2', name: 'Fixture franchise modern label' },
+    });
+    expect(by('2002-03')).not.toHaveProperty('archiveChampion');
+    expect(all.provenance.warnings.join(' ')).toContain('1 finished season;');
+    // The champion filter finds the same team's archive titles too.
+    const titles = await request(app).get('/api/history/seasons?champion=wd:Q10');
+    expect(titles.body.seasons.map((s: { season: string }) => s.season)).toEqual([
+      '2001-02',
+      '1999-00',
+    ]);
+  });
   it('serves validated filter/navigation routes with honest disabled/missing states', async () => {
     const getSeasons = vi.fn().mockResolvedValue({
       ...mapHistoricalSeasons(body),

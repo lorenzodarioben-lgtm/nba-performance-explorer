@@ -75,7 +75,7 @@ describe('historical navigator', () => {
     );
     renderApp('/history/1999-00');
     await screen.findByRole('table');
-    expect(screen.getByText('Champion unavailable in source')).toBeInTheDocument();
+    expect(screen.getByText('Champion unavailable')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Fixture modern franchise name' }),
     ).toHaveAttribute('href', 'https://www.wikidata.org/wiki/Q10');
@@ -85,6 +85,36 @@ describe('historical navigator', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save to My NBA' }));
     expect(
       await screen.findByText('Saved in My NBA on this device.'),
+    ).toBeInTheDocument();
+  });
+  it('names the Finals winner where Wikidata has none, and an open season as undecided', async () => {
+    const open = `${new Date().getUTCFullYear()}-${String((new Date().getUTCFullYear() + 1) % 100).padStart(2, '0')}`;
+    server.use(
+      http.get('http://localhost/api/history/seasons/:season', () =>
+        HttpResponse.json({
+          ...body,
+          seasons: [
+            {
+              ...body.seasons[0]!,
+              id: 'wd:Q98',
+              season: '2023-24',
+              winners: [],
+              archiveChampion: { id: 'nba:1610612738', name: 'Boston Celtics' },
+            },
+            { ...body.seasons[0]!, id: 'wd:Q99', season: open, winners: [] },
+          ],
+        }),
+      ),
+    );
+    renderApp('/history/2023-24');
+    const table = await screen.findByRole('table');
+    expect(within(table).getByRole('link', { name: 'Boston Celtics' })).toHaveAttribute(
+      'href',
+      '/teams/nba:1610612738?season=2023-24',
+    );
+    expect(within(table).getByText('Not decided yet')).toBeInTheDocument();
+    expect(
+      screen.getByText('NBA.com · from the archived Finals results'),
     ).toBeInTheDocument();
   });
   it('shares year/entity filters and retains meaningful source coverage', async () => {
@@ -126,7 +156,7 @@ describe('historical navigator', () => {
     fireEvent.click(within(chapters).getByRole('button', { name: '2000s · 1 season' }));
     expect(
       screen.getByRole('link', {
-        name: '2001-02 season: champion unavailable in source',
+        name: '2001-02 season: champion unavailable',
       }),
     ).toHaveAttribute('href', '/history/2001-02');
     expect(screen.getByRole('button', { name: 'Next decade' })).toBeDisabled();
@@ -245,7 +275,7 @@ describe('2023–24 season research hub', () => {
     // The champion path still points at the recorded playoff games when the bracket is down.
     expect(
       within(hub).getByRole('link', { name: 'Recorded playoff games' }),
-    ).toHaveAttribute('href', '/games');
+    ).toHaveAttribute('href', '/games/recorded');
     expect(within(hub).getByRole('link', { name: /Standings race/ })).toHaveAttribute(
       'href',
       '/standings/race',

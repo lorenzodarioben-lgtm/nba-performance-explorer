@@ -10,6 +10,9 @@ export const CoverageDatasetIdSchema = z.enum([
   'recorded-2023-24',
   'league-2023-24',
   'playoffs-2024',
+  'shots',
+  'play-by-play',
+  'lineups',
   'shots-2018',
   'lineups-2017-18',
 ]);
@@ -32,7 +35,13 @@ export const CoverageDatasetSchema = z
     id: CoverageDatasetIdSchema,
     title: z.string().max(120),
     season: z.string().regex(/^\d{4}-\d{2}$/),
-    scope: z.enum(['regular-season', 'playoffs', 'season-tables']),
+    /** First season, for a dataset that spans several; `season` is then the last. */
+    seasonFrom: z
+      .string()
+      .regex(/^\d{4}-\d{2}$/)
+      .nullable()
+      .default(null),
+    scope: z.enum(['regular-season', 'playoffs', 'season-tables', 'all']),
     /** "complete" only when every game of the stated scope is present in the data. */
     completeness: z.enum(['complete-scope', 'partial-scope']),
     completenessNote: z.string().max(300),
@@ -42,7 +51,7 @@ export const CoverageDatasetSchema = z
         name: z.string().max(160),
         url: z.url(),
         licence: z.string().max(60),
-        licenceUrl: z.url(),
+        licenceUrl: z.url().nullable(),
         /** A source revision or version, when the source has one. */
         version: z.string().max(80).nullable(),
       })
@@ -56,7 +65,23 @@ export const CoverageDatasetSchema = z
       .array(z.object({ label: z.string().max(80), value: count }).strict())
       .max(16),
     fields: z.array(CoverageFieldSchema).max(24),
-    unavailable: z.array(z.string().max(200)).max(12),
+    unavailable: z.array(z.string().max(240)).max(12),
+    /** Season-by-season numerators and denominators, newest first. */
+    bySeason: z
+      .array(
+        z
+          .object({
+            season: z.string().regex(/^\d{4}-\d{2}$/),
+            scope: z.enum(['regular-season', 'playoffs', 'play-in']),
+            available: count,
+            total: count,
+          })
+          .strict(),
+      )
+      .max(200)
+      .default([]),
+    /** What `available` counts in the season table. */
+    bySeasonLabel: z.string().max(80).nullable().default(null),
     tools: z
       .array(
         z

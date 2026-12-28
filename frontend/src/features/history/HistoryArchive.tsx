@@ -4,7 +4,7 @@ import { Icon } from '../../ui/Icon';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { ResearchTable, SourceNote } from '../research/ResearchShell';
 import styles from '../research/research.module.css';
-import { SeasonTimeline } from './SeasonTimeline';
+import { noChampion, SeasonTimeline } from './SeasonTimeline';
 
 type HistorySelection = {
   params: URLSearchParams;
@@ -85,6 +85,19 @@ export function HistoryFilters({
   );
 }
 
+/** Where the rest of a season lives; this page holds only seasons and champions. */
+export function HistoryElsewhere() {
+  return (
+    <p>
+      This page covers seasons and champions. See also{' '}
+      <Link to="/history/champions">champions and awards since 1983–84</Link>,{' '}
+      <Link to="/history/draft">draft classes</Link>,{' '}
+      <Link to="/leaders">season leaders</Link> and{' '}
+      <Link to="/games">every box score since 1983–84</Link>.
+    </p>
+  );
+}
+
 /** The original source-backed table, shared without changing labels or provenance. */
 export function HistoryFactsTable({
   seasons,
@@ -132,10 +145,17 @@ export function HistoryFactsTable({
                       </li>
                     ))}
                   </ul>
+                ) : season.archiveChampion ? (
+                  <>
+                    <Link
+                      to={`/teams/${season.archiveChampion.id}?season=${season.season}`}
+                    >
+                      {season.archiveChampion.name}
+                    </Link>{' '}
+                    (NBA.com Finals results; Wikidata names none)
+                  </>
                 ) : (
-                  <span className="archive-missing">
-                    Champion unavailable in source
-                  </span>
+                  <span className="archive-missing">{noChampion(season.season)}</span>
                 )}
               </td>
               <td>
@@ -243,24 +263,31 @@ export function HistoryArchive({
               <h2 id="archive-research">
                 Go deeper into
                 <br />
-                2023–24.
+                archived seasons.
               </h2>
               <p>
-                Separate licensed tables.
-                <br />A different view of the season.
+                Full box-score seasons from 1983–84 on, plus licensed 2023–24 tables.
               </p>
             </div>
-            <nav aria-label="2023–24 recorded research">
+            <nav aria-label="Archived season research">
               <Link to="/standings">
-                <span>Standings</span>
+                <span>Standings (1983–84 to now)</span>
+                <Icon name="arrowRight" size={20} />
+              </Link>
+              <Link to="/standings/race">
+                <span>Standings race (all seasons)</span>
+                <Icon name="arrowRight" size={20} />
+              </Link>
+              <Link to="/games/bracket">
+                <span>Playoff brackets (1984 to now)</span>
                 <Icon name="arrowRight" size={20} />
               </Link>
               <Link to="/leaders">
-                <span>Published leaders</span>
+                <span>League leaders</span>
                 <Icon name="arrowRight" size={20} />
               </Link>
               <Link to="/games/recorded">
-                <span>Recorded 2024 playoff games</span>
+                <span>Recorded 2024 playoff games (Wikipedia)</span>
                 <Icon name="arrowRight" size={20} />
               </Link>
             </nav>
@@ -295,10 +322,7 @@ export function HistoryArchive({
               Source status: {data.status}.
             </p>
             <SourceNote provenance={data.provenance} />
-            <p>
-              Season leaderboards, awards, draft classes, complete box scores and
-              official championship totals are unavailable in this source slice.
-            </p>
+            <HistoryElsewhere />
           </section>
           <div className="archive-save">
             <label>

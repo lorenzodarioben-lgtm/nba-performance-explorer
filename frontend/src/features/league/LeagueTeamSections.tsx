@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   LeagueSeasonLabelSchema,
   LeagueTeamResponseSchema,
@@ -47,7 +48,14 @@ export function LeagueTeamSections({ teamId }: { teamId: string }) {
     return (
       <p role="alert">
         That season is not a valid season label.{' '}
-        <button type="button" onClick={() => setParams({})}>
+        <button
+          type="button"
+          onClick={() => {
+            const copy = new URLSearchParams(params);
+            copy.delete('season');
+            setParams(copy);
+          }}
+        >
           Show the latest season
         </button>
       </p>
@@ -96,7 +104,7 @@ function SeasonPanel({
           <small>
             {teamLogo(s.team.id, s.season, s.team.name)
               ? 'The mark the team used that season'
-              : 'No verified mark on file for this season, so none is shown'}
+              : 'No verified logo on file for this season, so its abbreviation is shown'}
           </small>
         </span>
       </p>
@@ -110,6 +118,24 @@ function SeasonPanel({
           ))}
         </select>
       </label>
+      <p className="team-note">
+        <Link to={`/teams/${s.team.id}/season?season=${s.season}`}>
+          Open {seasonDisplay(s.season)} game-by-game season intelligence
+        </Link>{' '}
+        ·{' '}
+        <Link to={`/standings/race?season=${s.season}&team=${s.team.id}`}>
+          Follow in standings race
+        </Link>
+        {Number(s.season.slice(0, 4)) >= 1996 ? (
+          <>
+            {' '}
+            ·{' '}
+            <Link to={`/lab/lineups/nba?season=${s.season}&team=${s.team.id}`}>
+              Lineups and on/off
+            </Link>
+          </>
+        ) : null}
+      </p>
       <dl className="statgrid">
         <Cell label="Record" value={wl(s.record.overall)} />
         <Cell label="Home" value={wl(s.record.home)} />
@@ -233,7 +259,7 @@ function SeasonPanel({
             <ol>
               {l.rows.map((r) => (
                 <li key={r.playerId}>
-                  <Link to={`/players/${r.playerId}`}>{r.name}</Link>{' '}
+                  <Link to={`/players/${r.playerId}?season=${s.season}`}>{r.name}</Link>{' '}
                   <b>{r.total.toLocaleString('en-US')}</b>{' '}
                   <small>
                     {r.perGame.toFixed(1)} per game · {r.gamesPlayed} GP
@@ -293,7 +319,9 @@ function SeasonPanel({
                   <tr key={p.playerId}>
                     <td>{p.number ?? '—'}</td>
                     <th scope="row">
-                      <Link to={`/players/${p.playerId}`}>{p.name}</Link>
+                      <Link to={`/players/${p.playerId}?season=${s.season}`}>
+                        {p.name}
+                      </Link>
                     </th>
                     <td>{p.position ?? '—'}</td>
                     <td>{p.age ?? '—'}</td>

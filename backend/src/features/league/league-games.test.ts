@@ -10,6 +10,8 @@ import {
 } from '@nba-performance-explorer/contracts';
 import { createApp } from '../../app.js';
 import { LeagueArchive } from './league-archive.js';
+import { LeagueExtras } from './league-extras.js';
+import { EventArchive } from '../event-archive/event-archive.js';
 import { LeagueGames, leagueStatus } from './league-games.js';
 import { NbaLiveClient } from './league-live.js';
 import { LeagueService } from './league-service.js';
@@ -59,7 +61,7 @@ const schedule = {
             awayTeam: team(1610612752, 'NYK', 'New York', 'Knicks', 108),
           },
           {
-            gameId: '0022600001',
+            gameId: '0022699901',
             gameStatus: 1,
             gameStatusText: '7:30 pm ET',
             gameDateEst: '2026-10-20T00:00:00Z',
@@ -72,7 +74,7 @@ const schedule = {
             awayTeam: team(1610612755, 'PHI', 'Philadelphia', '76ers'),
           },
           {
-            gameId: '0022600002',
+            gameId: '0022699902',
             gameStatus: 1,
             gameStatusText: 'TBD',
             gameDateEst: '2026-10-20T00:00:00Z',
@@ -85,7 +87,7 @@ const schedule = {
             awayTeam: team(1610612744, 'GSW', 'Golden State', 'Warriors'),
           },
           {
-            gameId: '0022600003',
+            gameId: '0022699903',
             gameStatus: 1,
             gameStatusText: 'PPD',
             gameDateEst: '2026-10-20T00:00:00Z',
@@ -98,7 +100,7 @@ const schedule = {
             awayTeam: team(1610612750, 'MIN', 'Minnesota', 'Timberwolves'),
           },
           {
-            gameId: '0022600004',
+            gameId: '0022699904',
             gameStatus: 1,
             gameStatusText: '8:00 pm ET',
             gameDateEst: '2026-10-20T00:00:00Z',
@@ -251,7 +253,7 @@ describe('games by date', () => {
       source: 'archive',
     });
     expect(semi.home.team.abbreviation).toBe('MIL');
-    expect(day.coverage).toMatch(/live NBA.com schedule could not be reached/);
+    expect(day.coverage).toContain('Current schedule not requested');
     const canceled = (await games.games('2013-04-16', undefined)).games.find(
       (g) => g.id === 'nba:0021201214',
     )!;
@@ -275,26 +277,26 @@ describe('games by date', () => {
       await games.games('2026-10-20', undefined),
     );
     const byId = new Map(day.games.map((g) => [g.id, g]));
-    expect(byId.get('nba:0022600001')).toMatchObject({
+    expect(byId.get('nba:0022699901')).toMatchObject({
       status: 'live',
       period: 3,
       clock: '4:31',
       source: 'scoreboard',
       home: { score: 71 },
     });
-    expect(byId.get('nba:0022600002')).toMatchObject({
+    expect(byId.get('nba:0022699902')).toMatchObject({
       status: 'scheduled',
       startTimeTbd: true,
       startTimeUtc: null,
       home: { score: null },
     });
-    expect(byId.get('nba:0022600003')).toMatchObject({
+    expect(byId.get('nba:0022699903')).toMatchObject({
       status: 'postponed',
       period: null,
       clock: null,
       home: { score: null },
     });
-    expect(byId.get('nba:0022600004')).toMatchObject({
+    expect(byId.get('nba:0022699904')).toMatchObject({
       neutralSite: true,
       label: 'NBA Mexico City Game',
     });
@@ -339,6 +341,87 @@ describe('game detail and play-by-play', () => {
     expect(detail.provenance.mode).toBe('committed-snapshot');
   });
 
+  it('fills quarter scores and attendance for old games from the Stats summary, when they add up', async () => {
+    const [id, , homeId, awayId, homeScore, awayScore] =
+      service.archive.seasonGames('1990-91').scopes['regular-season']!.games[0]!;
+    const split = (total: number) =>
+      [20, 21, 22, total - 63].map((score, i) => ({ period: i + 1, score }));
+    const asked: string[] = [];
+    const answer = (homePeriods: { period: number; score: number }[]) =>
+      new NbaLiveClient({
+        timeoutMs: 2000,
+        fetchImpl: (async (input: URL | RequestInfo) =>
+          asked.push(String(input)) && String(input).includes('boxscoresummaryv3')
+            ? new Response(
+                JSON.stringify({
+                  boxScoreSummary: {
+                    gameId: id,
+                    attendance: 15111,
+                    arena: { arenaName: 'A later name' },
+                    homeTeam: { teamId: homeId, periods: homePeriods },
+                    awayTeam: { teamId: awayId, periods: split(awayScore) },
+                  },
+                }),
+              )
+            : new Response('Access Denied', { status: 403 })) as typeof fetch,
+      });
+    const good = await new LeagueGames(service, answer(split(homeScore))).detail(
+      `nba:${id}`,
+    );
+    expect(good.lineScore).toMatchObject({ source: 'stats' });
+    expect(good.lineScore!.periods.reduce((t, p) => t + p.home, 0)).toBe(homeScore);
+    expect(good.venue).toEqual({
+      arena: null,
+      city: null,
+      attendance: 15111,
+      officials: [],
+    });
+    const bad = await new LeagueGames(service, answer(split(homeScore + 1))).detail(
+      `nba:${id}`,
+    );
+    // Old games never touch the CDN, so viewing one cannot mark that source as failing.
+    expect(
+      asked.some((u) => u.includes('cdn.nba.com/static/json/liveData/boxscore')),
+    ).toBe(false);
+    expect(bad.lineScore).toBeNull();
+    expect(bad.notes.join(' ')).toMatch(/No verified period scores/);
+  });
+
+  it('serves archived play-in games and playoff quarter scores without a connection', async () => {
+    const extras = new LeagueExtras();
+    const { live } = liveClient(false);
+    const games = new LeagueGames(service, live, extras);
+    const playIn = extras.postseason()!.playIn.find((g) => g.season === '2022-23')!;
+    const detail = LeagueGameDetailResponseSchema.parse(
+      await games.detail(`nba:${playIn.gameId}`),
+    );
+    expect(detail.game).toMatchObject({
+      type: 'play-in',
+      status: 'final',
+      home: { score: playIn.homeScore },
+    });
+    expect(detail.box).toBeNull();
+    expect(detail.lineScore!.source).toBe('archive');
+    const day = await games.games(playIn.date, undefined);
+    expect(day.games.map((g) => g.id)).toContain(`nba:${playIn.gameId}`);
+    const last = service.archive.seasonGames('1997-98').scopes.playoffs!.games.at(-1)!;
+    const finals = await games.detail(`nba:${last[0]}`);
+    expect(finals.box!.source).toBe('archive');
+    expect(finals.lineScore!.periods).toHaveLength(4);
+  });
+
+  it('serves an archived play-in game over HTTP with the default app wiring', async () => {
+    const playIn = new LeagueExtras().postseason()!.playIn[0]!;
+    const { live } = liveClient(false);
+    const app = createApp(undefined, { leagueService: service, leagueLive: live });
+    const response = await request(app)
+      .get(`/api/league/games/nba:${playIn.gameId}`)
+      .expect(200);
+    expect(LeagueGameDetailResponseSchema.parse(response.body).game.type).toBe(
+      'play-in',
+    );
+  });
+
   it('derives the scoring flow from ordered events and agrees with NBA.com’s own counts', async () => {
     const { live } = liveClient();
     const pbp = LeaguePlayByPlayResponseSchema.parse(
@@ -362,10 +445,30 @@ describe('game detail and play-by-play', () => {
     expect(ends).toEqual({ home: 110, away: 102 });
   });
 
+  it('serves archived plays without NBA.com, and says when there never were any', async () => {
+    const archive = new EventArchive();
+    // No NBA.com client at all: a finished game must open from the archive alone.
+    const games = new LeagueGames(service, undefined, undefined, () => archive);
+    const pbp = LeaguePlayByPlayResponseSchema.parse(
+      await games.playByPlay('nba:0020500591'),
+    );
+    expect(pbp.complete).toBe(true);
+    // Toronto at Los Angeles, 22 January 2006, quarter by quarter.
+    expect(pbp.analysis.periodScores.map((p) => [p.away, p.home])).toEqual([
+      [36, 29],
+      [27, 20],
+      [22, 42],
+      [19, 31],
+    ]);
+    await expect(games.playByPlay('nba:0028400274')).rejects.toThrow(
+      /no play-by-play for games before the 1996–97 season/,
+    );
+  });
+
   it('says why play-by-play is missing instead of inventing it', async () => {
     const { live } = liveClient();
     const games = new LeagueGames(service, live);
-    await expect(games.playByPlay('nba:0022600003')).rejects.toThrow(
+    await expect(games.playByPlay('nba:0022699903')).rejects.toThrow(
       /has not been played/,
     );
     // An old archived game whose events NBA.com does not serve here.
@@ -459,4 +562,137 @@ describe('source status and the API', () => {
     );
     expect((await request(app).get('/api/league/status?x=1')).status).toBe(400);
   });
+});
+
+it('keeps the scoreboard when the schedule fails', async () => {
+  const live = new NbaLiveClient({
+    timeoutMs: 500,
+    fetchImpl: async (url) =>
+      String(url).includes('todaysScoreboard')
+        ? Response.json(scoreboard)
+        : new Response(null, { status: 503 }),
+  });
+  const result = await new LeagueGames(service, live).games('2026-10-20', undefined);
+  expect(result.games.filter((g) => g.id === 'nba:0022699901')).toMatchObject([
+    { source: 'scoreboard', status: 'live' },
+  ]);
+  expect(result.coverage).toContain('Schedule unavailable');
+});
+it('does not call a game unknown when the schedule cannot be asked, and answers from the kept one', async () => {
+  const live = new NbaLiveClient({
+    timeoutMs: 500,
+    fetchImpl: async () => new Response(null, { status: 503 }),
+  });
+  const games = new LeagueGames(service, live);
+  await expect(games.detail('nba:0022699902')).rejects.toMatchObject({
+    status: 503,
+    code: 'LEAGUE_SCHEDULE_UNREACHABLE',
+  });
+  live.keptSchedule = () => ({
+    value: schedule,
+    retrievedAt: '2026-10-19T00:00:00.000Z',
+    sourceUpdatedAt: null,
+    cached: true,
+  });
+  const kept = schedule.leagueSchedule.gameDates[0]!.games[1]!.gameId;
+  const detail = await games.detail(`nba:${kept}`);
+  expect(detail.game.id).toBe(`nba:${kept}`);
+  expect(detail.provenance.retrievedAt).toBe('2026-10-19T00:00:00.000Z');
+  await expect(games.detail('nba:0022688888')).rejects.toMatchObject({ status: 404 });
+});
+it('keeps a single verified final over a stale scheduled entry', async () => {
+  const stale = structuredClone(schedule);
+  stale.leagueSchedule.gameDates[0]!.games[1]!.gameId = '0022600001';
+  const live = new NbaLiveClient({
+    timeoutMs: 500,
+    fetchImpl: async (url) =>
+      String(url).includes('scheduleLeague')
+        ? Response.json(stale)
+        : new Response(null, { status: 503 }),
+  });
+  const result = await new LeagueGames(service, live).games('2026-10-20', undefined);
+  expect(result.games.filter((g) => g.id === 'nba:0022600001')).toMatchObject([
+    { status: 'final', source: 'archive' },
+  ]);
+});
+
+it('expires unfinished Stats plays, rejects wrong games and accepts an empty scoreboard', async () => {
+  let now = 0,
+    calls = 0;
+  const client = new NbaLiveClient({
+    timeoutMs: 500,
+    now: () => now,
+    fetchImpl: async (url) => {
+      if (String(url).includes('todaysScoreboard'))
+        return Response.json({ scoreboard: { gameDate: '2026-12-24', games: [] } });
+      calls++;
+      return Response.json({
+        game: {
+          gameId: calls === 3 ? '0022699902' : '0022699901',
+          actions: [{ period: calls }],
+        },
+      });
+    },
+  });
+  await client.playByPlayV3('0022699901');
+  expect((await client.playByPlayV3('0022699901')).cached).toBe(true);
+  now = 21000;
+  expect((await client.playByPlayV3('0022699901')).cached).toBe(false);
+  now = 42000;
+  await expect(client.playByPlayV3('0022699901')).rejects.toThrow();
+  expect(client.status.get('playbyplay')?.lastSuccessAt).toBe(
+    new Date(21000).toISOString(),
+  );
+  expect((await client.scoreboard()).value).toMatchObject({
+    scoreboard: { games: [] },
+  });
+});
+it('does not cache standings with missing results as zero wins', async () => {
+  const bad = structuredClone(standingsFixture);
+  bad.resultSets[0]!.rowSet[0]![6] = '';
+  const live = new NbaLiveClient({
+    timeoutMs: 500,
+    fetchImpl: async () => Response.json(bad),
+  });
+  await expect(live.standings('2026-27')).rejects.toThrow();
+  expect(live.status.get('standings')?.lastSuccessAt).toBeNull();
+});
+
+it('uses a matching Stats V3 box when a new final has no CDN box', async () => {
+  const board = structuredClone(scoreboard);
+  const g = board.scoreboard.games[0]!;
+  g.gameStatus = 3;
+  g.gameStatusText = 'Final';
+  const side = (t: typeof g.homeTeam) => ({
+    teamId: t.teamId,
+    players: [
+      {
+        personId: t.teamId,
+        firstName: 'Sample',
+        familyName: 'Player',
+        position: 'G',
+        statistics: { minutes: '12:30', points: t.score },
+      },
+    ],
+  });
+  const live = new NbaLiveClient({
+    timeoutMs: 500,
+    fetchImpl: async (url) => {
+      const path = String(url);
+      if (path.includes('todaysScoreboard')) return Response.json(board);
+      if (path.includes('boxscoretraditionalv3'))
+        return Response.json({
+          boxScoreTraditional: {
+            gameId: g.gameId,
+            homeTeam: side(g.homeTeam),
+            awayTeam: side(g.awayTeam),
+          },
+        });
+      return new Response(null, { status: 503 });
+    },
+  });
+  const detail = await new LeagueGames(service, live).detail('nba:' + g.gameId);
+  expect(detail.box?.source).toBe('stats');
+  expect(detail.box?.teams[0]?.players[0]?.minutes).toBe(12.5);
+  expect(detail.box?.teams.every((t) => t.addsUp)).toBe(true);
 });

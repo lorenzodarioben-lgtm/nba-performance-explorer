@@ -109,6 +109,8 @@
 /* ------------------------------------------------------------ split board */
 
 .splitboard {
+  /* Holds the visually hidden labels inside the scroller, so they cannot widen the page. */
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--line);
   background: var(--coal);
@@ -312,6 +314,9 @@
   gap: 12px;
   min-width: 0;
 }
+.race-scrub .field-label {
+  flex: none;
+}
 .race-scrub input[type='range'] {
   flex: 1;
   min-width: 120px;
@@ -484,6 +489,7 @@
 @media (max-width: 640px) {
   .race-scrub {
     flex-basis: 100%;
+    flex-wrap: wrap;
   }
 }
 

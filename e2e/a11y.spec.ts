@@ -5,17 +5,35 @@ import { routeExamples } from './routes';
 
 // Automated accessibility scan of every route in its settled state. Serious and critical
 // violations fail the run; lesser findings are attached to the report for review.
-for (const route of routeExamples) {
-  test(`${route.name} has no serious accessibility violations`, async ({
+//
+// Contrast is most of the work on the recorded archive's 363-row table, so there it gets a test
+// of its own. Between them the two parts still run every rule.
+const LONG_TABLES = new Set(['lab-recorded']);
+const scans = routeExamples.flatMap((route) =>
+  LONG_TABLES.has(route.name)
+    ? [
+        { route, part: 'contrast', label: ' (contrast)' },
+        { route, part: 'other', label: ' (every other rule)' },
+      ]
+    : [{ route, part: 'all', label: '' }],
+);
+
+for (const { route, part, label } of scans) {
+  test(`${route.name} has no serious accessibility violations${label}`, async ({
     page,
   }, info) => {
-    test.skip(info.project.name !== 'desktop', 'scanned once, at desktop width');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(route.path);
     await expect(page.locator('h1').first()).toBeVisible();
     await page.waitForLoadState('networkidle');
 
-    const results = await new AxeBuilder({ page }).analyze();
+    const axe = new AxeBuilder({ page });
+    if (part === 'contrast') axe.withRules(['color-contrast']);
+    if (part === 'other') axe.disableRules(['color-contrast']);
+    const results = await axe.analyze();
+    if (part === 'contrast') {
+      expect(results.passes.map((rule) => rule.id)).toContain('color-contrast');
+    }
     const blocking = results.violations.filter(
       (v) => v.impact === 'serious' || v.impact === 'critical',
     );
@@ -35,9 +53,8 @@ for (const route of routeExamples) {
 test('home with previews still loading has no serious accessibility violations', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'desktop', 'scanned once, at desktop width');
   const held: Route[] = [];
-  await page.route(/\/api\/(shots|standings|games)\?/, (route) => {
+  await page.route(/\/api\/(shots\?|league\/(seasons|standings|honours))/, (route) => {
     held.push(route);
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });

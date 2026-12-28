@@ -26,11 +26,13 @@ export const ObservedShootingCountsSchema = z
     threePercentage: z.number().min(0).max(1).nullable(),
     efgPercentage: z.number().min(0).max(1.5).nullable(),
     fieldGoalPoints: z.number().int().nonnegative(),
-    freeThrows: z.null(),
-    totalPoints: z.null(),
-    minutes: z.null(),
-    rebounds: z.null(),
-    assists: z.null(),
+    /** From the archived box score; null where that box score has no value. */
+    freeThrows: z.number().int().nonnegative().nullable(),
+    freeThrowAttempts: z.number().int().nonnegative().nullable(),
+    totalPoints: z.number().int().nonnegative().nullable(),
+    minutes: z.number().nonnegative().nullable(),
+    rebounds: z.number().int().nonnegative().nullable(),
+    assists: z.number().int().nonnegative().nullable(),
   })
   .strict()
   .refine(
@@ -49,6 +51,12 @@ export const ShotBoxResponseSchema = z
     away: DirectoryTeamSchema,
     minAttempts: z.number().int().positive(),
     observedAttempts: z.number().int().nonnegative(),
+    season: z.string().regex(/^\d{4}-\d{2}$/),
+    scope: z.enum(['regular-season', 'playoffs', 'play-in']),
+    /** Shots equal the box score for every player, and points add up. */
+    reconciled: z.boolean(),
+    /** How the shots differ from the box score, when they do. */
+    difference: z.string().max(400).nullable(),
     players: z
       .array(
         ObservedShootingCountsSchema.extend({

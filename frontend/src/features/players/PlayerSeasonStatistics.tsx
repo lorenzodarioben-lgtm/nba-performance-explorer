@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useSearchParams } from '../../routing/useSearchParams';
 
 import type { PlayerSeasonStats } from '@nba-performance-explorer/contracts';
 
@@ -10,6 +11,7 @@ import { springs } from '../../motion/tokens';
 import { LoadingLine, Notice } from '../../ui/DataState';
 import { Slate } from '../../ui/Slate';
 import type { TapeSpec } from '../../ui/Tape';
+import { PlayerPending } from '../league/PendingFigures';
 import { formatSeason } from '../player-hub/seasons';
 import { formatPercentage, formatPerGame } from './format';
 import { PlayerGameLog } from './PlayerGameLog';
@@ -170,17 +172,20 @@ function StatsRegion({
 }
 
 export function PlayerSeasonStatistics({ playerId }: { playerId: string }) {
+  const [params, setParams] = useSearchParams();
   const seasonsQuery = usePlayerSeasonsQuery(playerId);
   const [chosenSeason, setChosenSeason] = useState<string | null>(null);
 
   const seasons = seasonsQuery.data ?? [];
   const newestSeason = seasons[0]?.season ?? null;
-  // Derive the effective selection from the user's choice and the current list: keep a valid
-  // choice, otherwise fall back to the newest available season (or null when empty). This
-  // needs no effect, so a seasons rerender never overwrites a still-valid user selection.
+  const urlSeason = params.get('season');
+  const preferredSeason = chosenSeason ?? urlSeason;
+  // Derive the effective selection from the user's choice, the URL ?season= param, and the
+  // available list: keep a valid choice, otherwise fall back to the newest available season.
   const effectiveSeason =
-    chosenSeason !== null && seasons.some((entry) => entry.season === chosenSeason)
-      ? chosenSeason
+    preferredSeason !== null &&
+    seasons.some((entry) => entry.season === preferredSeason)
+      ? preferredSeason
       : newestSeason;
 
   const statsQuery = usePlayerSeasonStatsQuery(playerId, effectiveSeason);
@@ -221,7 +226,11 @@ export function PlayerSeasonStatistics({ playerId }: { playerId: string }) {
               id={selectId}
               value={effectiveSeason}
               onChange={(event) => {
-                setChosenSeason(event.target.value);
+                const next = event.target.value;
+                setChosenSeason(next);
+                const copy = new URLSearchParams(params);
+                copy.set('season', next);
+                setParams(copy, { replace: true });
               }}
               className="select"
             >
@@ -235,6 +244,11 @@ export function PlayerSeasonStatistics({ playerId }: { playerId: string }) {
           </div>
 
           <StatsRegion statsQuery={statsQuery} selectedSeason={effectiveSeason} />
+          <PlayerPending
+            playerId={playerId}
+            season={effectiveSeason}
+            source="season-table"
+          />
 
           <PlayerGameLog playerId={playerId} season={effectiveSeason} />
         </div>

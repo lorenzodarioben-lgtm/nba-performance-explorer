@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   HistoryQuerySchema,
   HistoryResponseSchema,
@@ -10,7 +11,12 @@ import { ResearchShell, SourceNote } from '../research/ResearchShell';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { getSceneImage } from '../../ui/sceneImages';
 import { SeasonHero } from './SeasonTimeline';
-import { HistoryArchive, HistoryFilters, HistoryFactsTable } from './HistoryArchive';
+import {
+  HistoryArchive,
+  HistoryElsewhere,
+  HistoryFilters,
+  HistoryFactsTable,
+} from './HistoryArchive';
 import { SeasonResearchHub } from './SeasonResearchHub';
 
 const ARCHIVE_SHOT = getSceneImage('kobe-shaq');
@@ -92,14 +98,24 @@ export function HistoryPage() {
     >
       <p>
         Season and champion statements from Wikidata's community-maintained CC0
-        structured facts. Missing champions remain unavailable. Entity labels may use
+        structured facts, with NBA.com’s archived Finals filling any gap. Labels may use
         modern franchise names; historical aliases and NBA team IDs are not inferred.
       </p>
       <Link to="/history">All recorded historical seasons</Link>
+      {season && Number(season.slice(0, 4)) >= 1983 && (
+        <p>
+          Explore {season.replace('-', '–')} in the NBA.com archive:{' '}
+          <Link to={`/standings?season=${season}`}>Standings</Link> ·{' '}
+          <Link to={`/standings/race?season=${season}`}>Standings race</Link> ·{' '}
+          <Link to={`/games/bracket?season=${season}`}>Playoff bracket</Link> ·{' '}
+          <Link to={`/leaders?season=${season}`}>League leaders</Link>.
+        </p>
+      )}
       {(!season || season === '2023-24') && (
         <p>
-          Separate licensed 2023–24 tables: <Link to="/standings">Standings</Link>{' '}
-          <Link to="/leaders">Published leaders</Link>{' '}
+          Separate licensed 2023–24 Wikipedia tables:{' '}
+          <Link to="/standings/wikipedia">Standings</Link>{' '}
+          <Link to="/leaders/wikipedia">Published leaders</Link>{' '}
           <Link to="/games/recorded">Recorded 2024 playoff games</Link>.
         </p>
       )}
@@ -166,10 +182,7 @@ export function HistoryPage() {
             <p role="status">No recorded historical facts match this selection.</p>
           )}
           <HistoryFactsTable seasons={data.seasons} />
-          <p>
-            Season leaderboards, awards, draft classes, complete box scores and official
-            championship totals are unavailable in this source slice.
-          </p>
+          <HistoryElsewhere />
         </>
       )}
     </ResearchShell>

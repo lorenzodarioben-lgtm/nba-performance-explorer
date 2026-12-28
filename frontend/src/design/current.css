@@ -1,0 +1,877 @@
+/* Current information: the matchup sheet, what changed, the roster and the next game. */
+
+/* ------------------------------------------------------------ tip-off in the score's place */
+.matchup--tip {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.fr .matchup__tip {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 clamp(18px, 3.4vw, 48px);
+  text-align: center;
+}
+.matchup__tip time {
+  font: 800 clamp(3rem, 6.4vw, 5.25rem) / 0.82 var(--display);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--chalk);
+}
+.matchup__tip span {
+  font: 500 12px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--chalk-3);
+}
+.matchup--tip .matchup__side,
+.matchup--tip .matchup__tip + .matchup__side {
+  border-left: 0;
+}
+
+/* ------------------------------------------------------------ availability marks */
+.status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font: 600 13.5px/1.2 var(--ui);
+  white-space: nowrap;
+  color: var(--chalk);
+}
+.status svg {
+  flex: none;
+}
+.status--out {
+  color: #fca5a5;
+}
+.status--doubtful,
+.status--questionable {
+  color: var(--amber);
+}
+.status--available {
+  color: var(--chalk-2);
+}
+
+/* ------------------------------------------------------------ what changed */
+.fr .sheet-wrap {
+  margin: -12px 0 40px;
+}
+.changed {
+  position: relative;
+  padding: 14px 18px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgb(185 28 28 / 0.3), rgb(185 28 28 / 0.06) 70%);
+}
+.changed--quiet {
+  background: var(--coal);
+}
+.changed__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.changed__lead {
+  position: relative;
+  min-width: 0;
+}
+.fr .changed__lead p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+.changed__lead b {
+  display: block;
+  font: 700 clamp(1.25rem, 2.2vw, 1.625rem) / 1.05 var(--display);
+  color: var(--chalk);
+}
+.changed__lead small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--chalk-2);
+}
+.fr .changed__more,
+.fr .sheet .link-button,
+.fr .moves .link-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  font: 600 14px/1.2 var(--ui);
+}
+.fr .changed__list {
+  margin: 10px 0 4px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-2);
+}
+.changed__list li {
+  display: grid;
+  grid-template-columns: 6.6em 2.9em minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.changed__list time {
+  font-variant-numeric: tabular-nums;
+  color: var(--chalk-3);
+}
+.changed__team {
+  font: 700 15px/1.35 var(--display);
+  color: var(--chalk-2);
+}
+.changed__list b {
+  color: var(--chalk);
+}
+.changed__why {
+  display: block;
+  color: var(--chalk-2);
+}
+.changed__list small {
+  display: block;
+  font-size: 13px;
+  color: var(--chalk-3);
+}
+
+/* ------------------------------------------------------------ two teams, side by side */
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 26px;
+}
+.sheet__side {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  align-content: start;
+  gap: 22px;
+  min-width: 0;
+}
+.sheet__side:first-child {
+  padding-right: clamp(16px, 2.6vw, 36px);
+}
+.sheet__side + .sheet__side {
+  padding-left: clamp(16px, 2.6vw, 36px);
+  border-left: 1px solid var(--line-2);
+}
+.fr .sheet__side h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.5rem;
+}
+.fr .sheet__side h3 a,
+.fr .sheet__who a,
+.fr .roster a,
+.fr .five a {
+  text-decoration-color: transparent;
+}
+.fr .sheet__side h3 a:hover,
+.fr .sheet__who a:hover,
+.fr .roster a:hover {
+  text-decoration-color: var(--red-hi);
+}
+.sheet__group h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  font: 600 15px/1.2 var(--ui);
+  color: var(--chalk);
+}
+.sheet__group h4 span {
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--chalk-3);
+}
+.sheet__group h4 .is-sure {
+  color: var(--chalk);
+}
+.sheet__group h4 .is-sure::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 5px;
+  margin: 0 7px 3px 0;
+  border: solid var(--red-hi);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+.fr .five {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(5px, 0.7vw, 10px);
+  margin: 0;
+  padding: 0;
+}
+.fr .five > li,
+.fr .sheet__list > li,
+.fr .roster > li,
+.fr .floor li {
+  padding: 0;
+}
+.fr .five > li::before,
+.fr .sheet__list > li::before,
+.fr .roster > li::before,
+.fr .floor li::before {
+  content: none;
+}
+.five > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.five a {
+  position: relative;
+  display: grid;
+  gap: 7px;
+}
+.five__photo {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 1 / 1.06;
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--film-3), var(--film));
+}
+.five__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.five a:hover .five__photo img {
+  transform: scale(1.04);
+}
+.five__photo b {
+  align-self: center;
+  font: 700 clamp(1.25rem, 2.6vw, 2rem) / 1 var(--display);
+  color: var(--chalk-4);
+}
+:is(.is-out, .is-doubtful) .five__photo img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.five__spot {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font: 600 12px/1 var(--display);
+  color: var(--chalk);
+  text-shadow:
+    0 0 3px var(--night),
+    0 0 6px var(--night);
+}
+.five__name {
+  font: 600 clamp(0.875rem, 1.35vw, 1.125rem) / 1.02 var(--display);
+  color: var(--chalk);
+  hyphens: auto;
+}
+.five .status {
+  gap: 4px;
+  font: 600 14px/1 var(--display);
+}
+.five .status svg {
+  width: 11px;
+  height: 11px;
+}
+.fr .sheet__list {
+  margin: 0;
+  padding: 0;
+}
+.sheet__list > li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  border-top: 1px solid var(--line);
+}
+.sheet__who a {
+  font-weight: 600;
+  color: var(--chalk);
+}
+.sheet__who small,
+.sheet__status small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--chalk-3);
+}
+.sheet__status {
+  text-align: right;
+}
+.fr .sheet__note,
+.fr .sheet__clear {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--chalk-3);
+}
+.fr .sheet__clear {
+  margin-top: 0;
+  color: var(--chalk-2);
+}
+.fr .sheet__group h4 + .sheet__note {
+  margin-top: 0;
+}
+.fr .sheet__asof {
+  margin: 26px 0 0;
+  font-size: 13.5px;
+  color: var(--chalk-3);
+}
+.fr .replay-note,
+.replay-note {
+  max-width: none;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px dashed var(--amber);
+  border-radius: 3px;
+  color: var(--chalk);
+}
+
+/* ------------------------------------------------------------ after tip-off */
+.fr .pregame {
+  margin: 32px 0 0;
+  border-block: 1px solid var(--line-2);
+}
+.fr .pregame > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 56px;
+  padding: 16px 0;
+  font: 700 1.25rem/1.1 var(--display);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--chalk);
+  cursor: pointer;
+}
+.pregame > summary small {
+  font: 400 14px/1.3 var(--ui);
+  color: var(--chalk-3);
+}
+.fr .pregame .sheet-wrap {
+  margin: 8px 0 24px;
+}
+.floor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 40px);
+  margin: -8px 0 28px;
+}
+.fr .floor h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 1.125rem;
+  text-transform: none;
+}
+.fr .floor ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+}
+.floor li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.floor small {
+  display: block;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--chalk-3);
+}
+
+/* ------------------------------------------------------------ next game, roster and moves */
+.nextgame,
+.fr .nextgame {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 3px;
+  background: var(--film);
+  color: var(--chalk);
+  text-decoration: none;
+  transition: background var(--dur-base) var(--ease-film);
+}
+.nextgame:hover {
+  background: var(--film-3);
+}
+.nextgame > span:not(.tlogo) {
+  flex: 1;
+  min-width: 0;
+}
+.nextgame small {
+  display: block;
+  font-size: 13px;
+  color: var(--chalk-3);
+}
+.nextgame b {
+  font: 700 1.25rem/1.1 var(--display);
+}
+.nextgame time {
+  flex: none;
+  font: 700 1.25rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.teamnow__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: 26px;
+}
+.fr .roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  align-content: start;
+  column-gap: 28px;
+  margin: 0;
+}
+.roster > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+.roster > li > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.roster a {
+  font-weight: 600;
+}
+.roster small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--chalk-3);
+}
+.roster em {
+  display: block;
+  font-style: normal;
+  color: var(--chalk-2);
+}
+.fr .moves h3 {
+  margin: 0 0 8px;
+  text-transform: none;
+}
+.moves ol,
+ol.moves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moves li {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.moves time {
+  color: var(--chalk-3);
+}
+.moves__line {
+  display: block;
+}
+.moves__line + .moves__line {
+  margin-top: 4px;
+}
+.playernow {
+  padding-top: 24px;
+}
+.playernow__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 32px;
+}
+.playernow .nextgame {
+  flex: 0 1 420px;
+}
+.playernow__status {
+  margin: 0;
+}
+.playernow__status .status {
+  font-size: 17px;
+}
+.playernow__status small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--chalk-3);
+}
+.playernow .moves {
+  flex: 1 1 280px;
+}
+.playernow .moves li {
+  padding: 0;
+  border: 0;
+}
+.playernow .moves a {
+  color: var(--chalk);
+}
+
+/* ------------------------------------------------------------ home: next up */
+.nextup {
+  padding-block: clamp(40px, 6vw, 72px) 8px;
+}
+.nextup__inner {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 3fr) minmax(0, 2fr);
+  column-gap: clamp(28px, 5vw, 72px);
+}
+/* Both columns share the heading row, so their first rules meet however the date wraps. */
+.nextup__col {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.nextup h2,
+.nextup h3 {
+  align-self: end;
+  margin: 0;
+  text-transform: uppercase;
+  color: var(--chalk);
+}
+.nextup h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  padding-bottom: 14px;
+  font: 800 clamp(1.75rem, 3.4vw, 2.75rem) / 1 var(--display);
+}
+.nextup__day > span,
+.nextup h2 small > span {
+  white-space: nowrap;
+}
+.nextup h2 small {
+  font: 600 1.125rem/1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+  color: var(--chalk-2);
+}
+.nextup h3 {
+  font: 700 1.375rem/1 var(--display);
+  letter-spacing: 0.01em;
+}
+.nextup h3 > .nextup__label {
+  display: block;
+  padding-bottom: 17px;
+}
+.nextup__toggle {
+  display: flex;
+  align-items: last baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0 17px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.nextup__toggle .nextup__label {
+  position: relative;
+}
+/* The rule draws in from the left; the words never move. */
+.nextup__toggle .nextup__label::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 2px;
+  background: var(--red-hi);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-base) var(--ease-film);
+}
+.nextup__more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+  color: var(--chalk-2);
+  transition: color var(--dur-quick) var(--ease-film);
+}
+.nextup__more svg {
+  margin-block: -2px;
+  transition:
+    rotate var(--dur-base) var(--ease-film),
+    translate var(--dur-quick) var(--ease-film);
+}
+.nextup__toggle:is([aria-expanded='true'], :focus-visible, :active)
+  .nextup__label::after {
+  transform: none;
+}
+.nextup__toggle:is([aria-expanded='true'], :focus-visible, :active) .nextup__more {
+  color: var(--chalk);
+}
+.nextup__toggle[aria-expanded='true'] .nextup__more svg {
+  rotate: 180deg;
+}
+.nextup__toggle:active .nextup__more {
+  color: var(--red-hi);
+}
+@media (hover: hover) {
+  .nextup__toggle:hover .nextup__label::after {
+    transform: none;
+  }
+  .nextup__toggle:hover .nextup__more {
+    color: var(--chalk);
+  }
+  .nextup__toggle:hover .nextup__more svg {
+    translate: 0 2px;
+  }
+  .nextup__toggle[aria-expanded='true']:hover .nextup__more svg {
+    translate: 0 -2px;
+  }
+}
+.nextup__state {
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--chalk-2);
+}
+/* Rows past the first five arrive only when asked for. */
+.nextup__news li:nth-child(n + 6) {
+  animation: nextup-in var(--dur-base) var(--ease-film) both;
+}
+@keyframes nextup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.nextup ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nextup li a {
+  color: var(--chalk);
+  text-decoration: none;
+}
+.nextup__games li a {
+  display: grid;
+  grid-template-columns: 5.6em auto minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 18px;
+  min-height: 62px;
+  border-top: 1px solid var(--line);
+  transition: background var(--dur-base) var(--ease-film);
+}
+.nextup__games li a:hover {
+  background: var(--coal);
+}
+.nextup__games time {
+  font: 700 1.25rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.nextup__teams {
+  display: grid;
+  grid-template-columns: 30px 2.6em 1.2em 30px 2.6em;
+  align-items: center;
+  gap: 8px;
+}
+.nextup__teams b {
+  font: 700 1.25rem/1 var(--display);
+}
+.nextup__teams i {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--chalk-3);
+}
+.nextup__out {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--chalk-2);
+}
+.nextup__news li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.nextup__news li a:hover > span:last-child {
+  text-decoration: underline;
+  text-decoration-color: var(--red-hi);
+  text-underline-offset: 3px;
+}
+.nextup__news small {
+  display: block;
+  font-size: 13px;
+  color: var(--chalk-3);
+}
+
+/* A full portrait in a round frame: the face, not the shoulders. */
+.pavatar--cutout {
+  object-position: 50% 0;
+}
+
+@media (max-width: 860px) {
+  .nextup__inner,
+  .teamnow__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nextup__inner {
+    grid-template-rows: none;
+  }
+  .nextup__col {
+    display: block;
+    grid-row: auto;
+  }
+  .nextup__col + .nextup__col {
+    margin-top: clamp(28px, 5vw, 40px);
+  }
+}
+@media (max-width: 700px) {
+  .matchup--tip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fr .matchup__tip {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    padding: 4px 0 18px;
+  }
+  .matchup__tip time {
+    font-size: 4.25rem;
+  }
+  .matchup--tip .matchup__side,
+  .matchup--tip .matchup__side--home {
+    gap: 12px;
+    padding: 0;
+    border-top: 0;
+  }
+  .matchup--tip .matchup__side,
+  .matchup--tip .matchup__side--home {
+    flex-direction: column;
+    text-align: center;
+  }
+  .fr .matchup--tip .matchup__name,
+  .fr .matchup--tip .matchup__side--home .matchup__name {
+    justify-self: center;
+  }
+  .matchup--tip .matchup__abbr {
+    font-size: 2rem;
+  }
+  .five .status {
+    font-size: 12.5px;
+  }
+  .five .status svg {
+    display: none;
+  }
+  .matchup--tip .matchup__label {
+    letter-spacing: 0;
+  }
+  .sheet,
+  .floor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet__side,
+  .sheet__side:first-child,
+  .sheet__side + .sheet__side {
+    padding: 0;
+    border-left: 0;
+  }
+  .sheet__side + .sheet__side {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line-2);
+  }
+  .changed {
+    padding: 14px;
+  }
+  .changed__bar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .changed__list li {
+    grid-template-columns: 2.9em minmax(0, 1fr);
+  }
+  .changed__list time {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 13px;
+  }
+  .changed__team {
+    grid-row: 1;
+  }
+  .changed__list li > span:last-child {
+    grid-column: 2;
+  }
+  .nextup__games li a {
+    grid-template-columns: 4.6em minmax(0, 1fr) 16px;
+    gap: 4px 12px;
+    padding: 10px 0;
+  }
+  .nextup__out {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .nextup__out:empty {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .nextup__teams {
+    grid-template-columns: 26px 2.4em 1em 26px 2.4em;
+    gap: 5px;
+  }
+  .nextup__teams .tlogo {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .fr .pregame > summary {
+    display: block;
+  }
+  .pregame > summary small {
+    display: block;
+    margin-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .five__photo img {
+    transition: none;
+  }
+}

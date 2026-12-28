@@ -24,6 +24,8 @@
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.0",
     "@types/supertest": "^7.2.0",
+    "hyparquet": "^1.35.3",
+    "hyparquet-compressors": "^1.1.5",
     "supertest": "^7.2.2",
     "tsx": "^4.22.4",
     "vitest": "^4.1.9"

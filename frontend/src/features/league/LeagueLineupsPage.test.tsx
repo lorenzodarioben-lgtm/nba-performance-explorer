@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import {
   LeagueLineupsResponseSchema,
   LeagueSeasonsResponseSchema,
+  LineupStintsResponseSchema,
   type LeagueLineupsResponse,
   type LeagueSeasonsResponse,
+  type LineupStintsResponse,
 } from '@nba-performance-explorer/contracts';
 
 import { renderApp } from '../../test/renderApp';
@@ -23,7 +25,7 @@ const provenance = {
   warnings: [],
 };
 const seasons: LeagueSeasonsResponse = {
-  seasons: ['2005-06', '2023-24'].map((season) => ({
+  seasons: ['1995-96', '2005-06', '2023-24'].map((season) => ({
     season,
     status: 'complete' as const,
     notes: [],
@@ -64,6 +66,11 @@ const player = (playerId: string, name: string) => ({ playerId, name });
 const lineups: LeagueLineupsResponse = {
   season: '2023-24',
   team: { id: 'nba:1610612738', abbreviation: 'BOS', name: 'Boston Celtics' },
+  scope: 'regular-season',
+  basis: 'official',
+  basisNote: null,
+  scopes: ['regular-season', 'playoffs'],
+  games: null,
   minMinutes: 50,
   totalLineups: 391,
   lineups: [
@@ -107,7 +114,7 @@ const lineups: LeagueLineupsResponse = {
   provenance,
 };
 
-describe('NBA.com lineups page', () => {
+describe('lineups page', () => {
   it('uses contract-valid fixtures', () => {
     expect(LeagueSeasonsResponseSchema.safeParse(seasons).error?.issues ?? []).toEqual(
       [],
@@ -135,8 +142,9 @@ describe('NBA.com lineups page', () => {
     // A rating NBA.com did not publish stays unknown rather than becoming zero.
     expect(within(table).getByRole('row', { name: /Fay Zeta/ })).toHaveTextContent('—');
     expect(requests[0]).toContain('season=2023-24');
-    // Only the 2007-08 seasons on are offered.
-    expect(screen.queryByRole('option', { name: '2005–06' })).toBeNull();
+    // Lineup records begin with 1996-97.
+    expect(screen.getByRole('option', { name: '2005–06' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: '1995–96' })).toBeNull();
 
     expect(screen.queryByRole('group', { name: 'Lineup comparison' })).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: /Ed Epsilon/ }));
@@ -157,6 +165,95 @@ describe('NBA.com lineups page', () => {
       '-1.2',
     );
     expect(screen.getByText('Net rating is the difference.')).toBeInTheDocument();
+  });
+
+  it('opens rebuilt playoff lineups and the stints behind one unit', async () => {
+    const asked: string[] = [];
+    const ref = { id: 'nba:1610612738', abbreviation: 'BOS', name: 'Boston Celtics' };
+    const rebuilt: LeagueLineupsResponse = {
+      ...lineups,
+      scope: 'playoffs',
+      basis: 'rebuilt',
+      basisNote: 'Rebuilt because it was asked for.',
+      minMinutes: 10,
+      games: {
+        eligible: 19,
+        used: 18,
+        excluded: [
+          { gameId: 'nba:0042300101', date: '2024-04-21', reason: 'Lineup gap' },
+        ],
+      },
+      lineups: lineups.lineups.map((l) => ({
+        ...l,
+        id: l.players.map((p) => p.playerId).join('-'),
+      })),
+    };
+    const stints: LineupStintsResponse = {
+      season: '2023-24',
+      scope: 'playoffs',
+      team: ref,
+      players: lineups.lineups[0]!.players,
+      ratings: ratings(4, 8, 125, 100),
+      pointsFor: 10,
+      pointsAgainst: 8,
+      games: [
+        {
+          gameId: 'nba:0042300405',
+          date: '2024-06-17',
+          opponent: {
+            id: 'nba:1610612742',
+            abbreviation: 'DAL',
+            name: 'Dallas Mavericks',
+          },
+          home: true,
+          seconds: 245,
+          pointsFor: 10,
+          pointsAgainst: 8,
+          stints: [
+            {
+              period: 5,
+              from: '5:00',
+              to: '0:55',
+              seconds: 245,
+              pointsFor: 10,
+              pointsAgainst: 8,
+              possessions: 8,
+              opponentPossessions: 8,
+            },
+          ],
+        },
+      ],
+      provenance,
+    };
+    expect(LineupStintsResponseSchema.safeParse(stints).error?.issues ?? []).toEqual(
+      [],
+    );
+    server.use(
+      http.get('http://localhost/api/league/seasons', () => HttpResponse.json(seasons)),
+      http.get('http://localhost/api/league/lineups', ({ request }) => {
+        asked.push(new URL(request.url).search);
+        return HttpResponse.json(rebuilt);
+      }),
+      http.get('http://localhost/api/league/lineups/stints', ({ request }) => {
+        asked.push(new URL(request.url).search);
+        return HttpResponse.json(stints);
+      }),
+    );
+    renderApp('/lab/lineups/nba?season=2023-24&team=nba:1610612738&scope=playoffs');
+    expect(await screen.findByTestId('lineup-basis')).toHaveTextContent(
+      'Rebuilt ratings. Rebuilt because it was asked for. 18 of 19 games counted.',
+    );
+    expect(screen.getByText(/is left out: lineup gap/)).toBeInTheDocument();
+    expect(asked[0]).toContain('scope=playoffs');
+    expect(asked[0]).toContain('minMinutes=10');
+    fireEvent.click(screen.getByRole('button', { name: /^Stints for .*Ed Epsilon/ }));
+    const table = await screen.findByRole('group', { name: 'Lineup stints' });
+    expect(asked.at(-1)).toContain('unit=1-2-3-4-5');
+    expect(within(table).getByRole('row', { name: /vs DAL/ })).toHaveTextContent(
+      /OT5:00–0:554:0510–8\+28\/8/,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Close stints' }));
+    expect(screen.queryByRole('group', { name: 'Lineup stints' })).toBeNull();
   });
 
   it('explains when NBA.com cannot be reached', async () => {

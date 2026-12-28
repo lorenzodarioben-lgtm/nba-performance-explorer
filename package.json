@@ -27,6 +27,9 @@
     "check:visual-assets": "node scripts/check-visual-assets.mjs",
     "validate": "npm run format:check && npm run lint && npm run check:module-case && npm run check:visual-assets && npm run typecheck && npm run test && npm run build",
     "smoke:closeout": "npm run build --workspace @nba-performance-explorer/contracts && tsx backend/src/scripts/smoke-closeout.ts",
+    "refresh:current": "npm run build --workspace @nba-performance-explorer/contracts && tsx backend/src/scripts/refresh-current.ts",
+    "import:reports": "npm run build --workspace @nba-performance-explorer/contracts && tsx backend/src/scripts/import-reports.ts",
+    "known-at": "npm run build --workspace @nba-performance-explorer/contracts && tsx backend/src/scripts/known-at.ts",
     "e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "devDependencies": {

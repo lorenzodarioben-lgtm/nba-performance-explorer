@@ -1,0 +1,406 @@
+.pr .pr-title {
+  scroll-margin-top: 128px;
+}
+.pr-sub,
+.pr-standings {
+  margin-top: 44px;
+}
+.pr-sub {
+  margin-bottom: 20px;
+}
+.pr-stages {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+.pr-stages > div {
+  background: var(--coal);
+  padding: 15px 16px;
+}
+.pr-stages b {
+  font-size: clamp(28px, 3vw, 44px);
+  display: block;
+  margin: 6px 0 14px;
+}
+.pr-stages > div:last-child b {
+  color: var(--team);
+}
+.pr-stages > div > div:last-child,
+.pr-swingrow > div {
+  height: 5px;
+  background: var(--film-3);
+}
+.pr-stages i,
+.pr-swingrow i,
+.pr-seeds i {
+  display: block;
+  background: var(--team);
+  height: 100%;
+  animation: pr-wipe var(--dur-slow) var(--ease-arena) both;
+  transform-origin: left;
+}
+@keyframes pr-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.pr-profile {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 1fr;
+  margin-top: 34px;
+}
+.pr-profile section {
+  padding-right: 24px;
+}
+.pr-profile section + section {
+  border-left: var(--edge);
+  padding-left: 24px;
+}
+.pr-profile section:last-child {
+  padding-right: 0;
+}
+.pr-profile p,
+.pr-standings p {
+  font-size: 15px;
+  margin: 12px 0;
+}
+.pr-profile .pr-kicker {
+  font-size: 10.5px;
+}
+.pr-opener,
+.pr-opp,
+.pr-swingrow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+}
+.pr-opp {
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.pr-opp small,
+.pr-opener span {
+  margin-left: auto;
+  color: var(--quiet);
+}
+.pr-opp strong,
+.pr-opp small,
+.pr-swingrow {
+  font: 500 13px var(--mono);
+}
+.pr-swingrow {
+  min-height: 32px;
+}
+.pr-swingrow > div {
+  flex: 1;
+}
+.pr-swingrow:nth-of-type(3) i {
+  background: var(--chalk-3);
+}
+.pr-seeds {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  text-align: center;
+  font: 500 11px var(--mono);
+  gap: 4px;
+}
+.pr-seeds span {
+  height: 94px;
+  display: flex;
+  align-items: end;
+  background: var(--film);
+  margin: 8px 0;
+}
+.pr-seeds i {
+  width: 100%;
+  animation-name: pr-grow;
+}
+@keyframes pr-grow {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+.pr-seeds small {
+  color: var(--chalk-2);
+  font-size: 12px;
+}
+.pr-season {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  border-top: var(--edge);
+  padding: 24px 0;
+}
+.pr-season > div:first-child {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 31%;
+}
+.pr-season b {
+  font-size: clamp(25px, 2.7vw, 36px);
+  display: block;
+  margin-top: 4px;
+}
+.pr-season > div:nth-child(3) {
+  color: var(--team);
+}
+.pr-standings > p {
+  max-width: none;
+}
+.pr-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font: 500 14px var(--mono);
+}
+.pr-table caption {
+  text-align: left;
+  margin: 22px 0 12px;
+  font: 800 26px var(--display);
+  text-transform: uppercase;
+}
+.pr-table caption small {
+  font: 500 12px var(--mono);
+  color: var(--quiet);
+}
+.pr-table th,
+.pr-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 1px 10px;
+}
+.pr-table thead {
+  background: var(--film);
+  position: sticky;
+  top: calc(var(--mast-h) + var(--subnav-h));
+  z-index: 2;
+  font: 600 14px var(--ui);
+  color: var(--chalk-2);
+}
+.pr-table [aria-sort='ascending'],
+.pr-table [aria-sort='descending'] {
+  color: var(--chalk);
+  box-shadow: inset 0 -2px var(--red-hi);
+}
+.pr-table th:first-child {
+  text-align: left;
+}
+.pr-table button {
+  min-height: 44px;
+}
+.pr-table tbody button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 16px/1.12 var(--ui);
+  text-align: left;
+}
+.pr-table tbody small {
+  width: 18px;
+  color: var(--quiet);
+}
+.pr-table tbody tr[data-active='true'] {
+  background: color-mix(in srgb, var(--team) 12%, transparent);
+  color: var(--team);
+  box-shadow: inset 3px 0 var(--team);
+}
+.pr-cut {
+  border-bottom: 1px dashed var(--chalk-3);
+}
+.pr-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: end;
+}
+.pr-range span {
+  display: block;
+  position: relative;
+  width: 100px;
+  height: 3px;
+  background: var(--film-3);
+}
+.pr-range i,
+.pr-range b {
+  position: absolute;
+  top: -2px;
+  height: 7px;
+  background: var(--chalk-3);
+}
+.pr-range b {
+  width: 3px;
+  top: -5px;
+  height: 13px;
+  background: currentColor;
+}
+.pr-mobile-sort,
+.pr-narrow {
+  display: none;
+}
+@media (hover: hover) {
+  .pr-table tbody tr:hover,
+  .pr-opp:hover,
+  .pr-opener:hover {
+    background: var(--film);
+  }
+}
+@media (max-width: 1100px) {
+  .pr-profile {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 26px;
+  }
+  .pr-profile .pr-swing {
+    border: 0;
+    padding: 0;
+    grid-column: 1/-1;
+  }
+  .pr-range span {
+    width: 70px;
+  }
+  .pr-table td,
+  .pr-table th {
+    padding: 1px 5px;
+  }
+}
+@media (max-width: 900px) {
+  .pr-wide {
+    display: none;
+  }
+  .pr-narrow {
+    display: inline;
+  }
+  .pr-season {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .pr-season > div:first-child {
+    width: auto;
+    grid-column: 1/-1;
+  }
+  .pr-mobile-sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 15px;
+  }
+  .pr-stages > div {
+    padding: 10px;
+  }
+  .pr-season b {
+    font-size: 23px;
+  }
+}
+@media (max-width: 720px) {
+  .pr-profile {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+  .pr-profile section,
+  .pr-profile section + section {
+    padding: 0;
+    border: 0;
+  }
+  .pr-profile .pr-swing {
+    order: -1;
+  }
+  .pr-stages {
+    display: flex;
+    flex-direction: column;
+  }
+  .pr-stages > div {
+    display: grid;
+    grid-template-columns: 102px 1fr 73px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .pr-stages b {
+    grid-column: 3;
+    margin: 0;
+    font-size: 23px;
+    text-align: right;
+  }
+  .pr-stages > div > div:last-child {
+    grid-area: 1/2;
+  }
+  .pr-season {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 16px 0;
+  }
+  .pr-season b {
+    font-size: 21px;
+  }
+  .pr-standings > .pr-flex {
+    flex-wrap: wrap;
+  }
+  .pr-table {
+    font-size: 12px;
+  }
+  .pr-table th,
+  .pr-table td {
+    padding: 0 2px;
+  }
+  .pr-table tbody button {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .pr-table tbody button img {
+    max-width: 22px;
+    height: auto !important;
+  }
+  .pr-table thead {
+    font-size: 13px;
+  }
+  .pr-table tbody small {
+    width: 15px;
+    text-align: right;
+  }
+  .pr-sub {
+    margin-top: 30px;
+  }
+  .pr-sub a {
+    font-size: 14px;
+    text-align: right;
+  }
+  .pr-mobile-sort select,
+  .pr-mobile-sort .pr-btn {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 400px) {
+  .pr-table {
+    font-size: 11px;
+    letter-spacing: -0.05em;
+  }
+  .pr-table tbody button {
+    font-size: 13px;
+  }
+  .pr-table tbody button img {
+    display: none;
+  }
+  .pr-opener {
+    gap: 6px;
+  }
+  .pr-seeds {
+    font-size: 9px;
+    gap: 1px;
+  }
+  .pr-stages > div {
+    padding: 8px;
+  }
+  .pr-profile .pr-opp {
+    font-size: 14px;
+  }
+  .pr-opp small {
+    font-size: 11px;
+  }
+}

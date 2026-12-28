@@ -1,9 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
+import { holdClock, settle, startClock } from './liquid-clock';
+
 const output =
-  process.env.LIQUID_PHYSICS_EVIDENCE_DIR ??
-  'docs/visual-polish/screenshots/liquid-physics-3';
+  process.env.LIQUID_PHYSICS_EVIDENCE_DIR ?? 'e2e/.artifacts/evidence/liquid-physics-3';
 mkdirSync(output, { recursive: true });
 type Stroke = {
   speed: number;
@@ -12,6 +13,8 @@ type Stroke = {
   segments?: number;
   captureContact?: string;
 };
+/** Lets time pass: on the wall clock, or on the page clock where a test holds it. */
+type Pass = (ms: number) => Promise<void>;
 
 async function prepare(page: Page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -19,7 +22,9 @@ async function prepare(page: Page) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   const ball = page.locator('.homecmp__vs');
-  await ball.scrollIntoViewIfNeeded();
+  await ball.evaluate((el) =>
+    el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  );
   await expect(ball).toHaveAttribute('data-liquid', 'ready');
   await page.waitForTimeout(900);
   return ball;
@@ -28,6 +33,7 @@ async function prepare(page: Page) {
 async function stroke(
   page: Page,
   { speed, y = 0, angle = 0, segments = 8, captureContact }: Stroke,
+  pass: Pass = (ms) => page.waitForTimeout(ms),
 ) {
   const box = (await page.locator('.homecmp__vs').boundingBox())!;
   const cx = box.x + 44,
@@ -60,23 +66,29 @@ async function stroke(
       );
   } else await page.mouse.move(cx - 135, cy - 135);
   await page.mouse.move(start.x, start.y);
-  const begin = Date.now();
+  const time = () => page.evaluate(() => Date.now());
+  const begin = await time();
   for (let i = 1; i <= segments; i++) {
-    await page.waitForTimeout((190 / segments / speed) * 1000);
+    await pass((190 / segments / speed) * 1000);
     const p = point(-95 + (190 * i) / segments);
     await page.mouse.move(p.x, p.y);
-    if (captureContact && i === Math.ceil(segments / 2))
+    if (captureContact && i === Math.ceil(segments / 2)) {
+      const vp = page.viewportSize() ?? { width: 1440, height: 900 };
+      const clipX = Math.max(0, Math.min(cx - 104, vp.width - 208));
+      const clipY = Math.max(0, Math.min(cy - 104, vp.height - 208));
       await page.screenshot({
         path: `${output}/${captureContact}-contact.png`,
-        clip: { x: cx - 104, y: cy - 104, width: 208, height: 208 },
+        clip: { x: clipX, y: clipY, width: 208, height: 208 },
       });
+    }
   }
+  const finished = await time();
   await page.evaluate((p) => {
     Object.assign(window, { liquidMouse: p });
   }, end);
   return {
     requestedSpeed: speed,
-    wallSpeed: 190 / ((Date.now() - begin) / 1000),
+    wallSpeed: 190 / ((finished - begin) / 1000),
     segments,
   };
 }
@@ -115,12 +127,18 @@ test('organic liquid has varied actual mouse outcomes across twenty slow, medium
       const before = await totals(page);
       const measurement = await stroke(page, { speed, segments });
       if (name === 'fast' && i < 3) {
+        await ball.evaluate((el) =>
+          el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+        );
         const box = (await ball.boundingBox())!;
+        const vp = page.viewportSize() ?? { width: 1440, height: 900 };
+        const clipX = Math.max(0, Math.min(box.x - 60, vp.width - 208));
+        const clipY = Math.max(0, Math.min(box.y - 60, vp.height - 208));
         for (let frame = 0; frame < 2; frame++) {
           await page.waitForTimeout(frame ? 60 : 18);
           await page.screenshot({
             path: `${output}/fast-trial-${i + 1}-${frame}.png`,
-            clip: { x: box.x - 60, y: box.y - 60, width: 208, height: 208 },
+            clip: { x: clipX, y: clipY, width: 208, height: 208 },
           });
         }
       }
@@ -172,20 +190,24 @@ test('organic liquid has varied actual mouse outcomes across twenty slow, medium
 });
 
 test('organic liquid visibly pinches off, varies by trajectory, recovers and keeps its layout', async ({
-  browser,
+  page,
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'touch preserves the static circle');
   test.setTimeout(120_000);
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    recordVideo: { dir: `${output}/video`, size: { width: 1440, height: 900 } },
-  });
-  const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await startClock(page);
   const ball = await prepare(page);
+  await holdClock(page);
+  const pass: Pass = (ms) => page.clock.runFor(ms);
+  await pass(900);
   const box = (await ball.boundingBox())!;
-  const clip = { x: box.x - 60, y: box.y - 60, width: 208, height: 208 };
+  const clip = {
+    x: Math.max(0, Math.min(box.x - 60, 1440 - 208)),
+    y: Math.max(0, Math.min(box.y - 60, 900 - 208)),
+    width: 208,
+    height: 208,
+  };
   const positions = await page
     .locator('.homecmp__vs-label,.homecmp__title,.homecmp__photo')
     .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
@@ -203,14 +225,14 @@ test('organic liquid visibly pinches off, varies by trajectory, recovers and kee
   ];
   const records = [];
   for (const [name, input] of scenarios) {
-    await expect(ball).toHaveAttribute('data-active', 'false', { timeout: 6500 });
+    await settle(page, ball, 6500);
     const before = await totals(page);
-    const actual = await stroke(page, input);
+    const actual = await stroke(page, input, pass);
     for (let frame = 0; frame < 4; frame++) {
-      await page.waitForTimeout(frame ? 55 : 12);
+      await pass(frame ? 55 : 12);
       await page.screenshot({ path: `${output}/${name}-${frame}.png`, clip });
     }
-    await expect(ball).toHaveAttribute('data-active', 'false', { timeout: 6500 });
+    await settle(page, ball, 6500);
     const after = await totals(page);
     records.push({
       name,
@@ -219,10 +241,8 @@ test('organic liquid visibly pinches off, varies by trajectory, recovers and kee
       mass: after.mass - before.mass,
     });
   }
-  const cpu = await context.newCDPSession(page);
-  await cpu.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.evaluate(() => {
-    const state = { draws: 0, intervals: [] as number[], last: 0, recording: true };
+    const state = { draws: 0 };
     Object.assign(window, { liquid3Probe: state });
     const ctx = document
       .querySelector<HTMLCanvasElement>('.homecmp__liquid')!
@@ -232,22 +252,20 @@ test('organic liquid visibly pinches off, varies by trajectory, recovers and kee
       state.draws++;
       clear(...args);
     };
-    const sample = (t: number) => {
-      if (state.last) state.intervals.push(t - state.last);
-      state.last = t;
-      if (state.recording) requestAnimationFrame(sample);
-    };
-    requestAnimationFrame(sample);
   });
   const before = await totals(page);
   for (let i = 0; i < 6; i++)
-    await stroke(page, { speed: 1500, segments: 1, angle: i % 2 ? Math.PI / 4 : 0 });
+    await stroke(
+      page,
+      { speed: 1500, segments: 1, angle: i % 2 ? Math.PI / 4 : 0 },
+      pass,
+    );
   for (let frame = 0; frame < 4; frame++) {
-    await page.waitForTimeout(45);
+    await pass(45);
     await page.screenshot({ path: `${output}/repeated-${frame}.png`, clip });
     expect(Number(await ball.getAttribute('data-droplets'))).toBeLessThanOrEqual(16);
   }
-  await expect(ball).toHaveAttribute('data-active', 'false', { timeout: 6500 });
+  await settle(page, ball, 6500);
   const after = await totals(page);
   records.push({
     name: 'repeated-during-recovery',
@@ -260,32 +278,15 @@ test('organic liquid visibly pinches off, varies by trajectory, recovers and kee
       .locator('.homecmp__vs-label,.homecmp__title,.homecmp__photo')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON())),
   ).toEqual(positions);
-  const performance = await page.evaluate(() => {
-    const probe = (
-      window as unknown as {
-        liquid3Probe: { draws: number; intervals: number[]; recording: boolean };
-      }
-    ).liquid3Probe;
-    probe.recording = false;
-    const values = probe.intervals.sort((a, b) => a - b);
-    return {
-      draws: probe.draws,
-      frames: values.length,
-      medianMs: values[Math.floor(values.length * 0.5)],
-      p95Ms: values[Math.floor(values.length * 0.95)],
-    };
-  });
-  await page.waitForTimeout(300);
-  expect(
-    await page.evaluate(
+  const draws = () =>
+    page.evaluate(
       () =>
         (window as unknown as { liquid3Probe: { draws: number } }).liquid3Probe.draws,
-    ),
-  ).toBe(performance.draws);
+    );
+  const atRest = await draws();
+  await pass(300);
+  expect(await draws()).toBe(atRest);
   expect(errors).toEqual([]);
-  const video = page.video()!;
-  await context.close();
-  await video.saveAs(`${output}/interaction.webm`);
   writeFileSync(
     `${output}/motion-checks.json`,
     JSON.stringify(
@@ -293,8 +294,7 @@ test('organic liquid visibly pinches off, varies by trajectory, recovers and kee
         viewport: { width: 1440, height: 900 },
         clip,
         records,
-        cpuThrottle: 4,
-        performance,
+        draws: atRest,
         idleDrawsStable: true,
         errors,
       },

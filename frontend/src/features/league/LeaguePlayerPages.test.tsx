@@ -201,7 +201,7 @@ describe('player records and leaderboard movement', () => {
     );
     renderApp('/players/2544/records');
     expect(
-      await screen.findByText(/holds every game of this career to date/),
+      await screen.findByText(/shows no known gaps within these seasons/),
     ).toBeInTheDocument();
     const timeline = screen.getByRole('group', { name: 'Career timeline' });
     expect(within(timeline).getAllByRole('row')).toHaveLength(3);

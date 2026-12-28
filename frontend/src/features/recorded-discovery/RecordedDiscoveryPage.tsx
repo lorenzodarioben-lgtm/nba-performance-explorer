@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import {
   ArchiveRankingMetricSchema,
   RecordedDiscoveryQuerySchema,
@@ -82,19 +83,28 @@ export function RecordedDiscoveryPage() {
             <option value="thresholds">Raw category thresholds</option>
           </select>
         </label>
-        {(['x', 'y'] as const).map((k) => (
-          <label key={k}>
-            {k === 'x' ? 'Discovery X metric' : 'Discovery Y metric'}
-            <select
-              value={params.get(k) ?? (k === 'x' ? 'pointsPerGame' : 'reboundsPerGame')}
-              onChange={(e) => update(k, e.target.value)}
-            >
-              {ArchiveRankingMetricSchema.options.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
-        ))}
+        {(['x', 'y'] as const).map((k) => {
+          const other =
+            params.get(k === 'x' ? 'y' : 'x') ??
+            (k === 'x' ? 'reboundsPerGame' : 'pointsPerGame');
+          return (
+            <label key={k}>
+              {k === 'x' ? 'Discovery X metric' : 'Discovery Y metric'}
+              <select
+                value={
+                  params.get(k) ?? (k === 'x' ? 'pointsPerGame' : 'reboundsPerGame')
+                }
+                onChange={(e) => update(k, e.target.value)}
+              >
+                {ArchiveRankingMetricSchema.options.map((m) => (
+                  <option key={m} value={m} disabled={m === other}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </label>
+          );
+        })}
         <label>
           Discovery source scope
           <select

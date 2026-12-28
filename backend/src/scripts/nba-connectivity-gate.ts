@@ -13,8 +13,11 @@ import {
   parseCareerSeasons,
   parseDirectory,
 } from '../features/players/nba-stats/nba-stats-mappers.js';
-import { currentNbaSeason } from '../features/players/nba-stats/nba-stats-player-provider.js';
-import { ProviderError } from '../features/players/provider-error.js';
+import { selectResultSet } from '../features/players/nba-stats/nba-stats-response.js';
+import {
+  ProviderError,
+  providerInvalidResponse,
+} from '../features/players/provider-error.js';
 
 // The deployment-host NBA.com connectivity gate (TASK-009 / ADR-013, strengthened in TASK-010). It
 // probes only the four approved endpoint families from the actual host, using the existing HTTP
@@ -48,6 +51,28 @@ export interface GateResult {
   detail: string;
 }
 
+// Only the probe requires evidence of a played season. Real players may have no games.
+function requireSample(
+  body: unknown,
+  set: string,
+  id: string,
+  fields: string[],
+  accept: (cells: unknown[]) => boolean,
+  singlePlayer = false,
+) {
+  const table = selectResultSet(body, set, [id, ...fields]);
+  const matches = (row: readonly unknown[]) =>
+    String(row[table.columnIndex.get(id)!]) === SAMPLE_PLAYER_ID;
+  if (
+    (singlePlayer && !table.rows.every(matches)) ||
+    !table.rows.some(
+      (row) =>
+        matches(row) && accept(fields.map((f) => row[table.columnIndex.get(f)!])),
+    )
+  )
+    throw providerInvalidResponse('Expected sample player data is missing.');
+}
+
 export function buildGateChecks(season: string): GateCheck[] {
   return [
     {
@@ -57,6 +82,14 @@ export function buildGateChecks(season: string): GateCheck[] {
       // The directory parse that backs player search.
       validate: (body) => {
         parseDirectory(body);
+        requireSample(
+          body,
+          'CommonAllPlayers',
+          'PERSON_ID',
+          ['DISPLAY_FIRST_LAST'],
+          ([name]) => name === 'LeBron James',
+          false,
+        );
       },
     },
     {
@@ -66,6 +99,14 @@ export function buildGateChecks(season: string): GateCheck[] {
       // The profile parse/map.
       validate: (body) => {
         mapPlayerProfile(body);
+        requireSample(
+          body,
+          'CommonPlayerInfo',
+          'PERSON_ID',
+          ['DISPLAY_FIRST_LAST'],
+          ([name]) => name === 'LeBron James',
+          true,
+        );
       },
     },
     {
@@ -75,6 +116,19 @@ export function buildGateChecks(season: string): GateCheck[] {
       // The career parse that backs seasons, selected-season stats, and trends.
       validate: (body) => {
         parseCareerSeasons(body);
+        requireSample(
+          body,
+          'SeasonTotalsRegularSeason',
+          'PLAYER_ID',
+          ['SEASON_ID', 'GP', 'PTS'],
+          ([year, gp, pts]) =>
+            year === season &&
+            typeof gp === 'number' &&
+            gp > 0 &&
+            typeof pts === 'number' &&
+            pts > 0,
+          true,
+        );
       },
     },
     {
@@ -89,6 +143,25 @@ export function buildGateChecks(season: string): GateCheck[] {
       // The game-log parse/map.
       validate: (body) => {
         mapGameLog(body);
+        requireSample(
+          body,
+          'PlayerGameLog',
+          'Player_ID',
+          ['SEASON_ID', 'Game_ID', 'MIN', 'PTS', 'GAME_DATE'],
+          ([year, id, min, pts, date]) =>
+            (year === season || String(year) === '2' + season.slice(0, 4)) &&
+            typeof id === 'string' &&
+            id.startsWith('002' + season.slice(2, 4)) &&
+            typeof min === 'number' &&
+            min > 0 &&
+            typeof pts === 'number' &&
+            pts > 0 &&
+            typeof date === 'string' &&
+            [season.slice(0, 4), String(Number(season.slice(0, 4)) + 1)].includes(
+              date.slice(-4),
+            ),
+          true,
+        );
       },
     },
   ];
@@ -153,7 +226,7 @@ function resolveTimeoutMs(): number {
 }
 
 async function main(): Promise<void> {
-  const season = currentNbaSeason(new Date());
+  const season = '2023-24';
   const client = createNbaStatsHttpClient({ timeoutMs: resolveTimeoutMs() });
   const results = await runConnectivityGate(client, buildGateChecks(season));
 

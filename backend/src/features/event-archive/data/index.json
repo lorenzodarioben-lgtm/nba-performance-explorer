@@ -1,0 +1,6629 @@
+{
+ "kind": "nba-event-archive",
+ "version": 1,
+ "players": {
+  "sha256": "f1d539baabb164a2ff98326a2d344083849d615772d7a29e743abbec6d487451",
+  "bytes": 51133
+ },
+ "seasons": [
+  {
+   "season": "1996-97",
+   "shots": {
+    "sha256": "4858a83f2310b50e439aaa94fe67dc7d0a829a646ce71d2a731d03de6168e651",
+    "bytes": 949056
+   },
+   "plays": {
+    "sha256": "f98f7b9a26cf7cde6c8ec70a5e9617ab8bcbf3d21bd595f2d7439cbebc319b02",
+    "bytes": 2634260
+   },
+   "stints": {
+    "sha256": "13186dd3b452a0ddf36cebfeee1a0b09de52e4c31a6ccb608cedb90d7d774e3f",
+    "bytes": 332377
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withShots": 1189,
+     "reconciled": 1179,
+     "corrected": 0,
+     "attempts": 188589,
+     "makes": 85774,
+     "threes": 39941,
+     "threeMakes": 14382,
+     "located": 121238,
+     "atRim": 66426,
+     "unlocated": 925,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       69652,
+       38354
+      ],
+      [
+       22376,
+       9705
+      ],
+      [
+       75296,
+       30308
+      ],
+      [
+       3068,
+       1214
+      ],
+      [
+       2689,
+       1079
+      ],
+      [
+       14376,
+       4815
+      ],
+      [
+       207,
+       9
+      ]
+     ],
+     "from": "1996-11-01",
+     "to": "1997-04-20"
+    },
+    "playoffs": {
+     "eligible": 72,
+     "withShots": 72,
+     "reconciled": 71,
+     "corrected": 0,
+     "attempts": 10950,
+     "makes": 4825,
+     "threes": 2770,
+     "threeMakes": 962,
+     "located": 7431,
+     "atRim": 3478,
+     "unlocated": 41,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3688,
+       2038
+      ],
+      [
+       1476,
+       628
+      ],
+      [
+       4402,
+       1685
+      ],
+      [
+       193,
+       69
+      ],
+      [
+       199,
+       65
+      ],
+      [
+       923,
+       319
+      ],
+      [
+       28,
+       0
+      ]
+     ],
+     "from": "1997-04-24",
+     "to": "1997-06-13"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withPlays": 1189,
+     "finalMatches": 1187,
+     "events": 562501
+    },
+    "playoffs": {
+     "eligible": 72,
+     "withPlays": 72,
+     "finalMatches": 71,
+     "events": 33814
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "verified": 1184,
+     "excluded": 5,
+     "stints": 34041
+    },
+    "playoffs": {
+     "eligible": 72,
+     "verified": 72,
+     "excluded": 0,
+     "stints": 2122
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0029600040",
+     "detail": "87: box 5/8/0/0, shots 5/9/0/0; 29: box 2/3/0/0, shots 2/2/0/0"
+    },
+    {
+     "gameId": "0029600085",
+     "detail": "213: box 2/12/0/0, shots 3/13/0/0; 706: box 3/8/2/3, shots 2/7/2/3"
+    },
+    {
+     "gameId": "0029600332",
+     "detail": "957: box 2/7/0/0, shots 1/6/0/0"
+    },
+    {
+     "gameId": "0029600370",
+     "detail": "45: box 7/15/7/9, shots 6/14/6/8; 88: box 2/2/0/0, shots 1/1/0/0"
+    },
+    {
+     "gameId": "0029600389",
+     "detail": "376: box 3/7/0/0, shots 4/8/0/0; 955: box 3/5/0/0, shots 2/4/0/0"
+    },
+    {
+     "gameId": "0029600536",
+     "detail": "461: box 6/9/0/0, shots 6/10/0/0; 768: box 1/3/0/0, shots 1/2/0/0"
+    },
+    {
+     "gameId": "0029600615",
+     "detail": "1080: box 3/5/2/3, shots 3/4/2/2"
+    },
+    {
+     "gameId": "0029600674",
+     "detail": "204: box 4/9/2/3, shots 4/8/2/3"
+    },
+    {
+     "gameId": "0029601102",
+     "detail": "103: box 8/20/5/11, shots 7/19/5/11; 952: box 14/30/1/4, shots 15/31/1/4"
+    },
+    {
+     "gameId": "0029601161",
+     "detail": "197: box 1/7/1/3, shots 2/8/1/3; 957: box 6/7/0/0, shots 5/6/0/0"
+    },
+    {
+     "gameId": "0049600023",
+     "detail": "384: box 3/9/0/0, shots 3/8/0/0; 436: box 7/14/0/0, shots 7/15/0/0"
+    }
+   ],
+   "playIssues": [
+    {
+     "gameId": "0029600332",
+     "detail": "Plays end 123-81; the final was 123-83"
+    },
+    {
+     "gameId": "0029600370",
+     "detail": "Plays end 91-76; the final was 93-79"
+    },
+    {
+     "gameId": "0049600063",
+     "detail": "Plays end 0-3; the final was 99-96"
+    }
+   ],
+   "rimConvention": [
+    "Driving Dunk Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Layup Shot",
+    "Slam Dunk Shot",
+    "Tip Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_1996.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_1996.tar.xz",
+     "sha256": "3828d0ba32f768087c46eb20bd30914c1570e0f10aca6dc0d0c92247b7665248",
+     "retrievedAt": "2026-12-23T05:08:33.249Z"
+    },
+    {
+     "name": "shotdetail_po_1996.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_1996.tar.xz",
+     "sha256": "e874c1319f7f8dc2e3409c5ee09f43ac9d751427adead24349bbd2bd75d9aca6",
+     "retrievedAt": "2026-12-23T05:08:36.926Z"
+    },
+    {
+     "name": "nbastatsv3_1996.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_1996.tar.xz",
+     "sha256": "393f4c34fab62fd20f5550301ddbdca2ff041fa1c11bc2a7e2a734af7537dc72",
+     "retrievedAt": "2026-12-23T05:09:14.353Z"
+    },
+    {
+     "name": "nbastatsv3_po_1996.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_1996.tar.xz",
+     "sha256": "5100dea8764d40d800080eee34d30a8c921c849c04d05ea45f4b111470e28b7e",
+     "retrievedAt": "2026-12-23T05:09:33.179Z"
+    },
+    {
+     "name": "lineup_stats_regular_1997.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_1997.parquet",
+     "sha256": "5eb268478961bfc0d97bcdcca319b5c830f7348cea2766f12fd5e03501610239",
+     "retrievedAt": "2026-12-23T05:09:00.021Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_1997.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_1997.parquet",
+     "sha256": "3d0677886fcaf303e7b049f8110cc68226ad52d63e92a2b5be5234cb3c9dc2d2",
+     "retrievedAt": "2026-12-23T05:08:50.962Z"
+    },
+    {
+     "name": "NBA.com rotations, 2 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:01:38.442Z"
+    }
+   ]
+  },
+  {
+   "season": "1997-98",
+   "shots": {
+    "sha256": "abc81e89e9a788345ef6d6f4941b47eba36893b23ab5725d878fb5384ade3ba6",
+    "bytes": 974303
+   },
+   "plays": {
+    "sha256": "6caedc0058273cea5fbbf07d2d951f9d74efe968159ce51822648d219e4fe6b5",
+    "bytes": 2684648
+   },
+   "stints": {
+    "sha256": "60988df780afbcd540e2c4a8350fa0f4a422e300cc4ed5ff69e13ce958d4e70d",
+    "bytes": 351268
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withShots": 1189,
+     "reconciled": 1180,
+     "corrected": 0,
+     "attempts": 189536,
+     "makes": 85383,
+     "threes": 30233,
+     "threeMakes": 10450,
+     "located": 140664,
+     "atRim": 48048,
+     "unlocated": 824,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       62296,
+       37778
+      ],
+      [
+       26658,
+       9862
+      ],
+      [
+       69843,
+       27175
+      ],
+      [
+       2878,
+       1053
+      ],
+      [
+       2688,
+       1018
+      ],
+      [
+       24106,
+       8249
+      ],
+      [
+       243,
+       12
+      ]
+     ],
+     "from": "1997-10-31",
+     "to": "1998-04-19"
+    },
+    "playoffs": {
+     "eligible": 71,
+     "withShots": 71,
+     "reconciled": 71,
+     "corrected": 0,
+     "attempts": 10550,
+     "makes": 4737,
+     "threes": 1983,
+     "threeMakes": 683,
+     "located": 7588,
+     "atRim": 2926,
+     "unlocated": 36,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3503,
+       2051
+      ],
+      [
+       1362,
+       554
+      ],
+      [
+       3678,
+       1440
+      ],
+      [
+       175,
+       59
+      ],
+      [
+       192,
+       81
+      ],
+      [
+       1589,
+       540
+      ],
+      [
+       15,
+       0
+      ]
+     ],
+     "from": "1998-04-23",
+     "to": "1998-06-14"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withPlays": 1189,
+     "finalMatches": 1189,
+     "events": 572370
+    },
+    "playoffs": {
+     "eligible": 71,
+     "withPlays": 71,
+     "finalMatches": 70,
+     "events": 33235
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "verified": 1186,
+     "excluded": 3,
+     "stints": 36043
+    },
+    "playoffs": {
+     "eligible": 71,
+     "verified": 71,
+     "excluded": 0,
+     "stints": 2202
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0029700048",
+     "detail": "400: box 2/6/0/0, shots 3/7/0/0; 448: box 1/2/0/1, shots 0/1/0/1"
+    },
+    {
+     "gameId": "0029700181",
+     "detail": "924: box 5/10/1/4, shots 5/9/1/4"
+    },
+    {
+     "gameId": "0029700492",
+     "detail": "389: box 4/10/0/0, shots 3/9/0/0; 937: box 4/11/1/5, shots 5/12/1/5"
+    },
+    {
+     "gameId": "0029700517",
+     "detail": "955: box 2/10/0/0, shots 2/9/0/0"
+    },
+    {
+     "gameId": "0029700715",
+     "detail": "107: box 6/14/1/1, shots 6/14/1/3"
+    },
+    {
+     "gameId": "0029700817",
+     "detail": "297: box 10/15/0/0, shots 11/16/0/0; 1110: box 3/6/0/0, shots 2/5/0/0"
+    },
+    {
+     "gameId": "0029700892",
+     "detail": "317: box 4/11/1/5, shots 4/10/1/4; 194: box 3/4/0/0, shots 3/5/0/1"
+    },
+    {
+     "gameId": "0029700944",
+     "detail": "949: box 6/18/0/0, shots 6/19/0/0; 735: box 9/16/0/0, shots 9/15/0/0"
+    },
+    {
+     "gameId": "0029701070",
+     "detail": "1425: box 3/4/0/0, shots 4/5/0/0; 107: box 7/11/2/4, shots 6/11/2/4"
+    }
+   ],
+   "playIssues": [
+    {
+     "gameId": "0049700045",
+     "detail": "Plays end 3-0; the final was 76-78"
+    }
+   ],
+   "rimConvention": [
+    "Driving Dunk Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Layup Shot",
+    "Slam Dunk Shot",
+    "Tip Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_1997.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_1997.tar.xz",
+     "sha256": "cd3f2576b8a87f237cbcf28eb03afb7fda4eef646e471f5596715b35795b2648",
+     "retrievedAt": "2026-12-23T05:08:33.310Z"
+    },
+    {
+     "name": "shotdetail_po_1997.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_1997.tar.xz",
+     "sha256": "0d570987ac3a54cf8b94a8ff0bdb32972cd336f92af62746bd7a719d9eccf384",
+     "retrievedAt": "2026-12-23T05:08:37.048Z"
+    },
+    {
+     "name": "nbastatsv3_1997.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_1997.tar.xz",
+     "sha256": "690815bed5f67f8e26d744aa16809bd5a4d16b3a216dc737608d727557f8416c",
+     "retrievedAt": "2026-12-23T05:09:13.719Z"
+    },
+    {
+     "name": "nbastatsv3_po_1997.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_1997.tar.xz",
+     "sha256": "2d74b3c503ffa53905f7b8d0abac531ffde626b77aacf910cd31f696bd394990",
+     "retrievedAt": "2026-12-23T05:09:33.988Z"
+    },
+    {
+     "name": "lineup_stats_regular_1998.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_1998.parquet",
+     "sha256": "b6d7d5b488f4702856648d062079223eeb287e9b09065cc3d68ae778ddb26ade",
+     "retrievedAt": "2026-12-23T05:08:59.868Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_1998.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_1998.parquet",
+     "sha256": "ccde29fc54e46a06d65c4d998e6377b358371a8dacef4c2addea78a32b1d4eed",
+     "retrievedAt": "2026-12-23T05:08:50.965Z"
+    },
+    {
+     "name": "NBA.com rotations, 2 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:01:51.045Z"
+    }
+   ]
+  },
+  {
+   "season": "1998-99",
+   "shots": {
+    "sha256": "f3e019263bf23cdf023bd9553bc8bfd53c0f9f4ce3ba233732322701a2dfd998",
+    "bytes": 602493
+   },
+   "plays": {
+    "sha256": "6bc14b1b002f221eab2e27165f54c35597951dad3f87492caea552d9ccd235c1",
+    "bytes": 1677499
+   },
+   "stints": {
+    "sha256": "4ab35fd1148efb95d613f24b20a838e28512503378c4da3186ad093eb697d53e",
+    "bytes": 225677
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 725,
+     "withShots": 725,
+     "reconciled": 720,
+     "corrected": 0,
+     "attempts": 113377,
+     "makes": 49549,
+     "threes": 19079,
+     "threeMakes": 6463,
+     "located": 87320,
+     "atRim": 25800,
+     "unlocated": 257,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       34845,
+       20804
+      ],
+      [
+       17208,
+       6237
+      ],
+      [
+       42028,
+       15980
+      ],
+      [
+       2119,
+       812
+      ],
+      [
+       2011,
+       731
+      ],
+      [
+       14765,
+       4892
+      ],
+      [
+       144,
+       4
+      ]
+     ],
+     "from": "1999-02-05",
+     "to": "1999-05-05"
+    },
+    "playoffs": {
+     "eligible": 66,
+     "withShots": 66,
+     "reconciled": 66,
+     "corrected": 0,
+     "attempts": 9857,
+     "makes": 4193,
+     "threes": 1812,
+     "threeMakes": 580,
+     "located": 7761,
+     "atRim": 2090,
+     "unlocated": 6,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       2822,
+       1647
+      ],
+      [
+       1567,
+       579
+      ],
+      [
+       3650,
+       1384
+      ],
+      [
+       227,
+       74
+      ],
+      [
+       242,
+       92
+      ],
+      [
+       1325,
+       413
+      ],
+      [
+       18,
+       0
+      ]
+     ],
+     "from": "1999-05-08",
+     "to": "1999-06-25"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 725,
+     "withPlays": 725,
+     "finalMatches": 725,
+     "events": 347914
+    },
+    "playoffs": {
+     "eligible": 66,
+     "withPlays": 66,
+     "finalMatches": 66,
+     "events": 31168
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 725,
+     "verified": 724,
+     "excluded": 1,
+     "stints": 21989
+    },
+    "playoffs": {
+     "eligible": 66,
+     "verified": 66,
+     "excluded": 0,
+     "stints": 2036
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0029800039",
+     "detail": "389: box 6/21/1/6, shots 6/20/1/5"
+    },
+    {
+     "gameId": "0029800052",
+     "detail": "297: box 5/10/0/0, shots 5/9/0/0; 777: box 1/6/1/4, shots 1/7/1/4"
+    },
+    {
+     "gameId": "0029800260",
+     "detail": "895: box 4/9/1/3, shots 4/8/1/3"
+    },
+    {
+     "gameId": "0029800397",
+     "detail": "436: box 10/17/0/0, shots 11/18/0/0; 1112: box 3/5/0/0, shots 2/4/0/0"
+    },
+    {
+     "gameId": "0029800661",
+     "detail": "971: box 5/9/0/0, shots 4/8/0/0; 710: box 0/0/0/0, shots 1/1/0/0"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Driving Dunk Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Layup Shot",
+    "Slam Dunk Shot",
+    "Tip Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_1998.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_1998.tar.xz",
+     "sha256": "c71e14d1d6e8f29cd91bfaebace4c378174ca4ab30700ee87fb51ef8656b53d2",
+     "retrievedAt": "2026-12-23T05:08:33.370Z"
+    },
+    {
+     "name": "shotdetail_po_1998.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_1998.tar.xz",
+     "sha256": "14386407411044d02e5583f3641c65c6245d2e0dadb37b7ec691b05830b6b7f6",
+     "retrievedAt": "2026-12-23T05:08:37.108Z"
+    },
+    {
+     "name": "nbastatsv3_1998.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_1998.tar.xz",
+     "sha256": "75c9beb763aef4da55d2d87fd5c947f54c43ef10d6df02ce33fbc308160a6f4a",
+     "retrievedAt": "2026-12-23T05:09:13.416Z"
+    },
+    {
+     "name": "nbastatsv3_po_1998.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_1998.tar.xz",
+     "sha256": "3f9fa7b506e6b26d9071634c004c9668587748b4be4d4973735da3d7050c283e",
+     "retrievedAt": "2026-12-23T05:09:34.189Z"
+    },
+    {
+     "name": "lineup_stats_regular_1999.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_1999.parquet",
+     "sha256": "d2b548b36d4eef6b1c286b19b039879628166a96ee598e24a5eb574a7083c41e",
+     "retrievedAt": "2026-12-23T05:09:01.262Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_1999.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_1999.parquet",
+     "sha256": "58c707526cb66d912888776b30a9569ebab4e4391ee10e18bc42088303749de8",
+     "retrievedAt": "2026-12-23T05:08:51.037Z"
+    },
+    {
+     "name": "NBA.com rotations, 3 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:02:01.876Z"
+    }
+   ]
+  },
+  {
+   "season": "1999-00",
+   "shots": {
+    "sha256": "e6a269963c50d2f1bd817f44d3b11c727bdf8aa9854d26743f45dab5d209e0c9",
+    "bytes": 984854
+   },
+   "plays": {
+    "sha256": "408916ea4c1c1d64faf55309b78942adfa3088ab5eb9f62501be173e888b9267",
+    "bytes": 2708980
+   },
+   "stints": {
+    "sha256": "ee2ea65bc3a10a069a0fed3915582a0faf55d9b1c5c64e45a2a3b194984b66b3",
+    "bytes": 345916
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withShots": 1189,
+     "reconciled": 1187,
+     "corrected": 0,
+     "attempts": 195220,
+     "makes": 87591,
+     "threes": 32615,
+     "threeMakes": 11513,
+     "located": 152040,
+     "atRim": 42843,
+     "unlocated": 337,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       58088,
+       35501
+      ],
+      [
+       29659,
+       11060
+      ],
+      [
+       74648,
+       29478
+      ],
+      [
+       3897,
+       1509
+      ],
+      [
+       3925,
+       1506
+      ],
+      [
+       24422,
+       8443
+      ],
+      [
+       244,
+       7
+      ]
+     ],
+     "from": "1999-11-02",
+     "to": "2000-04-19"
+    },
+    "playoffs": {
+     "eligible": 75,
+     "withShots": 75,
+     "reconciled": 75,
+     "corrected": 0,
+     "attempts": 11570,
+     "makes": 5041,
+     "threes": 2203,
+     "threeMakes": 775,
+     "located": 9136,
+     "atRim": 2424,
+     "unlocated": 10,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3178,
+       1928
+      ],
+      [
+       1945,
+       730
+      ],
+      [
+       4244,
+       1612
+      ],
+      [
+       243,
+       101
+      ],
+      [
+       284,
+       106
+      ],
+      [
+       1642,
+       561
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "from": "2000-04-22",
+     "to": "2000-06-19"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withPlays": 1189,
+     "finalMatches": 1189,
+     "events": 579867
+    },
+    "playoffs": {
+     "eligible": 75,
+     "withPlays": 75,
+     "finalMatches": 75,
+     "events": 35271
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "verified": 1187,
+     "excluded": 2,
+     "stints": 35569
+    },
+    "playoffs": {
+     "eligible": 75,
+     "verified": 75,
+     "excluded": 0,
+     "stints": 2188
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0029900355",
+     "detail": "82: box 2/2/0/0, shots 2/3/0/0; 978: box 7/14/2/6, shots 7/13/2/6"
+    },
+    {
+     "gameId": "0029900826",
+     "detail": "713: box 3/12/0/2, shots 3/12/0/3"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Driving Dunk Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Layup Shot",
+    "Slam Dunk Shot",
+    "Tip Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_1999.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_1999.tar.xz",
+     "sha256": "e92c11cf10e20d7b458753dd2a9c650ff6c8a1fb4c08bd41775cda5a0773b595",
+     "retrievedAt": "2026-12-23T05:08:33.627Z"
+    },
+    {
+     "name": "shotdetail_po_1999.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_1999.tar.xz",
+     "sha256": "5b9d7199b6eda8bc35b85faa81acae82b80bfe5ccd22d2fd00edb4cc1b3731a2",
+     "retrievedAt": "2026-12-23T05:08:37.578Z"
+    },
+    {
+     "name": "nbastatsv3_1999.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_1999.tar.xz",
+     "sha256": "84e9fcd6ba45d9ff624bc7336d06362d675808243ecaab3e4221c11d73bc0fd4",
+     "retrievedAt": "2026-12-23T05:09:14.355Z"
+    },
+    {
+     "name": "nbastatsv3_po_1999.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_1999.tar.xz",
+     "sha256": "3b3dffa97c83b9f25164d50ac6498488ce7998091ae13fd0ec2c3559905725cd",
+     "retrievedAt": "2026-12-23T05:09:34.628Z"
+    },
+    {
+     "name": "lineup_stats_regular_2000.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2000.parquet",
+     "sha256": "8d8aecce123b04765537d9020c0dae57e7c8cdbd018175406887c0b9f4e6bf84",
+     "retrievedAt": "2026-12-23T05:09:00.489Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2000.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2000.parquet",
+     "sha256": "8a0d4cef6a0df515269f36960c2ccc175dd71f2c2a22e73fe9fa0c85688cdb0b",
+     "retrievedAt": "2026-12-23T05:08:51.053Z"
+    },
+    {
+     "name": "NBA.com rotations, 4 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:02:14.583Z"
+    }
+   ]
+  },
+  {
+   "season": "2000-01",
+   "shots": {
+    "sha256": "52416342ea1bdd3a8be6e2f6cc1fc1bfc9090ae41cd7ec6c9a235f2a2e7d7c12",
+    "bytes": 979545
+   },
+   "plays": {
+    "sha256": "d8f40dab113da839a872e634b90627df1b60ac2228a55ecfd1fc6f42a7cd7c27",
+    "bytes": 2672090
+   },
+   "stints": {
+    "sha256": "7d06bde6d2bd84e08278a9bf71614c4ac9acdfaad9ec94a65d54f46479d3e016",
+    "bytes": 333846
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withShots": 1189,
+     "reconciled": 1187,
+     "corrected": 2,
+     "attempts": 191664,
+     "makes": 84865,
+     "threes": 32597,
+     "threeMakes": 11524,
+     "located": 150326,
+     "atRim": 41022,
+     "unlocated": 316,
+     "recovered": 2,
+     "duplicates": 0,
+     "zones": [
+      [
+       56031,
+       33690
+      ],
+      [
+       30063,
+       11128
+      ],
+      [
+       72687,
+       28417
+      ],
+      [
+       3993,
+       1520
+      ],
+      [
+       4092,
+       1559
+      ],
+      [
+       24182,
+       8413
+      ],
+      [
+       298,
+       13
+      ]
+     ],
+     "from": "2000-10-31",
+     "to": "2001-04-18"
+    },
+    "playoffs": {
+     "eligible": 71,
+     "withShots": 71,
+     "reconciled": 71,
+     "corrected": 0,
+     "attempts": 11394,
+     "makes": 4883,
+     "threes": 2105,
+     "threeMakes": 751,
+     "located": 8918,
+     "atRim": 2457,
+     "unlocated": 19,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3147,
+       1822
+      ],
+      [
+       1864,
+       663
+      ],
+      [
+       4260,
+       1637
+      ],
+      [
+       255,
+       118
+      ],
+      [
+       233,
+       96
+      ],
+      [
+       1592,
+       537
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "from": "2001-04-21",
+     "to": "2001-06-15"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withPlays": 1189,
+     "finalMatches": 1189,
+     "events": 568262
+    },
+    "playoffs": {
+     "eligible": 71,
+     "withPlays": 71,
+     "finalMatches": 71,
+     "events": 34080
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "verified": 1189,
+     "excluded": 0,
+     "stints": 33904
+    },
+    "playoffs": {
+     "eligible": 71,
+     "verified": 70,
+     "excluded": 1,
+     "stints": 2113
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0020000560",
+     "detail": "1882: box 9/14/0/0, shots 9/15/0/1; 697: box 4/8/3/5, shots 4/7/3/4"
+    },
+    {
+     "gameId": "0020001128",
+     "detail": "1112: box 3/5/0/0, shots 4/6/0/0; 146: box 1/2/0/1, shots 0/1/0/1"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Finger Roll Shot",
+    "Layup Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Shot",
+    "Running Layup Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot",
+    "Turnaround Finger Roll Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2000.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2000.tar.xz",
+     "sha256": "09c7eb4194f8134ed0ac1e72e6773114b014f9c9eca71079bcadb69bb5f16c8f",
+     "retrievedAt": "2026-12-23T05:08:33.781Z"
+    },
+    {
+     "name": "shotdetail_po_2000.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2000.tar.xz",
+     "sha256": "273560d01547a16c28a3ef4b1edc1e65e10317cc9c914deb4be7529dffa8a9cd",
+     "retrievedAt": "2026-12-23T05:08:37.667Z"
+    },
+    {
+     "name": "nbastatsv3_2000.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2000.tar.xz",
+     "sha256": "02917169feb060bf1cfcdf4ded762ae1489af8e2b963070b2f1096206cad5517",
+     "retrievedAt": "2026-12-23T05:09:14.318Z"
+    },
+    {
+     "name": "nbastatsv3_po_2000.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2000.tar.xz",
+     "sha256": "f71c1fcf0df2f5a9402b7bd608db72de8dd410c352624b909b171c9132c085f6",
+     "retrievedAt": "2026-12-23T05:09:34.911Z"
+    },
+    {
+     "name": "lineup_stats_regular_2001.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2001.parquet",
+     "sha256": "04d3c038c78bbbedc93977b18d0e6322ac10f5c560b6508dd4049b235fa8be4e",
+     "retrievedAt": "2026-12-23T05:09:00.639Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2001.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2001.parquet",
+     "sha256": "97fcfc554b1dbf6a20f3ea038ad79256662470a9aeb4c774b3a8a5047c0501cb",
+     "retrievedAt": "2026-12-23T05:08:51.672Z"
+    },
+    {
+     "name": "NBA.com rotations, 2 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:02:20.004Z"
+    }
+   ]
+  },
+  {
+   "season": "2001-02",
+   "shots": {
+    "sha256": "06abb5489681c3faaadc30a1e66c90ca25f5bf902cadd8af179c955a4c8a39b7",
+    "bytes": 998588
+   },
+   "plays": {
+    "sha256": "1a302d41112dd87b3225067c1ea5f8547fe8418eca7b440823ac406512fa7013",
+    "bytes": 2656075
+   },
+   "stints": {
+    "sha256": "fb7fbdf82f31fe812d33e1626c0d2648ba2a13feaa464e5aae9475e0a6e739c5",
+    "bytes": 329791
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withShots": 1189,
+     "reconciled": 1184,
+     "corrected": 10,
+     "attempts": 193261,
+     "makes": 86010,
+     "threes": 35072,
+     "threeMakes": 12401,
+     "located": 146956,
+     "atRim": 45671,
+     "unlocated": 634,
+     "recovered": 10,
+     "duplicates": 0,
+     "zones": [
+      [
+       57727,
+       34462
+      ],
+      [
+       28142,
+       10879
+      ],
+      [
+       71739,
+       28091
+      ],
+      [
+       4303,
+       1638
+      ],
+      [
+       4259,
+       1638
+      ],
+      [
+       26136,
+       9086
+      ],
+      [
+       311,
+       8
+      ]
+     ],
+     "from": "2001-10-30",
+     "to": "2002-04-17"
+    },
+    "playoffs": {
+     "eligible": 71,
+     "withShots": 71,
+     "reconciled": 71,
+     "corrected": 0,
+     "attempts": 11345,
+     "makes": 4887,
+     "threes": 2361,
+     "threeMakes": 793,
+     "located": 8680,
+     "atRim": 2655,
+     "unlocated": 10,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3447,
+       2023
+      ],
+      [
+       1631,
+       608
+      ],
+      [
+       3895,
+       1459
+      ],
+      [
+       299,
+       112
+      ],
+      [
+       307,
+       109
+      ],
+      [
+       1743,
+       571
+      ],
+      [
+       13,
+       0
+      ]
+     ],
+     "from": "2002-04-20",
+     "to": "2002-06-12"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withPlays": 1189,
+     "finalMatches": 1189,
+     "events": 561187
+    },
+    "playoffs": {
+     "eligible": 71,
+     "withPlays": 71,
+     "finalMatches": 71,
+     "events": 34401
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "verified": 1189,
+     "excluded": 0,
+     "stints": 33522
+    },
+    "playoffs": {
+     "eligible": 71,
+     "verified": 71,
+     "excluded": 0,
+     "stints": 2126
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0020100318",
+     "detail": "1507: box 3/7/0/2, shots 3/8/0/2; 1594: box 0/5/0/0, shots 0/4/0/0"
+    },
+    {
+     "gameId": "0020100349",
+     "detail": "278: box 1/3/0/0, shots 2/4/0/0; 2048: box 2/5/0/0, shots 1/4/0/0"
+    },
+    {
+     "gameId": "0020100630",
+     "detail": "2032: box 6/10/1/1, shots 5/9/1/1; 2047: box 6/10/1/4, shots 7/11/1/4"
+    },
+    {
+     "gameId": "0020100652",
+     "detail": "711: box 8/20/0/4, shots 8/19/0/3; 468: box 5/6/3/3, shots 5/7/3/3; 1727: box 4/7/2/3, shots 3/6/1/2"
+    },
+    {
+     "gameId": "0020101169",
+     "detail": "353: box 0/4/0/1, shots 0/3/0/1"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Finger Roll Shot",
+    "Follow Up Dunk Shot",
+    "Layup Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Shot",
+    "Running Layup Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot",
+    "Turnaround Finger Roll Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2001.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2001.tar.xz",
+     "sha256": "2a8a136e546806a4e6f4f0a23a3353b874d3a2b5ea32bcef73bed20a4655a272",
+     "retrievedAt": "2026-12-23T05:08:33.765Z"
+    },
+    {
+     "name": "shotdetail_po_2001.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2001.tar.xz",
+     "sha256": "032d90df63a0b5fd9a4c568a6bd2a6345e1a22afaec854697837382f8028d0c0",
+     "retrievedAt": "2026-12-23T05:08:37.882Z"
+    },
+    {
+     "name": "nbastatsv3_2001.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2001.tar.xz",
+     "sha256": "adcaeee9423c4404404bccf92c85fc8c774db88b957c6ec12df2051fb8756187",
+     "retrievedAt": "2026-12-23T05:09:13.875Z"
+    },
+    {
+     "name": "nbastatsv3_po_2001.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2001.tar.xz",
+     "sha256": "d48daa2a2886a14b602cb1037ee0965fdc425616f33917ec341d6de1cb77bf4b",
+     "retrievedAt": "2026-12-23T05:09:35.362Z"
+    },
+    {
+     "name": "lineup_stats_regular_2002.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2002.parquet",
+     "sha256": "d4cd62ce3eeced79d39bd767c9f42d51b0b4130ced53b85482cb6ab54cd30c21",
+     "retrievedAt": "2026-12-23T05:09:00.799Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2002.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2002.parquet",
+     "sha256": "65378dae648a7a4f1a7ef0ce02c395cba04cb9146f41be08420d40cc23f8173d",
+     "retrievedAt": "2026-12-23T05:08:51.786Z"
+    }
+   ]
+  },
+  {
+   "season": "2002-03",
+   "shots": {
+    "sha256": "fda1110ed00c29f479cb49cb712537f4f3b76f0a9d24e71052445156af1d46b6",
+    "bytes": 1018333
+   },
+   "plays": {
+    "sha256": "1f1292c22ebc33b6fce2f81eb30c05fd4a166a462e96ff03837bce3c631696bd",
+    "bytes": 2712158
+   },
+   "stints": {
+    "sha256": "e7c4553ff1c323c177f328af673e6c13b8f3f255259ddade4ed26a5c728bf1b7",
+    "bytes": 332960
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withShots": 1189,
+     "reconciled": 1188,
+     "corrected": 0,
+     "attempts": 192109,
+     "makes": 84937,
+     "threes": 34913,
+     "threeMakes": 12200,
+     "located": 146172,
+     "atRim": 45819,
+     "unlocated": 118,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       57793,
+       34206
+      ],
+      [
+       28393,
+       11044
+      ],
+      [
+       70958,
+       27455
+      ],
+      [
+       4716,
+       1725
+      ],
+      [
+       4560,
+       1689
+      ],
+      [
+       25224,
+       8751
+      ],
+      [
+       347,
+       6
+      ]
+     ],
+     "from": "2002-10-29",
+     "to": "2003-04-16"
+    },
+    "playoffs": {
+     "eligible": 88,
+     "withShots": 88,
+     "reconciled": 88,
+     "corrected": 0,
+     "attempts": 14005,
+     "makes": 6104,
+     "threes": 3006,
+     "threeMakes": 1068,
+     "located": 10845,
+     "atRim": 3156,
+     "unlocated": 4,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4212,
+       2450
+      ],
+      [
+       2019,
+       818
+      ],
+      [
+       4770,
+       1768
+      ],
+      [
+       406,
+       156
+      ],
+      [
+       404,
+       148
+      ],
+      [
+       2162,
+       761
+      ],
+      [
+       28,
+       0
+      ]
+     ],
+     "from": "2003-04-19",
+     "to": "2003-06-15"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withPlays": 1189,
+     "finalMatches": 1189,
+     "events": 564160
+    },
+    "playoffs": {
+     "eligible": 88,
+     "withPlays": 88,
+     "finalMatches": 88,
+     "events": 42610
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "verified": 1189,
+     "excluded": 0,
+     "stints": 33787
+    },
+    "playoffs": {
+     "eligible": 88,
+     "verified": 88,
+     "excluded": 0,
+     "stints": 2765
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0020200851",
+     "detail": "980: box 2/9/0/0, shots 2/9/0/1"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Finger Roll Shot",
+    "Follow Up Dunk Shot",
+    "Layup Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Shot",
+    "Running Layup Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot",
+    "Turnaround Finger Roll Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2002.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2002.tar.xz",
+     "sha256": "81cb202ca453da71d0922fe981b44dd2fdbfb227cb49628fdb43e1a374bb457a",
+     "retrievedAt": "2026-12-23T05:08:34.089Z"
+    },
+    {
+     "name": "shotdetail_po_2002.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2002.tar.xz",
+     "sha256": "5fa7183dc5f5a099e6f37fe1b3cce168d7686d822f319818b28e58ff81dff04c",
+     "retrievedAt": "2026-12-23T05:08:37.951Z"
+    },
+    {
+     "name": "nbastatsv3_2002.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2002.tar.xz",
+     "sha256": "9d54187e3e120a7be83c1345d73d0e46f5bb84a3a1f4437c71ab2a26b2fe211e",
+     "retrievedAt": "2026-12-23T05:09:14.907Z"
+    },
+    {
+     "name": "nbastatsv3_po_2002.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2002.tar.xz",
+     "sha256": "9ff28e25d92b7827efc100132963285be1c727cb6f02504541655b15961245e7",
+     "retrievedAt": "2026-12-23T05:09:35.571Z"
+    },
+    {
+     "name": "lineup_stats_regular_2003.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2003.parquet",
+     "sha256": "95704f27055d2ccab49e15621c4fb20ba7e1a1fa00cc0278dd6341736beadaaa",
+     "retrievedAt": "2026-12-23T05:09:01.207Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2003.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2003.parquet",
+     "sha256": "8da5fd8bf5a78255e7c0d049314eb33fa1e6bb36d35457de7e1fac8ada7d1544",
+     "retrievedAt": "2026-12-23T05:08:52.440Z"
+    },
+    {
+     "name": "NBA.com rotations, 1 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:02:26.173Z"
+    }
+   ]
+  },
+  {
+   "season": "2003-04",
+   "shots": {
+    "sha256": "151127ae0124d48a71c6529ead764dfc3cc2e8e88e37e586b1eea62329a15301",
+    "bytes": 1004649
+   },
+   "plays": {
+    "sha256": "15fb240e916777fc0a873f2d592cdada04892197506c1e0218ffbac9ae921e40",
+    "bytes": 2675451
+   },
+   "stints": {
+    "sha256": "ada3b2065840b11bf70120533f04e352154da10ae604a18fd574306da896e801",
+    "bytes": 337567
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withShots": 1189,
+     "reconciled": 1188,
+     "corrected": 0,
+     "attempts": 189803,
+     "makes": 83255,
+     "threes": 35493,
+     "threeMakes": 12322,
+     "located": 142957,
+     "atRim": 46680,
+     "unlocated": 166,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       59192,
+       34458
+      ],
+      [
+       27335,
+       10552
+      ],
+      [
+       67657,
+       25849
+      ],
+      [
+       5069,
+       1919
+      ],
+      [
+       4499,
+       1691
+      ],
+      [
+       25549,
+       8694
+      ],
+      [
+       336,
+       8
+      ]
+     ],
+     "from": "2003-10-28",
+     "to": "2004-04-14"
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withShots": 82,
+     "reconciled": 82,
+     "corrected": 0,
+     "attempts": 12617,
+     "makes": 5309,
+     "threes": 2564,
+     "threeMakes": 831,
+     "located": 9496,
+     "atRim": 3118,
+     "unlocated": 3,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3902,
+       2217
+      ],
+      [
+       1646,
+       611
+      ],
+      [
+       4505,
+       1651
+      ],
+      [
+       372,
+       124
+      ],
+      [
+       318,
+       113
+      ],
+      [
+       1847,
+       593
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "from": "2004-04-17",
+     "to": "2004-06-15"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "withPlays": 1189,
+     "finalMatches": 1188,
+     "events": 561813
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withPlays": 82,
+     "finalMatches": 82,
+     "events": 39221
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1189,
+     "verified": 1188,
+     "excluded": 1,
+     "stints": 33874
+    },
+    "playoffs": {
+     "eligible": 82,
+     "verified": 82,
+     "excluded": 0,
+     "stints": 2523
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0020300778",
+     "detail": "2407: box 2/2/0/0, shots 3/3/1/1"
+    }
+   ],
+   "playIssues": [
+    {
+     "gameId": "0020300778",
+     "detail": "Plays end 120-101; the final was 120-98"
+    }
+   ],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Finger Roll Shot",
+    "Follow Up Dunk Shot",
+    "Layup Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Shot",
+    "Running Layup Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot",
+    "Turnaround Finger Roll Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2003.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2003.tar.xz",
+     "sha256": "558be852d48c95ec6d3ff1b6b9e172b3447cc3e56fa946caa171bfed6832f9b0",
+     "retrievedAt": "2026-12-23T05:08:34.005Z"
+    },
+    {
+     "name": "shotdetail_po_2003.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2003.tar.xz",
+     "sha256": "a4d454a15361579de6210b2a35998de10ef2728da4ce85c9db9583c5cbf69bd6",
+     "retrievedAt": "2026-12-23T05:08:38.060Z"
+    },
+    {
+     "name": "nbastatsv3_2003.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2003.tar.xz",
+     "sha256": "afa45748c3db1511c1171c68385cda0b70b0d6ff5a2e38d44b953fdde334b84e",
+     "retrievedAt": "2026-12-23T05:09:15.417Z"
+    },
+    {
+     "name": "nbastatsv3_po_2003.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2003.tar.xz",
+     "sha256": "d0505f165899ea666eb4f82fb1a4881e0aa27b04866589ac2210fe683acfdf58",
+     "retrievedAt": "2026-12-23T05:09:36.051Z"
+    },
+    {
+     "name": "lineup_stats_regular_2004.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2004.parquet",
+     "sha256": "dda015c7b02d7fd420baa739c57ad5f7c63c6822cefeaae0d4ab98bdc1014862",
+     "retrievedAt": "2026-12-23T05:09:01.383Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2004.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2004.parquet",
+     "sha256": "2039aa3e8df08df91b9624f11089623997007021eb7e9264b9e59bfbdfa1edaf",
+     "retrievedAt": "2026-12-23T05:08:51.915Z"
+    },
+    {
+     "name": "NBA.com rotations, 1 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:02:38.845Z"
+    }
+   ]
+  },
+  {
+   "season": "2004-05",
+   "shots": {
+    "sha256": "f3676a451912c09955e31904a1c2b7a2131b5a498127f42347ef4b33cac652c5",
+    "bytes": 1047786
+   },
+   "plays": {
+    "sha256": "52431d7223183329e01acedab22f3f40cd5cc69a47f9f8a94d455f737bd770d8",
+    "bytes": 2833015
+   },
+   "stints": {
+    "sha256": "b2a616cfef566b9a74312fc0ffaa364a9f7e32c2efea081402407f0183678da1",
+    "bytes": 369916
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1229,
+     "corrected": 0,
+     "attempts": 197626,
+     "makes": 88435,
+     "threes": 38748,
+     "threeMakes": 13777,
+     "located": 148442,
+     "atRim": 49012,
+     "unlocated": 172,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       62991,
+       36888
+      ],
+      [
+       25758,
+       10247
+      ],
+      [
+       70034,
+       27469
+      ],
+      [
+       5541,
+       2090
+      ],
+      [
+       5307,
+       2066
+      ],
+      [
+       27460,
+       9586
+      ],
+      [
+       363,
+       3
+      ]
+     ],
+     "from": "2004-11-02",
+     "to": "2005-04-20"
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withShots": 84,
+     "reconciled": 84,
+     "corrected": 0,
+     "attempts": 13289,
+     "makes": 5957,
+     "threes": 2891,
+     "threeMakes": 1031,
+     "located": 10465,
+     "atRim": 2815,
+     "unlocated": 9,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4300,
+       2477
+      ],
+      [
+       1901,
+       775
+      ],
+      [
+       4193,
+       1673
+      ],
+      [
+       410,
+       149
+      ],
+      [
+       396,
+       151
+      ],
+      [
+       2051,
+       727
+      ],
+      [
+       29,
+       2
+      ]
+     ],
+     "from": "2005-04-23",
+     "to": "2005-06-23"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 589528
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withPlays": 84,
+     "finalMatches": 84,
+     "events": 40681
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1226,
+     "excluded": 4,
+     "stints": 37169
+    },
+    "playoffs": {
+     "eligible": 84,
+     "verified": 84,
+     "excluded": 0,
+     "stints": 2773
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0020400120",
+     "detail": "2555: box 3/4/0/0, shots 2/3/0/0; 2209: box 3/10/1/4, shots 4/11/1/4"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Finger Roll Shot",
+    "Follow Up Dunk Shot",
+    "Layup Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Shot",
+    "Running Layup Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot",
+    "Turnaround Finger Roll Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2004.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2004.tar.xz",
+     "sha256": "4159f7e2308f7924757241d125ddfd8784ac8b17626acf08de5d1bb7960aa776",
+     "retrievedAt": "2026-12-23T05:08:34.242Z"
+    },
+    {
+     "name": "shotdetail_po_2004.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2004.tar.xz",
+     "sha256": "4b62555d2317e5eba817e5a59579f2fdb1a7a67b08de3ba4d8761686be899fd8",
+     "retrievedAt": "2026-12-23T05:08:38.565Z"
+    },
+    {
+     "name": "nbastatsv3_2004.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2004.tar.xz",
+     "sha256": "9796c7b5175b212bfc6f5bf16ceb22eba1a16e8c4c5c72243d720cba37aa19a3",
+     "retrievedAt": "2026-12-23T05:09:15.191Z"
+    },
+    {
+     "name": "nbastatsv3_po_2004.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2004.tar.xz",
+     "sha256": "8cd048d5b0e6562201e06539371fa854b4fde55da95896f20de3f6ab77aca226",
+     "retrievedAt": "2026-12-23T05:09:36.572Z"
+    },
+    {
+     "name": "lineup_stats_regular_2005.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2005.parquet",
+     "sha256": "a46efac6d99d71a684f5460015ac634db4b55843956276f3295d82c0e7fbdf14",
+     "retrievedAt": "2026-12-23T05:09:01.592Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2005.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2005.parquet",
+     "sha256": "1a480a7bddc54648cdc9447511973a9aeb6a9d89d169d054353b4e7850b76f80",
+     "retrievedAt": "2026-12-23T05:08:52.389Z"
+    },
+    {
+     "name": "NBA.com rotations, 1 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:02:49.410Z"
+    }
+   ]
+  },
+  {
+   "season": "2005-06",
+   "shots": {
+    "sha256": "151f6db2dcc93c6017a6cc8d03a7c16fa9708a393b11575a29818662156662d3",
+    "bytes": 1032600
+   },
+   "plays": {
+    "sha256": "b673f4ae498fa9dc1211218ba231fdf48e8ae3a7034ec432b68be5bcb44671f3",
+    "bytes": 2797172
+   },
+   "stints": {
+    "sha256": "79b5625bcd67a35ecb707752f53ea144222abe6dc02428e6c084369f49a2b604",
+    "bytes": 369903
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1229,
+     "corrected": 0,
+     "attempts": 194314,
+     "makes": 88166,
+     "threes": 39313,
+     "threeMakes": 14086,
+     "located": 145626,
+     "atRim": 48524,
+     "unlocated": 164,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       62853,
+       37224
+      ],
+      [
+       25107,
+       10167
+      ],
+      [
+       66926,
+       26627
+      ],
+      [
+       5668,
+       2184
+      ],
+      [
+       5409,
+       2123
+      ],
+      [
+       27816,
+       9752
+      ],
+      [
+       371,
+       9
+      ]
+     ],
+     "from": "2005-11-01",
+     "to": "2006-04-19"
+    },
+    "playoffs": {
+     "eligible": 89,
+     "withShots": 89,
+     "reconciled": 89,
+     "corrected": 0,
+     "attempts": 13771,
+     "makes": 6322,
+     "threes": 3068,
+     "threeMakes": 1071,
+     "located": 10467,
+     "atRim": 3299,
+     "unlocated": 5,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4310,
+       2673
+      ],
+      [
+       2004,
+       829
+      ],
+      [
+       4390,
+       1744
+      ],
+      [
+       469,
+       174
+      ],
+      [
+       415,
+       157
+      ],
+      [
+       2154,
+       739
+      ],
+      [
+       24,
+       1
+      ]
+     ],
+     "from": "2006-04-22",
+     "to": "2006-06-20"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 583311
+    },
+    "playoffs": {
+     "eligible": 89,
+     "withPlays": 89,
+     "finalMatches": 89,
+     "events": 41960
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1229,
+     "excluded": 1,
+     "stints": 37194
+    },
+    "playoffs": {
+     "eligible": 89,
+     "verified": 89,
+     "excluded": 0,
+     "stints": 2846
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0020500043",
+     "detail": "101135: box 3/4/0/0, shots 3/3/0/0"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Finger Roll Shot",
+    "Follow Up Dunk Shot",
+    "Layup Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Shot",
+    "Running Layup Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot",
+    "Turnaround Finger Roll Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2005.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2005.tar.xz",
+     "sha256": "b6b10669e731b8f97f9596d5f07afbf1b11c76e3997d5f65d260c2f3e7bacc3f",
+     "retrievedAt": "2026-12-23T05:08:34.396Z"
+    },
+    {
+     "name": "shotdetail_po_2005.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2005.tar.xz",
+     "sha256": "41f72620ef3be30df63a839955b8c80d7258ec559ef4b47b0dfd8fdd7604855a",
+     "retrievedAt": "2026-12-23T05:08:38.693Z"
+    },
+    {
+     "name": "nbastatsv3_2005.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2005.tar.xz",
+     "sha256": "c56c3e2f08e1c3a66a4774069e55f7c7bf0e738d9193ab537c7d6bbae4f2761c",
+     "retrievedAt": "2026-12-23T05:09:19.484Z"
+    },
+    {
+     "name": "nbastatsv3_po_2005.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2005.tar.xz",
+     "sha256": "4a00b4fc582b0b6250fe1f420c1cd064997e4cb044adc04342e3e3efd76b5db0",
+     "retrievedAt": "2026-12-23T05:09:37.335Z"
+    },
+    {
+     "name": "lineup_stats_regular_2006.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2006.parquet",
+     "sha256": "13be19bede7071b5fabcb87c9ba343a88fe333dce7486d8ec3916e09246ddc73",
+     "retrievedAt": "2026-12-23T05:09:02.034Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2006.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2006.parquet",
+     "sha256": "4f278f172cc1c403987e95432777452e1b3e78f702e7c7ba6a77e9a81e4552ee",
+     "retrievedAt": "2026-12-23T05:08:52.497Z"
+    }
+   ]
+  },
+  {
+   "season": "2006-07",
+   "shots": {
+    "sha256": "3f8a4ca6cf5810f8bbae49032d37f2300f5e73f1d330a9092ec177a5628bdfb7",
+    "bytes": 1031556
+   },
+   "plays": {
+    "sha256": "5c034dc1413005502ae892f6991eabb86858ad8e4daf907d670ba16a723592d7",
+    "bytes": 2795257
+   },
+   "stints": {
+    "sha256": "5dbfb73af04143c5c34996d9d9e856509ea7dedbe02bcb91718d189c3ae11979",
+    "bytes": 370810
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1229,
+     "corrected": 0,
+     "attempts": 196072,
+     "makes": 89860,
+     "threes": 41671,
+     "threeMakes": 14926,
+     "located": 146144,
+     "atRim": 49723,
+     "unlocated": 205,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       64287,
+       38598
+      ],
+      [
+       25213,
+       10410
+      ],
+      [
+       64759,
+       25839
+      ],
+      [
+       6296,
+       2420
+      ],
+      [
+       5412,
+       2076
+      ],
+      [
+       29524,
+       10398
+      ],
+      [
+       376,
+       10
+      ]
+     ],
+     "from": "2006-10-31",
+     "to": "2007-04-18"
+    },
+    "playoffs": {
+     "eligible": 79,
+     "withShots": 79,
+     "reconciled": 79,
+     "corrected": 0,
+     "attempts": 12236,
+     "makes": 5410,
+     "threes": 2893,
+     "threeMakes": 1012,
+     "located": 9827,
+     "atRim": 2408,
+     "unlocated": 1,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3790,
+       2242
+      ],
+      [
+       1433,
+       583
+      ],
+      [
+       4126,
+       1573
+      ],
+      [
+       500,
+       211
+      ],
+      [
+       390,
+       149
+      ],
+      [
+       1965,
+       650
+      ],
+      [
+       31,
+       1
+      ]
+     ],
+     "from": "2007-04-21",
+     "to": "2007-06-14"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 585824
+    },
+    "playoffs": {
+     "eligible": 79,
+     "withPlays": 79,
+     "finalMatches": 79,
+     "events": 37359
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1229,
+     "excluded": 1,
+     "stints": 37699
+    },
+    "playoffs": {
+     "eligible": 79,
+     "verified": 79,
+     "excluded": 0,
+     "stints": 2513
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0020601198",
+     "detail": "2202: box 11/17/4/7, shots 11/17/4/6; 2229: box 4/11/1/2, shots 4/10/1/2"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Shot",
+    "Driving Layup Shot",
+    "Dunk Shot",
+    "Finger Roll Shot",
+    "Follow Up Dunk Shot",
+    "Layup Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Shot",
+    "Running Layup Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot",
+    "Turnaround Finger Roll Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2006.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2006.tar.xz",
+     "sha256": "7c238aee908a59bb707b34da321fafcb63d677fc10349997ba7c1fb7ded96ecf",
+     "retrievedAt": "2026-12-23T05:08:34.497Z"
+    },
+    {
+     "name": "shotdetail_po_2006.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2006.tar.xz",
+     "sha256": "67c6c9b506289157564665c382a4e01207a8c4d73df7fa07d106750103988772",
+     "retrievedAt": "2026-12-23T05:08:38.824Z"
+    },
+    {
+     "name": "nbastatsv3_2006.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2006.tar.xz",
+     "sha256": "b6653696e22dc55a7af122a753439d31aee0365ef79bb9ec3c312f521281aee0",
+     "retrievedAt": "2026-12-23T05:09:19.776Z"
+    },
+    {
+     "name": "nbastatsv3_po_2006.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2006.tar.xz",
+     "sha256": "c30ec7fc114b0eb12c0941ad20c4315dc819df6322e4f61efe86f8f2fb491612",
+     "retrievedAt": "2026-12-23T05:09:37.361Z"
+    },
+    {
+     "name": "lineup_stats_regular_2007.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2007.parquet",
+     "sha256": "f293b9f24eef1900c3f8c9cb8ce4a1854496a4c67c63c67e11956245023fe5f7",
+     "retrievedAt": "2026-12-23T05:09:02.088Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2007.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2007.parquet",
+     "sha256": "a1837cce5227c5d740166783a92655dc5d64d05126a3d5ad267bc61090428027",
+     "retrievedAt": "2026-12-23T05:08:52.593Z"
+    }
+   ]
+  },
+  {
+   "season": "2007-08",
+   "shots": {
+    "sha256": "1c174e94e75f9cb9a5361c407fe4e75e46930b2da2ff3c7f88f24e65eda394fb",
+    "bytes": 1066063
+   },
+   "plays": {
+    "sha256": "e88374b18ec3edaca49fb0ffc5b238af38b7bcafca7160c3397fdf00c01d096e",
+    "bytes": 2810932
+   },
+   "stints": {
+    "sha256": "374cb9edf1358ac39fda2c2ccda0b4877f913a7f367cc02988f70864349dac41",
+    "bytes": 353525
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 0,
+     "attempts": 200501,
+     "makes": 91669,
+     "threes": 44544,
+     "threeMakes": 16124,
+     "located": 149659,
+     "atRim": 50551,
+     "unlocated": 291,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       63842,
+       38309
+      ],
+      [
+       25911,
+       10585
+      ],
+      [
+       65986,
+       26528
+      ],
+      [
+       6340,
+       2479
+      ],
+      [
+       5822,
+       2327
+      ],
+      [
+       31841,
+       11284
+      ],
+      [
+       468,
+       10
+      ]
+     ],
+     "from": "2007-10-30",
+     "to": "2008-04-16"
+    },
+    "playoffs": {
+     "eligible": 86,
+     "withShots": 86,
+     "reconciled": 86,
+     "corrected": 0,
+     "attempts": 13354,
+     "makes": 5933,
+     "threes": 3017,
+     "threeMakes": 1055,
+     "located": 10634,
+     "atRim": 2717,
+     "unlocated": 3,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4257,
+       2474
+      ],
+      [
+       1670,
+       702
+      ],
+      [
+       4418,
+       1705
+      ],
+      [
+       422,
+       165
+      ],
+      [
+       382,
+       153
+      ],
+      [
+       2166,
+       733
+      ],
+      [
+       36,
+       0
+      ]
+     ],
+     "from": "2008-04-19",
+     "to": "2008-06-17"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 580649
+    },
+    "playoffs": {
+     "eligible": 86,
+     "withPlays": 86,
+     "finalMatches": 86,
+     "events": 40158
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 35531
+    },
+    "playoffs": {
+     "eligible": 86,
+     "verified": 86,
+     "excluded": 0,
+     "stints": 2520
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Layup Shot",
+    "Driving Layup Shot",
+    "Driving Reverse Layup Shot",
+    "Driving Slam Dunk Shot",
+    "Dunk Shot",
+    "Finger Roll Layup Shot",
+    "Layup Shot",
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Putback Reverse Dunk Shot",
+    "Putback Slam Dunk Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Reverse Slam Dunk Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Layup Shot",
+    "Running Layup Shot",
+    "Running Reverse Layup Shot",
+    "Running Slam Dunk Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2007.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2007.tar.xz",
+     "sha256": "067489fce1075f51cbce32f7b59a2f5e2c406a95d8f46f830a0a492677d0ceea",
+     "retrievedAt": "2026-12-23T05:08:35.036Z"
+    },
+    {
+     "name": "shotdetail_po_2007.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2007.tar.xz",
+     "sha256": "364decea7800b75b7f5ebad7cd1cb996835ed08f4759f05e9613a6f0952ff27e",
+     "retrievedAt": "2026-12-23T05:08:38.910Z"
+    },
+    {
+     "name": "nbastatsv3_2007.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2007.tar.xz",
+     "sha256": "2da43e84b9500bc6d0aea617e89a696f223627249bdbb6f30a9648c1a2c8f963",
+     "retrievedAt": "2026-12-23T05:09:20.360Z"
+    },
+    {
+     "name": "nbastatsv3_po_2007.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2007.tar.xz",
+     "sha256": "03cf174378cc7b14873fa6d880f7ff83e731d3da398a6f1b6e2c7d5034220bf1",
+     "retrievedAt": "2026-12-23T05:09:37.900Z"
+    },
+    {
+     "name": "lineup_stats_regular_2008.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2008.parquet",
+     "sha256": "f00a804dfb172e0913c693ea62484e76a7729209395248966d6216a68da62aff",
+     "retrievedAt": "2026-12-23T05:09:02.139Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2008.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2008.parquet",
+     "sha256": "dd2bdf37e35da874a572fbb0d73409e0d837e9ab7880bbaab3d0ea2de7c6a9f6",
+     "retrievedAt": "2026-12-23T05:08:53.115Z"
+    }
+   ]
+  },
+  {
+   "season": "2008-09",
+   "shots": {
+    "sha256": "7c55937eb436c1ec692d5266ea184d06d83d1aa473a838d37d47cd5e4847cefc",
+    "bytes": 1084234
+   },
+   "plays": {
+    "sha256": "03a9fa1178b89e56a41018b591bad0104d7f330e1e28381c6324218e49dd903e",
+    "bytes": 2774935
+   },
+   "stints": {
+    "sha256": "d4db9cd821903b8e43653378884b178ad07aa60048ad0d02a4fb2b12286d1a4c",
+    "bytes": 348692
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 22,
+     "attempts": 199054,
+     "makes": 91310,
+     "threes": 44583,
+     "threeMakes": 16352,
+     "located": 148916,
+     "atRim": 49981,
+     "unlocated": 157,
+     "recovered": 24,
+     "duplicates": 0,
+     "zones": [
+      [
+       64995,
+       38754
+      ],
+      [
+       25414,
+       10478
+      ],
+      [
+       63990,
+       25686
+      ],
+      [
+       6748,
+       2657
+      ],
+      [
+       5943,
+       2346
+      ],
+      [
+       31338,
+       11307
+      ],
+      [
+       445,
+       10
+      ]
+     ],
+     "from": "2008-10-28",
+     "to": "2009-04-15"
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withShots": 85,
+     "reconciled": 85,
+     "corrected": 3,
+     "attempts": 13143,
+     "makes": 5932,
+     "threes": 3276,
+     "threeMakes": 1168,
+     "located": 10159,
+     "atRim": 2979,
+     "unlocated": 5,
+     "recovered": 4,
+     "duplicates": 0,
+     "zones": [
+      [
+       4043,
+       2368
+      ],
+      [
+       1740,
+       763
+      ],
+      [
+       4080,
+       1634
+      ],
+      [
+       472,
+       205
+      ],
+      [
+       442,
+       161
+      ],
+      [
+       2316,
+       798
+      ],
+      [
+       41,
+       1
+      ]
+     ],
+     "from": "2009-04-18",
+     "to": "2009-06-14"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 576153
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withPlays": 85,
+     "finalMatches": 85,
+     "events": 39865
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 34976
+    },
+    "playoffs": {
+     "eligible": 85,
+     "verified": 85,
+     "excluded": 0,
+     "stints": 2536
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Layup Shot",
+    "Driving Layup Shot",
+    "Driving Reverse Layup Shot",
+    "Driving Slam Dunk Shot",
+    "Dunk Shot",
+    "Finger Roll Layup Shot",
+    "Layup Shot",
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Putback Slam Dunk Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Reverse Slam Dunk Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Layup Shot",
+    "Running Layup Shot",
+    "Running Reverse Layup Shot",
+    "Running Slam Dunk Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2008.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2008.tar.xz",
+     "sha256": "4cb881e5393893bce7c672c6f2d2839a6f19de478b6ce27fcf8cf75718ffbe3a",
+     "retrievedAt": "2026-12-23T05:08:34.789Z"
+    },
+    {
+     "name": "shotdetail_po_2008.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2008.tar.xz",
+     "sha256": "82a8411664c2a5d160f7bada314a03986dc0716d88d766e0fc01de492a838e47",
+     "retrievedAt": "2026-12-23T05:08:39.004Z"
+    },
+    {
+     "name": "nbastatsv3_2008.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2008.tar.xz",
+     "sha256": "dcf8dc95190f722d1a724bfdae85a4222e6b705e7e145a5fa7e48b7785d587f6",
+     "retrievedAt": "2026-12-23T05:09:20.330Z"
+    },
+    {
+     "name": "nbastatsv3_po_2008.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2008.tar.xz",
+     "sha256": "2f4238327171a45e25f9a27a0736f78c2a76fa7088ca50e2895c6b86a50ea5f8",
+     "retrievedAt": "2026-12-23T05:09:38.720Z"
+    },
+    {
+     "name": "lineup_stats_regular_2009.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2009.parquet",
+     "sha256": "3e42ba40b1fc12a2f58b15038e3046df6f190edb499023727cad0fda3e678c65",
+     "retrievedAt": "2026-12-23T05:09:04.828Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2009.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2009.parquet",
+     "sha256": "2f1c2e4f1b2e8f275b0b866dd226b8087797feb430f9dc918133e2e3ed966cea",
+     "retrievedAt": "2026-12-23T05:08:53.171Z"
+    }
+   ]
+  },
+  {
+   "season": "2009-10",
+   "shots": {
+    "sha256": "c354fab3329ee793ae7540834c76d0dd45ba4028836704ac88f63c3b93051689",
+    "bytes": 1088139
+   },
+   "plays": {
+    "sha256": "14b81b89d3299609a5ce3b0ce3871afcfe836eef3972a4f57df4fccef9f66a1e",
+    "bytes": 2815745
+   },
+   "stints": {
+    "sha256": "cb941443c8e062803cb3515cd051c2e643633c3e5b93a04ffe945474175dfde1",
+    "bytes": 348323
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 18,
+     "attempts": 200989,
+     "makes": 92730,
+     "threes": 44622,
+     "threeMakes": 15822,
+     "located": 151084,
+     "atRim": 49766,
+     "unlocated": 139,
+     "recovered": 23,
+     "duplicates": 0,
+     "zones": [
+      [
+       66623,
+       40386
+      ],
+      [
+       26426,
+       11180
+      ],
+      [
+       63169,
+       25277
+      ],
+      [
+       6263,
+       2452
+      ],
+      [
+       5633,
+       2199
+      ],
+      [
+       32238,
+       11145
+      ],
+      [
+       475,
+       17
+      ]
+     ],
+     "from": "2009-10-27",
+     "to": "2010-04-14"
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withShots": 82,
+     "reconciled": 82,
+     "corrected": 6,
+     "attempts": 12758,
+     "makes": 5778,
+     "threes": 3118,
+     "threeMakes": 1089,
+     "located": 10032,
+     "atRim": 2719,
+     "unlocated": 7,
+     "recovered": 7,
+     "duplicates": 0,
+     "zones": [
+      [
+       4110,
+       2404
+      ],
+      [
+       1780,
+       761
+      ],
+      [
+       3742,
+       1521
+      ],
+      [
+       434,
+       167
+      ],
+      [
+       403,
+       161
+      ],
+      [
+       2241,
+       760
+      ],
+      [
+       34,
+       0
+      ]
+     ],
+     "from": "2010-04-17",
+     "to": "2010-06-17"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 580088
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withPlays": 82,
+     "finalMatches": 82,
+     "events": 38663
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 35135
+    },
+    "playoffs": {
+     "eligible": 82,
+     "verified": 82,
+     "excluded": 0,
+     "stints": 2447
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [
+    "Alley Oop Dunk Shot",
+    "Alley Oop Layup shot",
+    "Driving Dunk Shot",
+    "Driving Finger Roll Layup Shot",
+    "Driving Layup Shot",
+    "Driving Reverse Layup Shot",
+    "Driving Slam Dunk Shot",
+    "Dunk Shot",
+    "Finger Roll Layup Shot",
+    "Layup Shot",
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Putback Slam Dunk Shot",
+    "Reverse Dunk Shot",
+    "Reverse Layup Shot",
+    "Reverse Slam Dunk Shot",
+    "Running Dunk Shot",
+    "Running Finger Roll Layup Shot",
+    "Running Layup Shot",
+    "Running Reverse Layup Shot",
+    "Running Slam Dunk Shot",
+    "Running Tip Shot",
+    "Slam Dunk Shot",
+    "Tip Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2009.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2009.tar.xz",
+     "sha256": "4f8613a0a4842acc6363a9f64360738e212ec2ca1f8f9423412e8f4e69cd134a",
+     "retrievedAt": "2026-12-23T05:08:34.704Z"
+    },
+    {
+     "name": "shotdetail_po_2009.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2009.tar.xz",
+     "sha256": "ba7d05942040bbba056dc37add61ba9a3bb5cf625c1694ccb058108595a0e9ca",
+     "retrievedAt": "2026-12-23T05:08:39.131Z"
+    },
+    {
+     "name": "nbastatsv3_2009.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2009.tar.xz",
+     "sha256": "afd54eb8508af5d38184b2d123121affc9799d19daf9be2108b43671626e97b0",
+     "retrievedAt": "2026-12-23T05:09:21.165Z"
+    },
+    {
+     "name": "nbastatsv3_po_2009.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2009.tar.xz",
+     "sha256": "3687e9c939a0121b4707dc2ec04b680eaf2fd535980d9c11db639f0c33917aa8",
+     "retrievedAt": "2026-12-23T05:09:38.977Z"
+    },
+    {
+     "name": "lineup_stats_regular_2010.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2010.parquet",
+     "sha256": "e5957603f437458c347626bbb10cf71a494dc12d7f864522fa3245e38653476c",
+     "retrievedAt": "2026-12-23T05:09:03.192Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2010.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2010.parquet",
+     "sha256": "b99ccbc2f7cea9d51d24dd4677c6f2f309ce7f56be66af9538a08830fa281876",
+     "retrievedAt": "2026-12-23T05:08:53.327Z"
+    }
+   ]
+  },
+  {
+   "season": "2010-11",
+   "shots": {
+    "sha256": "19639c3d93e0ba32c1a88bc1a829d843ba755dbcbbc43d13158dbf72ebf0fbb1",
+    "bytes": 1126154
+   },
+   "plays": {
+    "sha256": "91a9aeb08fc312b1343e70de203c48ed88808fb0e2be3d8b4937091be0109546",
+    "bytes": 2841581
+   },
+   "stints": {
+    "sha256": "12529ecab16b3dddde876011a1193f67c72a13e699778b99ff3a55c42ff2ac89",
+    "bytes": 355966
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 24,
+     "attempts": 199790,
+     "makes": 91624,
+     "threes": 44313,
+     "threeMakes": 15886,
+     "located": 199790,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 29,
+     "duplicates": 0,
+     "zones": [
+      [
+       62928,
+       39009
+      ],
+      [
+       30583,
+       11923
+      ],
+      [
+       61950,
+       24801
+      ],
+      [
+       6474,
+       2535
+      ],
+      [
+       5871,
+       2332
+      ],
+      [
+       31486,
+       10999
+      ],
+      [
+       469,
+       14
+      ]
+     ],
+     "from": "2010-10-26",
+     "to": "2011-04-13"
+    },
+    "playoffs": {
+     "eligible": 81,
+     "withShots": 81,
+     "reconciled": 81,
+     "corrected": 0,
+     "attempts": 12541,
+     "makes": 5502,
+     "threes": 2902,
+     "threeMakes": 989,
+     "located": 12541,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3949,
+       2297
+      ],
+      [
+       1959,
+       745
+      ],
+      [
+       3731,
+       1471
+      ],
+      [
+       392,
+       137
+      ],
+      [
+       373,
+       138
+      ],
+      [
+       2090,
+       711
+      ],
+      [
+       47,
+       3
+      ]
+     ],
+     "from": "2011-04-16",
+     "to": "2011-06-12"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 580978
+    },
+    "playoffs": {
+     "eligible": 81,
+     "withPlays": 81,
+     "finalMatches": 81,
+     "events": 38201
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 35835
+    },
+    "playoffs": {
+     "eligible": 81,
+     "verified": 81,
+     "excluded": 0,
+     "stints": 2521
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2010.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2010.tar.xz",
+     "sha256": "e8a42d4fede746bb30abcb9df99e489af12f90499475554fdd821c3bd9fe6f2c",
+     "retrievedAt": "2026-12-23T05:08:35.101Z"
+    },
+    {
+     "name": "shotdetail_po_2010.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2010.tar.xz",
+     "sha256": "0f553e2c0923003803b9717431531ec0315037a60477a2aada971745559a6ae5",
+     "retrievedAt": "2026-12-23T05:08:39.197Z"
+    },
+    {
+     "name": "nbastatsv3_2010.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2010.tar.xz",
+     "sha256": "8cea2fbdaa57261b7adaf1f439c9b050b70d68c6f645c21209b21f0bcd8d71fb",
+     "retrievedAt": "2026-12-23T05:09:21.744Z"
+    },
+    {
+     "name": "nbastatsv3_po_2010.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2010.tar.xz",
+     "sha256": "ae8a3049ec4adb901294cd00095fe057d5e692a7e89b72b03a73e9731bc4ba74",
+     "retrievedAt": "2026-12-23T05:09:39.331Z"
+    },
+    {
+     "name": "lineup_stats_regular_2011.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2011.parquet",
+     "sha256": "fa8ca61be522d874dd605e65a92805ad7ad3055c210b9d56487827b861a1ef79",
+     "retrievedAt": "2026-12-23T05:09:03.641Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2011.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2011.parquet",
+     "sha256": "560bd168c66b30d53fe883b09b07bf4a20b48ff52c9bafb54403164d9cabceb4",
+     "retrievedAt": "2026-12-23T05:08:53.286Z"
+    }
+   ]
+  },
+  {
+   "season": "2011-12",
+   "shots": {
+    "sha256": "f9e4e47b250b05c665d8f23f97c50e9e76a243f9e703838b97597ce352b0a612",
+    "bytes": 917967
+   },
+   "plays": {
+    "sha256": "8b79d2669d4eeda5e49d577a0777c8829d071e86b8d982f9e45c06f62e5574ff",
+    "bytes": 2322483
+   },
+   "stints": {
+    "sha256": "fc1c42ada7262ff5e68bff89596544e106ed349f14a47e5e28ccd8b5918588aa",
+    "bytes": 294715
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 990,
+     "withShots": 990,
+     "reconciled": 990,
+     "corrected": 19,
+     "attempts": 161225,
+     "makes": 72218,
+     "threes": 36395,
+     "threeMakes": 12693,
+     "located": 161225,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 20,
+     "duplicates": 0,
+     "zones": [
+      [
+       52099,
+       31512
+      ],
+      [
+       23943,
+       9119
+      ],
+      [
+       48783,
+       18893
+      ],
+      [
+       4998,
+       1880
+      ],
+      [
+       4791,
+       1799
+      ],
+      [
+       26287,
+       8994
+      ],
+      [
+       304,
+       10
+      ]
+     ],
+     "from": "2011-12-25",
+     "to": "2012-04-26"
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withShots": 84,
+     "reconciled": 84,
+     "corrected": 0,
+     "attempts": 13240,
+     "makes": 5801,
+     "threes": 2983,
+     "threeMakes": 994,
+     "located": 13240,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4204,
+       2464
+      ],
+      [
+       2053,
+       806
+      ],
+      [
+       4000,
+       1537
+      ],
+      [
+       438,
+       166
+      ],
+      [
+       414,
+       147
+      ],
+      [
+       2108,
+       681
+      ],
+      [
+       23,
+       0
+      ]
+     ],
+     "from": "2012-04-28",
+     "to": "2012-06-21"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 990,
+     "withPlays": 990,
+     "finalMatches": 990,
+     "events": 465450
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withPlays": 84,
+     "finalMatches": 84,
+     "events": 39484
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 990,
+     "verified": 990,
+     "excluded": 0,
+     "stints": 28513
+    },
+    "playoffs": {
+     "eligible": 84,
+     "verified": 84,
+     "excluded": 0,
+     "stints": 2571
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2011.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2011.tar.xz",
+     "sha256": "15ba3f10dd8ac286a557fc8df6116a4a2fd6ca3b66c1d1b353b650e2dbe69f1b",
+     "retrievedAt": "2026-12-23T05:08:35.222Z"
+    },
+    {
+     "name": "shotdetail_po_2011.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2011.tar.xz",
+     "sha256": "889480934095ba64a306a6032ef6ab3c6d4e33b1a388757239e016b78b6a61c1",
+     "retrievedAt": "2026-12-23T05:08:39.327Z"
+    },
+    {
+     "name": "nbastatsv3_2011.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2011.tar.xz",
+     "sha256": "17d12c3c560d8a44a656e55b1e904d8028c5658f0c699df6f6b4441af40f1a41",
+     "retrievedAt": "2026-12-23T05:09:22.328Z"
+    },
+    {
+     "name": "nbastatsv3_po_2011.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2011.tar.xz",
+     "sha256": "e902b59290c5fb327e15b63f31b668df78bb4d814aebf8306429c49f1441bec5",
+     "retrievedAt": "2026-12-23T05:09:39.581Z"
+    },
+    {
+     "name": "lineup_stats_regular_2012.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2012.parquet",
+     "sha256": "231e3baa7446833f00cb3131793e980be9bafffd0e98527342b8675a56df5e57",
+     "retrievedAt": "2026-12-23T05:09:04.601Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2012.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2012.parquet",
+     "sha256": "fa1a2f2aa5fcc1efee3f7e610feb384bb260cee13b2e1f5cc50decc710a963da",
+     "retrievedAt": "2026-12-23T05:08:53.820Z"
+    }
+   ]
+  },
+  {
+   "season": "2012-13",
+   "shots": {
+    "sha256": "cfb946c7d5149c6168d96df16d1442961add511a551a97210550680fc48d2f6f",
+    "bytes": 1128885
+   },
+   "plays": {
+    "sha256": "bd6a2023d921f03add1b1c73700078a009fed88c7da3827fd351b51d1dae4d41",
+    "bytes": 2853804
+   },
+   "stints": {
+    "sha256": "fed2e69ed3149cf1aa1b9910cb4717b730c738914c33e46ed56a436607531195",
+    "bytes": 356629
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1229,
+     "withShots": 1229,
+     "reconciled": 1229,
+     "corrected": 24,
+     "attempts": 201609,
+     "makes": 91282,
+     "threes": 49067,
+     "threeMakes": 17603,
+     "located": 201609,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 30,
+     "duplicates": 0,
+     "zones": [
+      [
+       66135,
+       39988
+      ],
+      [
+       29312,
+       11271
+      ],
+      [
+       57083,
+       22416
+      ],
+      [
+       7056,
+       2726
+      ],
+      [
+       6474,
+       2547
+      ],
+      [
+       35099,
+       12319
+      ],
+      [
+       420,
+       8
+      ]
+     ],
+     "from": "2012-10-30",
+     "to": "2013-04-17"
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withShots": 85,
+     "reconciled": 85,
+     "corrected": 2,
+     "attempts": 13496,
+     "makes": 5953,
+     "threes": 3502,
+     "threeMakes": 1205,
+     "located": 13496,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 3,
+     "duplicates": 0,
+     "zones": [
+      [
+       4185,
+       2488
+      ],
+      [
+       2043,
+       844
+      ],
+      [
+       3766,
+       1416
+      ],
+      [
+       478,
+       180
+      ],
+      [
+       508,
+       194
+      ],
+      [
+       2478,
+       831
+      ],
+      [
+       35,
+       0
+      ]
+     ],
+     "from": "2013-04-20",
+     "to": "2013-06-20"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1229,
+     "withPlays": 1229,
+     "finalMatches": 1229,
+     "events": 579231
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withPlays": 85,
+     "finalMatches": 85,
+     "events": 40617
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1229,
+     "verified": 1229,
+     "excluded": 0,
+     "stints": 35505
+    },
+    "playoffs": {
+     "eligible": 85,
+     "verified": 85,
+     "excluded": 0,
+     "stints": 2723
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2012.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2012.tar.xz",
+     "sha256": "c626b0c04e6dc425fce11514a7a86e60dc1261565a1fa8b289f9bb31ff62c5a4",
+     "retrievedAt": "2026-12-23T05:08:35.159Z"
+    },
+    {
+     "name": "shotdetail_po_2012.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2012.tar.xz",
+     "sha256": "cbe6de451cc739a65f3ba4344606dc72c61738d66c98dacceb0c4f2243ae523f",
+     "retrievedAt": "2026-12-23T05:08:39.479Z"
+    },
+    {
+     "name": "nbastatsv3_2012.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2012.tar.xz",
+     "sha256": "35544361ed9c850d55ea6d092d7228a44398d9547c35b69f2de7b4581f9e1436",
+     "retrievedAt": "2026-12-23T05:09:25.351Z"
+    },
+    {
+     "name": "nbastatsv3_po_2012.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2012.tar.xz",
+     "sha256": "f9ec57ddf67d172e1f8f48cff4834257fb8dac0bcece1c476f197d5d9547c75d",
+     "retrievedAt": "2026-12-23T05:09:40.128Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 16 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:52:14.553Z"
+    },
+    {
+     "name": "lineup_stats_regular_2013.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2013.parquet",
+     "sha256": "28370a2cb0ad4d0cfc9da153fc1203ca6f9bc0bc1985139cf815072756f21e74",
+     "retrievedAt": "2026-12-23T05:09:05.729Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2013.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2013.parquet",
+     "sha256": "e6e34bb1837ad17504518be7b53f8363c5104bd21a27f9c6131e47d1508ba9ae",
+     "retrievedAt": "2026-12-23T05:08:53.910Z"
+    },
+    {
+     "name": "NBA.com rotations, 1 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:03:25.775Z"
+    }
+   ]
+  },
+  {
+   "season": "2013-14",
+   "shots": {
+    "sha256": "aecca66f040bbd5a75b60f5fced373f46dbdb22c248a93b6f310c77f287658cd",
+    "bytes": 1143603
+   },
+   "plays": {
+    "sha256": "b74699248a28f491dc444b9c0a55010cb450c4ef447dac784feaa4c030e86263",
+    "bytes": 2906136
+   },
+   "stints": {
+    "sha256": "847f61be3357516ccd98debd17f221e21cfa48faf66fc744ac462b65677183f9",
+    "bytes": 363032
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 34,
+     "attempts": 204172,
+     "makes": 92779,
+     "threes": 52974,
+     "threeMakes": 19054,
+     "located": 204172,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 46,
+     "duplicates": 0,
+     "zones": [
+      [
+       66016,
+       40159
+      ],
+      [
+       30451,
+       11973
+      ],
+      [
+       54720,
+       21593
+      ],
+      [
+       7136,
+       2792
+      ],
+      [
+       6380,
+       2483
+      ],
+      [
+       38979,
+       13750
+      ],
+      [
+       444,
+       16
+      ]
+     ],
+     "from": "2013-10-29",
+     "to": "2014-04-16"
+    },
+    "playoffs": {
+     "eligible": 89,
+     "withShots": 89,
+     "reconciled": 89,
+     "corrected": 3,
+     "attempts": 14239,
+     "makes": 6472,
+     "threes": 3978,
+     "threeMakes": 1426,
+     "located": 14239,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 3,
+     "duplicates": 0,
+     "zones": [
+      [
+       4388,
+       2700
+      ],
+      [
+       2088,
+       830
+      ],
+      [
+       3785,
+       1516
+      ],
+      [
+       550,
+       221
+      ],
+      [
+       481,
+       179
+      ],
+      [
+       2906,
+       1023
+      ],
+      [
+       38,
+       2
+      ]
+     ],
+     "from": "2014-04-19",
+     "to": "2014-06-15"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1229,
+     "events": 589804
+    },
+    "playoffs": {
+     "eligible": 89,
+     "withPlays": 89,
+     "finalMatches": 89,
+     "events": 42395
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 36061
+    },
+    "playoffs": {
+     "eligible": 89,
+     "verified": 89,
+     "excluded": 0,
+     "stints": 2789
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [
+    {
+     "gameId": "0021301006",
+     "detail": "Plays end 115-111; the final was 117-111"
+    }
+   ],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2013.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2013.tar.xz",
+     "sha256": "de5098ccc7cd3f95c128f77fb29e7c3fcfb1987b368e93c6e121a03fbecb2de0",
+     "retrievedAt": "2026-12-23T05:08:35.350Z"
+    },
+    {
+     "name": "shotdetail_po_2013.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2013.tar.xz",
+     "sha256": "f09e28497ba816acb7ede3f2ce4e5aff2385298e57df60921e067c6a83bad2c5",
+     "retrievedAt": "2026-12-23T05:08:39.476Z"
+    },
+    {
+     "name": "nbastatsv3_2013.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2013.tar.xz",
+     "sha256": "c9c070f31126eed1336ba2cffd08af9888fa2829ccdd3069b588ea49f79eac59",
+     "retrievedAt": "2026-12-23T05:09:25.502Z"
+    },
+    {
+     "name": "nbastatsv3_po_2013.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2013.tar.xz",
+     "sha256": "ceb96782f30495c941c3727f32607081afb3e8e992f215e703647486d6f1a5f0",
+     "retrievedAt": "2026-12-23T05:09:40.235Z"
+    },
+    {
+     "name": "lineup_stats_regular_2014.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2014.parquet",
+     "sha256": "ae9ceeb16edae501975bacb9a203df2030b5fdc390d164b5b17c6825a7043800",
+     "retrievedAt": "2026-12-23T05:09:06.386Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2014.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2014.parquet",
+     "sha256": "10d72a3ad60adf3f3da08cb97447af3864b702f79cf8458e27b733ae7102cbe3",
+     "retrievedAt": "2026-12-23T05:08:54.085Z"
+    }
+   ]
+  },
+  {
+   "season": "2014-15",
+   "shots": {
+    "sha256": "ae9e141eb627282aed4ff7f48e1fb5feb753e64851592a1d59d87b6581dec48e",
+    "bytes": 1146790
+   },
+   "plays": {
+    "sha256": "547df0df79444b93fb7c5a2721b79f86bfc6b729603bde0738a297cbd46930e1",
+    "bytes": 2941851
+   },
+   "stints": {
+    "sha256": "f2439b18fa499fc1fdc09841e7c58fa66a318350b680d7ef72e3207e03426706",
+    "bytes": 379223
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 15,
+     "attempts": 205570,
+     "makes": 92287,
+     "threes": 55137,
+     "threeMakes": 19300,
+     "located": 205570,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 20,
+     "duplicates": 0,
+     "zones": [
+      [
+       66134,
+       39735
+      ],
+      [
+       30517,
+       11976
+      ],
+      [
+       53776,
+       21274
+      ],
+      [
+       7374,
+       2801
+      ],
+      [
+       6987,
+       2738
+      ],
+      [
+       40335,
+       13744
+      ],
+      [
+       427,
+       11
+      ]
+     ],
+     "from": "2014-10-28",
+     "to": "2015-04-15"
+    },
+    "playoffs": {
+     "eligible": 81,
+     "withShots": 81,
+     "reconciled": 81,
+     "corrected": 5,
+     "attempts": 13695,
+     "makes": 5964,
+     "threes": 4139,
+     "threeMakes": 1424,
+     "located": 13695,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 6,
+     "duplicates": 0,
+     "zones": [
+      [
+       4299,
+       2582
+      ],
+      [
+       2211,
+       832
+      ],
+      [
+       3046,
+       1126
+      ],
+      [
+       496,
+       202
+      ],
+      [
+       514,
+       188
+      ],
+      [
+       3091,
+       1029
+      ],
+      [
+       32,
+       2
+      ]
+     ],
+     "from": "2015-04-18",
+     "to": "2015-06-16"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 593016
+    },
+    "playoffs": {
+     "eligible": 81,
+     "withPlays": 81,
+     "finalMatches": 81,
+     "events": 40510
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37354
+    },
+    "playoffs": {
+     "eligible": 81,
+     "verified": 81,
+     "excluded": 0,
+     "stints": 2648
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2014.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2014.tar.xz",
+     "sha256": "e2bf753050854e1eb99f6d5c5d690cdcfed4adae216726d330ef6adb3cd21513",
+     "retrievedAt": "2026-12-23T05:08:35.427Z"
+    },
+    {
+     "name": "shotdetail_po_2014.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2014.tar.xz",
+     "sha256": "31f550c654d8ebf84c07ff6ebd7c3a9b1a229c725f6358ea247565e79e0c2931",
+     "retrievedAt": "2026-12-23T05:08:39.552Z"
+    },
+    {
+     "name": "nbastatsv3_2014.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2014.tar.xz",
+     "sha256": "76a5398235900fd5b914eaeb1464e76fc05517184d04c503404a16a44d14f741",
+     "retrievedAt": "2026-12-23T05:09:26.601Z"
+    },
+    {
+     "name": "nbastatsv3_po_2014.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2014.tar.xz",
+     "sha256": "ef116defaf9b87275fc9ea4fe9562072be97626850450181ee460e3f5b52c69b",
+     "retrievedAt": "2026-12-23T05:09:40.329Z"
+    },
+    {
+     "name": "lineup_stats_regular_2015.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2015.parquet",
+     "sha256": "7294a7660e5c317956ef8304770553971b0d4759c7ef7d6bb73c871645d428a4",
+     "retrievedAt": "2026-12-23T05:09:06.878Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2015.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2015.parquet",
+     "sha256": "9a9a1acce5f63eeec2f8ef58b2121f7e4e37bd74651acb60eb9ebf76e9714295",
+     "retrievedAt": "2026-12-23T05:08:54.177Z"
+    },
+    {
+     "name": "NBA.com rotations, 1 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:03:31.147Z"
+    }
+   ]
+  },
+  {
+   "season": "2015-16",
+   "shots": {
+    "sha256": "560e5c6ec131e85a0c1d2d6a172e47d793f26ab6a9e9562a355124d8f99cced1",
+    "bytes": 1152782
+   },
+   "plays": {
+    "sha256": "15605dd4f0cebb61a3ab897845f361ad7d1cbb221c9f7ad4b10c06953c1efb92",
+    "bytes": 3052604
+   },
+   "stints": {
+    "sha256": "6795e2afc5b326666814cb7d7cd2bf315c79364d73fd62901820c2921f769e87",
+    "bytes": 377760
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 95,
+     "attempts": 208049,
+     "makes": 94065,
+     "threes": 59241,
+     "threeMakes": 20953,
+     "located": 208049,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 156,
+     "duplicates": 0,
+     "zones": [
+      [
+       67443,
+       40634
+      ],
+      [
+       30224,
+       12091
+      ],
+      [
+       51133,
+       20384
+      ],
+      [
+       7864,
+       2939
+      ],
+      [
+       7360,
+       2803
+      ],
+      [
+       43429,
+       15149
+      ],
+      [
+       440,
+       17
+      ]
+     ],
+     "from": "2015-10-27",
+     "to": "2016-04-13"
+    },
+    "playoffs": {
+     "eligible": 86,
+     "withShots": 86,
+     "reconciled": 86,
+     "corrected": 3,
+     "attempts": 14295,
+     "makes": 6286,
+     "threes": 4432,
+     "threeMakes": 1571,
+     "located": 14295,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 10,
+     "duplicates": 0,
+     "zones": [
+      [
+       4470,
+       2611
+      ],
+      [
+       2113,
+       821
+      ],
+      [
+       3279,
+       1283
+      ],
+      [
+       618,
+       225
+      ],
+      [
+       579,
+       240
+      ],
+      [
+       3187,
+       1104
+      ],
+      [
+       39,
+       0
+      ]
+     ],
+     "from": "2016-04-16",
+     "to": "2016-06-19"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1229,
+     "events": 599827
+    },
+    "playoffs": {
+     "eligible": 86,
+     "withPlays": 86,
+     "finalMatches": 86,
+     "events": 41817
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37586
+    },
+    "playoffs": {
+     "eligible": 86,
+     "verified": 86,
+     "excluded": 0,
+     "stints": 2719
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [
+    {
+     "gameId": "0021500916",
+     "detail": "Plays end 114-112; the final was 117-115"
+    }
+   ],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2015.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2015.tar.xz",
+     "sha256": "ac48fad67cabf79f8a5a726aa55ea4a8c793a85eaa3835d38b46f2d0e37495a3",
+     "retrievedAt": "2026-12-23T05:08:35.953Z"
+    },
+    {
+     "name": "shotdetail_po_2015.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2015.tar.xz",
+     "sha256": "013c10bdb44f668c8cda755079a967d25aa5714532b77dc70401e5f4bf14e333",
+     "retrievedAt": "2026-12-23T05:08:39.738Z"
+    },
+    {
+     "name": "nbastatsv3_2015.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2015.tar.xz",
+     "sha256": "7bbb1e8a1512dd2877be97cb73d990c424a2f7488137ca5d7a6285e2afea873e",
+     "retrievedAt": "2026-12-23T05:09:27.233Z"
+    },
+    {
+     "name": "nbastatsv3_po_2015.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2015.tar.xz",
+     "sha256": "14c5a5577c9051c0c4e825e33b130c89dbee581e45f29972ccdd6a9f2a2c3e91",
+     "retrievedAt": "2026-12-23T05:09:40.734Z"
+    },
+    {
+     "name": "lineup_stats_regular_2016.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2016.parquet",
+     "sha256": "28ec706dfbd745a3dd6f902c7f37adb3361a71a1ea83e628c21a3fd44ba36d19",
+     "retrievedAt": "2026-12-23T05:09:06.753Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2016.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2016.parquet",
+     "sha256": "dde5ade6aeb776832bdb835ddecf29137d268784e17e1ba93df2e729a908c25a",
+     "retrievedAt": "2026-12-23T05:08:54.541Z"
+    }
+   ]
+  },
+  {
+   "season": "2016-17",
+   "shots": {
+    "sha256": "7df091fd4cb80028583a78aad8914ba4afe4b753987ac1b662cb2bdf414dc3d8",
+    "bytes": 1162026
+   },
+   "plays": {
+    "sha256": "4e1c466145b6f297f422fe924d22a96d06b6fed6a6a30171dffca0845a1a4a59",
+    "bytes": 3049584
+   },
+   "stints": {
+    "sha256": "ba8c339c0144b6b9b3eb4065aefb54b00bfe88a6a099f3473a0980d2ffc5d232",
+    "bytes": 379490
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 109,
+     "attempts": 210114,
+     "makes": 96061,
+     "threes": 66421,
+     "threeMakes": 23748,
+     "located": 210114,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 185,
+     "duplicates": 0,
+     "zones": [
+      [
+       67289,
+       41113
+      ],
+      [
+       29823,
+       12453
+      ],
+      [
+       46575,
+       18747
+      ],
+      [
+       8031,
+       3102
+      ],
+      [
+       7640,
+       2966
+      ],
+      [
+       50072,
+       17599
+      ],
+      [
+       499,
+       10
+      ]
+     ],
+     "from": "2016-10-25",
+     "to": "2017-04-12"
+    },
+    "playoffs": {
+     "eligible": 79,
+     "withShots": 79,
+     "reconciled": 79,
+     "corrected": 6,
+     "attempts": 13219,
+     "makes": 6086,
+     "threes": 4597,
+     "threeMakes": 1660,
+     "located": 13219,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 16,
+     "duplicates": 0,
+     "zones": [
+      [
+       4271,
+       2606
+      ],
+      [
+       1758,
+       789
+      ],
+      [
+       2592,
+       1031
+      ],
+      [
+       591,
+       249
+      ],
+      [
+       539,
+       191
+      ],
+      [
+       3410,
+       1214
+      ],
+      [
+       42,
+       0
+      ]
+     ],
+     "from": "2017-04-15",
+     "to": "2017-06-12"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 597984
+    },
+    "playoffs": {
+     "eligible": 79,
+     "withPlays": 79,
+     "finalMatches": 79,
+     "events": 38075
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37324
+    },
+    "playoffs": {
+     "eligible": 79,
+     "verified": 79,
+     "excluded": 0,
+     "stints": 2457
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2016.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2016.tar.xz",
+     "sha256": "0681285a0bf08a1ef84b24895d2a4bb709f2d192ba9134e3600567c593dacd96",
+     "retrievedAt": "2026-12-23T05:08:35.775Z"
+    },
+    {
+     "name": "shotdetail_po_2016.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2016.tar.xz",
+     "sha256": "36606843e458f2e4bf631cdd877b57592cf27b7b395598bac5dcacda1d1e974d",
+     "retrievedAt": "2026-12-23T05:08:39.736Z"
+    },
+    {
+     "name": "nbastatsv3_2016.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2016.tar.xz",
+     "sha256": "6c94890f389abe5af085ff19a26a80e7fe0d205c55dc201aefaa078a887540f4",
+     "retrievedAt": "2026-12-23T05:09:28.843Z"
+    },
+    {
+     "name": "nbastatsv3_po_2016.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2016.tar.xz",
+     "sha256": "ab6a8f685ca5838b23699939aea5a47903bfe3d6fa9950b58a78a6e9a31d503a",
+     "retrievedAt": "2026-12-23T05:09:40.782Z"
+    },
+    {
+     "name": "lineup_stats_regular_2017.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2017.parquet",
+     "sha256": "616df99ca344f68d08f134d5449a8cdf130e38ec88c16c3201b9face2d82f70b",
+     "retrievedAt": "2026-12-23T05:09:06.878Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2017.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2017.parquet",
+     "sha256": "35bdf39947528451aacab2cfe5150c5c95da94f1f36b8fdedf7cfd713a975fac",
+     "retrievedAt": "2026-12-23T05:08:54.638Z"
+    }
+   ]
+  },
+  {
+   "season": "2017-18",
+   "shots": {
+    "sha256": "acf4fca7ab6308dbda5b3354f60d3359509f49d0ae25114e736f994338cd0a23",
+    "bytes": 1222003
+   },
+   "plays": {
+    "sha256": "4adc8bf2d75b99f322240cf5cbc4f66f25cc94ddb887db6ec895786821500252",
+    "bytes": 3061077
+   },
+   "stints": {
+    "sha256": "3e45cd633f31c45634aaace33bcf09d869568a3bcd0a44b72f8abc4b0a3d395b",
+    "bytes": 380858
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 0,
+     "attempts": 211707,
+     "makes": 97435,
+     "threes": 71339,
+     "threeMakes": 25807,
+     "located": 211707,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       66875,
+       42188
+      ],
+      [
+       33243,
+       13201
+      ],
+      [
+       40336,
+       16271
+      ],
+      [
+       8169,
+       3133
+      ],
+      [
+       7440,
+       3007
+      ],
+      [
+       55120,
+       19630
+      ],
+      [
+       524,
+       5
+      ]
+     ],
+     "from": "2017-10-17",
+     "to": "2018-04-11"
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withShots": 82,
+     "reconciled": 82,
+     "corrected": 0,
+     "attempts": 13816,
+     "makes": 6294,
+     "threes": 4906,
+     "threeMakes": 1723,
+     "located": 13816,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4437,
+       2835
+      ],
+      [
+       2083,
+       802
+      ],
+      [
+       2397,
+       935
+      ],
+      [
+       524,
+       213
+      ],
+      [
+       578,
+       244
+      ],
+      [
+       3756,
+       1263
+      ],
+      [
+       41,
+       2
+      ]
+     ],
+     "from": "2018-04-14",
+     "to": "2018-06-08"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1228,
+     "events": 592820
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withPlays": 82,
+     "finalMatches": 82,
+     "events": 39344
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37009
+    },
+    "playoffs": {
+     "eligible": 82,
+     "verified": 82,
+     "excluded": 0,
+     "stints": 2579
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [
+    {
+     "gameId": "0021700025",
+     "detail": "Plays end 103-124; the final was 120-128"
+    },
+    {
+     "gameId": "0021700211",
+     "detail": "Plays end 85-89; the final was 116-125"
+    }
+   ],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2017.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2017.tar.xz",
+     "sha256": "a62d25aa9c9190477f350f06a9a2d808c7908a6720786970319a3b28af184e81",
+     "retrievedAt": "2026-12-23T05:08:36.968Z"
+    },
+    {
+     "name": "shotdetail_po_2017.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2017.tar.xz",
+     "sha256": "1a0ede5238ae0d165980e7b90d01998a34f93f3f94dfa3abb5e63135c9307a00",
+     "retrievedAt": "2026-12-23T05:08:39.853Z"
+    },
+    {
+     "name": "nbastatsv3_2017.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2017.tar.xz",
+     "sha256": "e9fedc33337e6a34dc4373bc5138e742e6bbcf09477b34568d79588dead7e62c",
+     "retrievedAt": "2026-12-23T05:09:29.338Z"
+    },
+    {
+     "name": "nbastatsv3_po_2017.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2017.tar.xz",
+     "sha256": "e12f876c8f17e44775941440ac936c018a3d7a20fc6740697ef3a7719ed2fa7e",
+     "retrievedAt": "2026-12-23T05:09:41.186Z"
+    },
+    {
+     "name": "lineup_stats_regular_2018.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2018.parquet",
+     "sha256": "9e86aca93b3af2345049b5c1df76ddc60c635c30410388e067f5b067ffce9419",
+     "retrievedAt": "2026-12-23T05:09:07.724Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2018.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2018.parquet",
+     "sha256": "9bd46cc3c3c0c12111c6ab264bea931e280008f159354d0484936656f7523518",
+     "retrievedAt": "2026-12-23T05:08:55.045Z"
+    }
+   ]
+  },
+  {
+   "season": "2018-19",
+   "shots": {
+    "sha256": "ec06f0c891e665a67e9c7cbdfe070e4eca500e17fa70ddde451ff5d02d094a2a",
+    "bytes": 1265843
+   },
+   "plays": {
+    "sha256": "0d07561ac6b5af158fd528720c09dbacce1499a98722cdc91904a4c2eafdec4b",
+    "bytes": 3144298
+   },
+   "stints": {
+    "sha256": "11c08963e883466ffdabc3bc184a37a14ac07e38458ee7b018265fbe5547473b",
+    "bytes": 390975
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 0,
+     "attempts": 219458,
+     "makes": 101062,
+     "threes": 78742,
+     "threeMakes": 27955,
+     "located": 219457,
+     "atRim": 0,
+     "unlocated": 1,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       72426,
+       45573
+      ],
+      [
+       35121,
+       14176
+      ],
+      [
+       33276,
+       13405
+      ],
+      [
+       9112,
+       3519
+      ],
+      [
+       8771,
+       3313
+      ],
+      [
+       60285,
+       21061
+      ],
+      [
+       466,
+       14
+      ]
+     ],
+     "from": "2018-10-16",
+     "to": "2019-04-10"
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withShots": 82,
+     "reconciled": 82,
+     "corrected": 0,
+     "attempts": 14259,
+     "makes": 6312,
+     "threes": 5401,
+     "threeMakes": 1862,
+     "located": 14259,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4239,
+       2624
+      ],
+      [
+       2373,
+       917
+      ],
+      [
+       2256,
+       912
+      ],
+      [
+       615,
+       215
+      ],
+      [
+       604,
+       226
+      ],
+      [
+       4125,
+       1418
+      ],
+      [
+       47,
+       0
+      ]
+     ],
+     "from": "2019-04-13",
+     "to": "2019-06-13"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 613435
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withPlays": 82,
+     "finalMatches": 82,
+     "events": 41012
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37734
+    },
+    "playoffs": {
+     "eligible": 82,
+     "verified": 82,
+     "excluded": 0,
+     "stints": 2636
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2018.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2018.tar.xz",
+     "sha256": "c658890976559b69dff44ed08352baf64b935514506e726d21f34950ad5bfe9d",
+     "retrievedAt": "2026-12-23T05:08:35.892Z"
+    },
+    {
+     "name": "shotdetail_po_2018.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2018.tar.xz",
+     "sha256": "78e544cafb228c8d198fd6c55f16617ac746c7a343f14bb6df47a233028aaace",
+     "retrievedAt": "2026-12-23T05:08:40.001Z"
+    },
+    {
+     "name": "nbastatsv3_2018.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2018.tar.xz",
+     "sha256": "a8c05607863b0bb0da51ed65fc89866cbb5c1954f7951ce00ed05f2ad178097d",
+     "retrievedAt": "2026-12-23T05:09:30.040Z"
+    },
+    {
+     "name": "nbastatsv3_po_2018.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2018.tar.xz",
+     "sha256": "8e63c35c64b666599a74602b9156dd9eac5440160d950bea83b31d8bef3d0685",
+     "retrievedAt": "2026-12-23T05:09:41.326Z"
+    },
+    {
+     "name": "lineup_stats_regular_2019.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2019.parquet",
+     "sha256": "f739e1beba3fe933b73df74ccbe8a5170b0a927b24a4dff8822b81e5d6a5823d",
+     "retrievedAt": "2026-12-23T05:09:07.923Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2019.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2019.parquet",
+     "sha256": "466d05efda5536967da731ba56738f4bb6aead16dad23c9df7de94ee384079b8",
+     "retrievedAt": "2026-12-23T05:08:55.263Z"
+    }
+   ]
+  },
+  {
+   "season": "2019-20",
+   "shots": {
+    "sha256": "17053ab5f7ee3e63db3e5c872179ee43571705274690194a63a9ca17e5ae88e9",
+    "bytes": 1099959
+   },
+   "plays": {
+    "sha256": "c1d9006606a7c485742b8aba91b1088561550427b2e38195a725f39f11424e26",
+    "bytes": 2766222
+   },
+   "stints": {
+    "sha256": "50a7eee8bd6c36ee808b1832ec2fa3f9e9d61c067d708b9e43ad4fa2296da6f7",
+    "bytes": 354412
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1059,
+     "withShots": 1059,
+     "reconciled": 1059,
+     "corrected": 0,
+     "attempts": 188116,
+     "makes": 86550,
+     "threes": 72252,
+     "threeMakes": 25862,
+     "located": 188114,
+     "atRim": 0,
+     "unlocated": 2,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       60501,
+       38439
+      ],
+      [
+       30376,
+       12129
+      ],
+      [
+       25066,
+       10145
+      ],
+      [
+       8380,
+       3329
+      ],
+      [
+       7867,
+       2991
+      ],
+      [
+       55519,
+       19508
+      ],
+      [
+       405,
+       7
+      ]
+     ],
+     "from": "2019-10-22",
+     "to": "2020-08-14"
+    },
+    "playoffs": {
+     "eligible": 83,
+     "withShots": 83,
+     "reconciled": 83,
+     "corrected": 0,
+     "attempts": 14107,
+     "makes": 6447,
+     "threes": 6027,
+     "threeMakes": 2170,
+     "located": 14107,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3968,
+       2533
+      ],
+      [
+       2071,
+       874
+      ],
+      [
+       2046,
+       872
+      ],
+      [
+       805,
+       331
+      ],
+      [
+       768,
+       288
+      ],
+      [
+       4413,
+       1547
+      ],
+      [
+       36,
+       2
+      ]
+     ],
+     "from": "2020-08-17",
+     "to": "2020-10-11"
+    },
+    "play-in": {
+     "eligible": 1,
+     "withShots": 1,
+     "reconciled": 1,
+     "corrected": 0,
+     "attempts": 176,
+     "makes": 83,
+     "threes": 65,
+     "threeMakes": 29,
+     "located": 176,
+     "atRim": 0,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       49,
+       26
+      ],
+      [
+       35,
+       16
+      ],
+      [
+       27,
+       12
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       10,
+       7
+      ],
+      [
+       49,
+       21
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "from": "2020-08-15",
+     "to": "2020-08-15"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1059,
+     "withPlays": 1059,
+     "finalMatches": 1059,
+     "events": 530495
+    },
+    "playoffs": {
+     "eligible": 83,
+     "withPlays": 83,
+     "finalMatches": 83,
+     "events": 40576
+    },
+    "play-in": {
+     "eligible": 1,
+     "withPlays": 1,
+     "finalMatches": 1,
+     "events": 510
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1059,
+     "verified": 1059,
+     "excluded": 0,
+     "stints": 33605
+    },
+    "play-in": {
+     "eligible": 1,
+     "verified": 1,
+     "excluded": 0,
+     "stints": 31
+    },
+    "playoffs": {
+     "eligible": 83,
+     "verified": 83,
+     "excluded": 0,
+     "stints": 2730
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [],
+   "sources": [
+    {
+     "name": "shotdetail_2019.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2019.tar.xz",
+     "sha256": "0c6002cbc8bc379ecc0a2e0f57defb2e9804be8240aa0234242002ec5dd124fe",
+     "retrievedAt": "2026-12-23T05:08:36.004Z"
+    },
+    {
+     "name": "shotdetail_po_2019.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2019.tar.xz",
+     "sha256": "9d2a6772c09012033101e3e70d6584cc3d97894b156bbb3c5979dfa66a045411",
+     "retrievedAt": "2026-12-23T05:08:40.063Z"
+    },
+    {
+     "name": "NBA.com shot chart, 2019-20 PlayIn",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "74bc13e1c5ba7da592a8b9562e8be6f3ea9001d2674b21966bdf3aba7f4a1b40",
+     "retrievedAt": "2026-12-23T05:49:06.950Z"
+    },
+    {
+     "name": "nbastatsv3_2019.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2019.tar.xz",
+     "sha256": "3fc651e4c294e231723fa097dca2cf938dd868ee2b9a6111f22ab9c0728e89dc",
+     "retrievedAt": "2026-12-23T05:09:30.769Z"
+    },
+    {
+     "name": "nbastatsv3_po_2019.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2019.tar.xz",
+     "sha256": "f0e09f0815e489f1735914426a240e5b647dc7e0ca1812cdde39846e830970c1",
+     "retrievedAt": "2026-12-23T05:09:41.835Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 1 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:49:22.509Z"
+    },
+    {
+     "name": "lineup_stats_regular_2020.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2020.parquet",
+     "sha256": "38261e88040d3a8c59a2a26f6266a308b3d7dad5a65f1a7391c2d0bff10960f4",
+     "retrievedAt": "2026-12-23T05:09:07.923Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2020.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2020.parquet",
+     "sha256": "4e02b058da12f769376924665746d00be73b4c8329d11a11098cb3ed76ad9348",
+     "retrievedAt": "2026-12-23T05:08:56.065Z"
+    },
+    {
+     "name": "NBA.com rotations, 1 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:03:38.109Z"
+    }
+   ]
+  },
+  {
+   "season": "2020-21",
+   "shots": {
+    "sha256": "bea4b962aaa2aab56fbb212115b94ab36e4cb626d077551b9364af5df487e9dd",
+    "bytes": 1130259
+   },
+   "plays": {
+    "sha256": "99e3b5de2ccdbfb9001a8b8cddeab3f27635b0a0bc74c39af949ab7ef6309672",
+    "bytes": 2784313
+   },
+   "stints": {
+    "sha256": "15449a5697ab8dfd86b52ac733bf2f2fc55319ab297a68831f43b9b17b8b30ee",
+    "bytes": 348936
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1080,
+     "withShots": 1080,
+     "reconciled": 1080,
+     "corrected": 0,
+     "attempts": 190983,
+     "makes": 89020,
+     "threes": 74822,
+     "threeMakes": 27427,
+     "located": 185997,
+     "atRim": 4974,
+     "unlocated": 12,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       57428,
+       36812
+      ],
+      [
+       34224,
+       14616
+      ],
+      [
+       24558,
+       10183
+      ],
+      [
+       9173,
+       3644
+      ],
+      [
+       8460,
+       3287
+      ],
+      [
+       56819,
+       20464
+      ],
+      [
+       309,
+       8
+      ]
+     ],
+     "from": "2020-12-22",
+     "to": "2021-05-16"
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withShots": 85,
+     "reconciled": 85,
+     "corrected": 0,
+     "attempts": 14771,
+     "makes": 6829,
+     "threes": 5831,
+     "threeMakes": 2122,
+     "located": 14376,
+     "atRim": 394,
+     "unlocated": 1,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3919,
+       2548
+      ],
+      [
+       2691,
+       1177
+      ],
+      [
+       2333,
+       984
+      ],
+      [
+       641,
+       249
+      ],
+      [
+       655,
+       258
+      ],
+      [
+       4502,
+       1613
+      ],
+      [
+       29,
+       0
+      ]
+     ],
+     "from": "2021-05-22",
+     "to": "2021-07-20"
+    },
+    "play-in": {
+     "eligible": 6,
+     "withShots": 6,
+     "reconciled": 6,
+     "corrected": 0,
+     "attempts": 1133,
+     "makes": 504,
+     "threes": 388,
+     "threeMakes": 142,
+     "located": 1101,
+     "atRim": 32,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       324,
+       214
+      ],
+      [
+       258,
+       89
+      ],
+      [
+       162,
+       59
+      ],
+      [
+       48,
+       17
+      ],
+      [
+       37,
+       18
+      ],
+      [
+       303,
+       107
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "from": "2021-05-18",
+     "to": "2021-05-21"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1080,
+     "withPlays": 1080,
+     "finalMatches": 1080,
+     "events": 526268
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withPlays": 85,
+     "finalMatches": 85,
+     "events": 40940
+    },
+    "play-in": {
+     "eligible": 6,
+     "withPlays": 6,
+     "finalMatches": 6,
+     "events": 3098
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1080,
+     "verified": 1080,
+     "excluded": 0,
+     "stints": 32131
+    },
+    "play-in": {
+     "eligible": 6,
+     "verified": 6,
+     "excluded": 0,
+     "stints": 172
+    },
+    "playoffs": {
+     "eligible": 85,
+     "verified": 85,
+     "excluded": 0,
+     "stints": 2627
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Tip Dunk Shot",
+    "Tip Layup Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2020.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2020.tar.xz",
+     "sha256": "02916ac0a4a0c8dcb1e115ed08ddb49b360305f98f4882c8933a2998b747487d",
+     "retrievedAt": "2026-12-23T05:08:36.059Z"
+    },
+    {
+     "name": "shotdetail_po_2020.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2020.tar.xz",
+     "sha256": "d57f0075849a208ae2dc10e88016e0c7196c348d525929063dc07f2908dc4aa6",
+     "retrievedAt": "2026-12-23T05:08:40.150Z"
+    },
+    {
+     "name": "NBA.com shot chart, 2020-21 PlayIn",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "c7bc7ea15d7801cad407358a1fbd574cd2b7a85fcf1c942ab16aad2ce71cbe26",
+     "retrievedAt": "2026-12-23T05:46:13.548Z"
+    },
+    {
+     "name": "nbastatsv3_2020.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2020.tar.xz",
+     "sha256": "8bbd2406d741f8247db9eec222bb1655ea699edb60907d3851a048b8ea7a798d",
+     "retrievedAt": "2026-12-23T05:09:30.768Z"
+    },
+    {
+     "name": "nbastatsv3_po_2020.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2020.tar.xz",
+     "sha256": "dca8358956e9b91ee47ffc562c446e212e228dc1071fdd201e4101325ab4e46f",
+     "retrievedAt": "2026-12-23T05:09:41.858Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 6 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:46:26.248Z"
+    },
+    {
+     "name": "lineup_stats_regular_2021.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2021.parquet",
+     "sha256": "5c2a8a42a701b796d0b4be36e7ba33bdeb1f8a1044246cf3895f43142347471f",
+     "retrievedAt": "2026-12-23T05:09:07.967Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2021.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2021.parquet",
+     "sha256": "6200ee8c101b7744b69095c571ecfe2f07975ac7344ab315fa13838c045c327a",
+     "retrievedAt": "2026-12-23T05:08:56.362Z"
+    },
+    {
+     "name": "NBA.com rotations, 6 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:03:45.984Z"
+    }
+   ]
+  },
+  {
+   "season": "2021-22",
+   "shots": {
+    "sha256": "01ba07895a0eee63ea357e05d3c3d09d0ca6bd7fc364e60039b21ea8f1181d68",
+    "bytes": 1268285
+   },
+   "plays": {
+    "sha256": "6424d39d698960fb93272a08984b6423c570a90da3c2c4d3088a3b5dcf038e80",
+    "bytes": 3147747
+   },
+   "stints": {
+    "sha256": "dc8aa5320a601aff40e8f2ba6ebcb57eec4ef67c8d3c3544be9b6a7ba905a2a5",
+    "bytes": 397158
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 0,
+     "attempts": 216722,
+     "makes": 99930,
+     "threes": 86535,
+     "threeMakes": 30598,
+     "located": 211034,
+     "atRim": 5667,
+     "unlocated": 21,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       62966,
+       41130
+      ],
+      [
+       39668,
+       16990
+      ],
+      [
+       27712,
+       11264
+      ],
+      [
+       11377,
+       4371
+      ],
+      [
+       10091,
+       3855
+      ],
+      [
+       64447,
+       22299
+      ],
+      [
+       440,
+       11
+      ]
+     ],
+     "from": "2021-10-19",
+     "to": "2022-04-10"
+    },
+    "playoffs": {
+     "eligible": 87,
+     "withShots": 87,
+     "reconciled": 87,
+     "corrected": 0,
+     "attempts": 14571,
+     "makes": 6639,
+     "threes": 6017,
+     "threeMakes": 2135,
+     "located": 14234,
+     "atRim": 336,
+     "unlocated": 1,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3476,
+       2330
+      ],
+      [
+       3100,
+       1357
+      ],
+      [
+       1991,
+       822
+      ],
+      [
+       821,
+       306
+      ],
+      [
+       745,
+       284
+      ],
+      [
+       4406,
+       1539
+      ],
+      [
+       31,
+       1
+      ]
+     ],
+     "from": "2022-04-16",
+     "to": "2022-06-16"
+    },
+    "play-in": {
+     "eligible": 6,
+     "withShots": 6,
+     "reconciled": 6,
+     "corrected": 0,
+     "attempts": 1027,
+     "makes": 474,
+     "threes": 376,
+     "threeMakes": 135,
+     "located": 994,
+     "atRim": 33,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       295,
+       183
+      ],
+      [
+       200,
+       83
+      ],
+      [
+       156,
+       73
+      ],
+      [
+       45,
+       15
+      ],
+      [
+       44,
+       20
+      ],
+      [
+       283,
+       100
+      ],
+      [
+       4,
+       0
+      ]
+     ],
+     "from": "2022-04-12",
+     "to": "2022-04-15"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1228,
+     "events": 600718
+    },
+    "playoffs": {
+     "eligible": 87,
+     "withPlays": 87,
+     "finalMatches": 87,
+     "events": 41759
+    },
+    "play-in": {
+     "eligible": 6,
+     "withPlays": 6,
+     "finalMatches": 6,
+     "events": 2973
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37030
+    },
+    "play-in": {
+     "eligible": 6,
+     "verified": 6,
+     "excluded": 0,
+     "stints": 197
+    },
+    "playoffs": {
+     "eligible": 87,
+     "verified": 87,
+     "excluded": 0,
+     "stints": 2697
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [
+    {
+     "gameId": "0022100028",
+     "detail": "Plays end 100-91; the final was 102-91"
+    },
+    {
+     "gameId": "0022100298",
+     "detail": "Plays end 114-118; the final was 114-120"
+    }
+   ],
+   "rimConvention": [
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Tip Dunk Shot",
+    "Tip Layup Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2021.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2021.tar.xz",
+     "sha256": "5b56b6833d179fdef9c76223064c7923717b1add83570becf494a3f1d0a785f2",
+     "retrievedAt": "2026-12-23T05:08:36.453Z"
+    },
+    {
+     "name": "shotdetail_po_2021.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2021.tar.xz",
+     "sha256": "ca4b2fbecd3f7de3a9a7c80798cb21146fd78e4da03eabcc85de743197015fc4",
+     "retrievedAt": "2026-12-23T05:08:40.386Z"
+    },
+    {
+     "name": "NBA.com shot chart, 2021-22 PlayIn",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "d55cb19c00333019add7332ac353bf1c7ceaf7149fde06acb3b58d2a7126d4c7",
+     "retrievedAt": "2026-12-23T05:47:40.594Z"
+    },
+    {
+     "name": "nbastatsv3_2021.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2021.tar.xz",
+     "sha256": "f44ec8a4a9864732fca66943ae4d06a06ef98ba3932571c15a23ecae644f84c4",
+     "retrievedAt": "2026-12-23T05:09:32.396Z"
+    },
+    {
+     "name": "nbastatsv3_po_2021.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2021.tar.xz",
+     "sha256": "8ce37e2144c61b482a5ee4e6386d7ce9f15bde1d1c25b919b6db985505e3754f",
+     "retrievedAt": "2026-12-23T05:09:42.295Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 6 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:47:52.953Z"
+    },
+    {
+     "name": "lineup_stats_regular_2022.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2022.parquet",
+     "sha256": "48d4919b1e9ed5c7de302251a64a9d5f4c79e7f2f81b4f78b24bedaaaf75ddd9",
+     "retrievedAt": "2026-12-23T05:09:10.170Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2022.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2022.parquet",
+     "sha256": "82def41b5cb5e29b279b2e9f56a8482fd6b20ddffec1b3b6c36995e2e6c9407d",
+     "retrievedAt": "2026-12-23T05:08:56.870Z"
+    },
+    {
+     "name": "NBA.com rotations, 6 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:03:58.583Z"
+    }
+   ]
+  },
+  {
+   "season": "2022-23",
+   "shots": {
+    "sha256": "86c1a8bc5aad84899b0d9d6aa446696b5fbbf6e9ff530fd20b2c2cf0753f8cbe",
+    "bytes": 1272846
+   },
+   "plays": {
+    "sha256": "8e62fbfa9861ff802e2804ff7f1720bdf14980ce3b9c60c8295c0ffaca572b43",
+    "bytes": 3182916
+   },
+   "stints": {
+    "sha256": "e8d4fc3bbe581b8f729d2478b2afc1535d5428933b9a5a7480946567de36b8c4",
+    "bytes": 394944
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 3,
+     "attempts": 217219,
+     "makes": 103260,
+     "threes": 84165,
+     "threeMakes": 30359,
+     "located": 211023,
+     "atRim": 6181,
+     "unlocated": 15,
+     "recovered": 4,
+     "duplicates": 0,
+     "zones": [
+      [
+       64968,
+       43289
+      ],
+      [
+       42440,
+       18827
+      ],
+      [
+       25761,
+       10833
+      ],
+      [
+       11064,
+       4261
+      ],
+      [
+       9939,
+       3831
+      ],
+      [
+       62624,
+       22200
+      ],
+      [
+       406,
+       10
+      ]
+     ],
+     "from": "2022-10-18",
+     "to": "2023-04-09"
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withShots": 84,
+     "reconciled": 84,
+     "corrected": 0,
+     "attempts": 14651,
+     "makes": 6750,
+     "threes": 5761,
+     "threeMakes": 2023,
+     "located": 14272,
+     "atRim": 376,
+     "unlocated": 3,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3728,
+       2430
+      ],
+      [
+       3240,
+       1466
+      ],
+      [
+       1918,
+       830
+      ],
+      [
+       775,
+       290
+      ],
+      [
+       681,
+       253
+      ],
+      [
+       4274,
+       1479
+      ],
+      [
+       32,
+       1
+      ]
+     ],
+     "from": "2023-04-15",
+     "to": "2023-06-12"
+    },
+    "play-in": {
+     "eligible": 6,
+     "withShots": 6,
+     "reconciled": 6,
+     "corrected": 0,
+     "attempts": 1046,
+     "makes": 465,
+     "threes": 399,
+     "threeMakes": 129,
+     "located": 1019,
+     "atRim": 27,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       262,
+       163
+      ],
+      [
+       245,
+       117
+      ],
+      [
+       139,
+       56
+      ],
+      [
+       63,
+       26
+      ],
+      [
+       43,
+       16
+      ],
+      [
+       293,
+       87
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "from": "2023-04-11",
+     "to": "2023-04-14"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 603785
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withPlays": 84,
+     "finalMatches": 84,
+     "events": 40163
+    },
+    "play-in": {
+     "eligible": 6,
+     "withPlays": 6,
+     "finalMatches": 6,
+     "events": 3023
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37008
+    },
+    "play-in": {
+     "eligible": 6,
+     "verified": 5,
+     "excluded": 1,
+     "stints": 164
+    },
+    "playoffs": {
+     "eligible": 84,
+     "verified": 84,
+     "excluded": 0,
+     "stints": 2492
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Tip Dunk Shot",
+    "Tip Layup Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2022.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2022.tar.xz",
+     "sha256": "62533f4e444ef0fc3354cdf6bbc04e249eb14ba9f444e6cd247c3e95d235e46d",
+     "retrievedAt": "2026-12-23T05:08:37.040Z"
+    },
+    {
+     "name": "shotdetail_po_2022.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2022.tar.xz",
+     "sha256": "9e3137fd28b590d8c7a446c286500fc01d786e483b51fcc85f461d5a89cdbe37",
+     "retrievedAt": "2026-12-23T05:08:40.859Z"
+    },
+    {
+     "name": "NBA.com shot chart, 2022-23 PlayIn",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "cff20e086904778c540fa88ab11ce52629d85bc48dd06c6ac1d3594feb6c44d3",
+     "retrievedAt": "2026-12-23T05:44:14.012Z"
+    },
+    {
+     "name": "nbastatsv3_2022.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2022.tar.xz",
+     "sha256": "42c24abf0abbc0ccef00addaba4b8c76df230a0ff3c0e5b301353307941fd04c",
+     "retrievedAt": "2026-12-23T05:09:31.987Z"
+    },
+    {
+     "name": "nbastatsv3_po_2022.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2022.tar.xz",
+     "sha256": "de43f41ac4ce2d7a579b5cd933f980e5413313ec8b5da734cc9c36d1bbb2bb3f",
+     "retrievedAt": "2026-12-23T05:09:42.563Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 6 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:44:35.959Z"
+    },
+    {
+     "name": "lineup_stats_regular_2023.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2023.parquet",
+     "sha256": "e99075847d7748db1ea414b888fc00cfb9ee7bb9727e58794ef2e7fccbe2efb7",
+     "retrievedAt": "2026-12-23T05:09:10.498Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2023.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2023.parquet",
+     "sha256": "441759669ae9f7afbf39f4e40dc82dc4fe2378148d3e7036ad3f10b89d390260",
+     "retrievedAt": "2026-12-23T05:08:57.672Z"
+    },
+    {
+     "name": "NBA.com rotations, 5 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:04:24.455Z"
+    }
+   ]
+  },
+  {
+   "season": "2023-24",
+   "shots": {
+    "sha256": "3fe07eb2e326f1a6ef7b2675538e7264074f95a54cf0f2d8edd4cd2a026fd26e",
+    "bytes": 1270372
+   },
+   "plays": {
+    "sha256": "2e7c1c01011ac5633c9f40c5e26db29abbd328cdd6cde8e0d7a942032e762d61",
+    "bytes": 3162161
+   },
+   "stints": {
+    "sha256": "4e735560769106820b0345e09753d0e2e66bf7a252ba7ab4e4e4b977e68999f5",
+    "bytes": 386886
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 3,
+     "attempts": 218702,
+     "makes": 103739,
+     "threes": 86355,
+     "threeMakes": 31579,
+     "located": 212649,
+     "atRim": 6034,
+     "unlocated": 19,
+     "recovered": 2,
+     "duplicates": 0,
+     "zones": [
+      [
+       64652,
+       42872
+      ],
+      [
+       43088,
+       18982
+      ],
+      [
+       24590,
+       10293
+      ],
+      [
+       11523,
+       4448
+      ],
+      [
+       10627,
+       4185
+      ],
+      [
+       63770,
+       22939
+      ],
+      [
+       433,
+       8
+      ]
+     ],
+     "from": "2023-10-24",
+     "to": "2024-04-14"
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withShots": 82,
+     "reconciled": 82,
+     "corrected": 0,
+     "attempts": 13840,
+     "makes": 6399,
+     "threes": 5476,
+     "threeMakes": 1922,
+     "located": 13546,
+     "atRim": 292,
+     "unlocated": 2,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3940,
+       2536
+      ],
+      [
+       2690,
+       1168
+      ],
+      [
+       1732,
+       772
+      ],
+      [
+       719,
+       253
+      ],
+      [
+       707,
+       260
+      ],
+      [
+       4005,
+       1406
+      ],
+      [
+       45,
+       3
+      ]
+     ],
+     "from": "2024-04-20",
+     "to": "2024-06-17"
+    },
+    "play-in": {
+     "eligible": 6,
+     "withShots": 6,
+     "reconciled": 6,
+     "corrected": 0,
+     "attempts": 1064,
+     "makes": 476,
+     "threes": 409,
+     "threeMakes": 144,
+     "located": 1029,
+     "atRim": 35,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       276,
+       179
+      ],
+      [
+       216,
+       98
+      ],
+      [
+       163,
+       55
+      ],
+      [
+       57,
+       26
+      ],
+      [
+       55,
+       18
+      ],
+      [
+       291,
+       100
+      ],
+      [
+       6,
+       0
+      ]
+     ],
+     "from": "2024-04-16",
+     "to": "2024-04-19"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1229,
+     "events": 598705
+    },
+    "playoffs": {
+     "eligible": 82,
+     "withPlays": 82,
+     "finalMatches": 82,
+     "events": 38307
+    },
+    "play-in": {
+     "eligible": 6,
+     "withPlays": 6,
+     "finalMatches": 6,
+     "events": 2881
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 36334
+    },
+    "play-in": {
+     "eligible": 6,
+     "verified": 6,
+     "excluded": 0,
+     "stints": 181
+    },
+    "playoffs": {
+     "eligible": 82,
+     "verified": 82,
+     "excluded": 0,
+     "stints": 2517
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [
+    {
+     "gameId": "0022301202",
+     "detail": "Plays end 119-112; the final was 122-112"
+    }
+   ],
+   "rimConvention": [
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Tip Dunk Shot",
+    "Tip Layup Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2023.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2023.tar.xz",
+     "sha256": "303e71f967c199568b345cd73a75e595f1f99532cca3e6ce59afb286b63f840d",
+     "retrievedAt": "2026-12-23T05:08:36.585Z"
+    },
+    {
+     "name": "shotdetail_po_2023.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2023.tar.xz",
+     "sha256": "36d6a1794c2003ae7ca4a27978956fd0385aa2619d4e35f2b32637554191fdb4",
+     "retrievedAt": "2026-12-23T05:08:40.565Z"
+    },
+    {
+     "name": "NBA.com shot chart, 2023-24 PlayIn",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "a214dc6bdd86c8b676938679d24e9a9e76cbb09df6c73dd72493a8aed02d67ef",
+     "retrievedAt": "2026-12-23T05:46:14.902Z"
+    },
+    {
+     "name": "nbastatsv3_2023.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2023.tar.xz",
+     "sha256": "3a6976219b87fb50cecf8b2c54cb2af110f2f013ed8368d694035806802c8b04",
+     "retrievedAt": "2026-12-23T05:09:32.828Z"
+    },
+    {
+     "name": "nbastatsv3_po_2023.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2023.tar.xz",
+     "sha256": "7ea0923674e736051a97c6d4e6726913564a225d800947b25b8d27f0e3eb672b",
+     "retrievedAt": "2026-12-23T05:09:42.973Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 6 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:46:29.715Z"
+    },
+    {
+     "name": "lineup_stats_regular_2024.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2024.parquet",
+     "sha256": "325b2d18cdf09a0ba73bf51d32b62797bdb996bf82637c768b644d91d59c6420",
+     "retrievedAt": "2026-12-23T05:09:10.628Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2024.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2024.parquet",
+     "sha256": "60223eff0c8e587efcdd7b8951f641c86965360627254feaccf04d745210a5ec",
+     "retrievedAt": "2026-12-23T05:08:57.769Z"
+    },
+    {
+     "name": "NBA.com rotations, 7 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:04:35.381Z"
+    }
+   ]
+  },
+  {
+   "season": "2024-25",
+   "shots": {
+    "sha256": "57396b56c5b4fba91e2eabb72d1b71498818d70c8418d5065c7039180f81b02d",
+    "bytes": 1283131
+   },
+   "plays": {
+    "sha256": "8407b0d2ae22f3da7d2c7907b188bd7883dcf0d60438e7e56a13ec4b7f69bfd6",
+    "bytes": 3226123
+   },
+   "stints": {
+    "sha256": "020d0e02a9e52a8a8292b5d791cf9f861f366649a5f12a83b01b913731506de7",
+    "bytes": 404632
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1229,
+     "corrected": 0,
+     "attempts": 219527,
+     "makes": 102566,
+     "threes": 92455,
+     "threeMakes": 33304,
+     "located": 213931,
+     "atRim": 5576,
+     "unlocated": 20,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       61170,
+       40593
+      ],
+      [
+       44475,
+       19734
+      ],
+      [
+       21401,
+       8925
+      ],
+      [
+       12188,
+       4706
+      ],
+      [
+       11397,
+       4443
+      ],
+      [
+       68359,
+       24143
+      ],
+      [
+       517,
+       12
+      ]
+     ],
+     "from": "2024-10-22",
+     "to": "2025-04-13"
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withShots": 84,
+     "reconciled": 84,
+     "corrected": 0,
+     "attempts": 14377,
+     "makes": 6543,
+     "threes": 5907,
+     "threeMakes": 2090,
+     "located": 14062,
+     "atRim": 315,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       3726,
+       2433
+      ],
+      [
+       3002,
+       1319
+      ],
+      [
+       1741,
+       701
+      ],
+      [
+       809,
+       283
+      ],
+      [
+       759,
+       289
+      ],
+      [
+       4272,
+       1517
+      ],
+      [
+       68,
+       1
+      ]
+     ],
+     "from": "2025-04-19",
+     "to": "2025-06-22"
+    },
+    "play-in": {
+     "eligible": 6,
+     "withShots": 6,
+     "reconciled": 6,
+     "corrected": 0,
+     "attempts": 1069,
+     "makes": 493,
+     "threes": 420,
+     "threeMakes": 149,
+     "located": 1042,
+     "atRim": 27,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       286,
+       189
+      ],
+      [
+       251,
+       103
+      ],
+      [
+       112,
+       52
+      ],
+      [
+       56,
+       22
+      ],
+      [
+       38,
+       10
+      ],
+      [
+       324,
+       117
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "from": "2025-04-15",
+     "to": "2025-04-18"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1230,
+     "events": 606538
+    },
+    "playoffs": {
+     "eligible": 84,
+     "withPlays": 84,
+     "finalMatches": 84,
+     "events": 41772
+    },
+    "play-in": {
+     "eligible": 6,
+     "withPlays": 6,
+     "finalMatches": 6,
+     "events": 3014
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 37209
+    },
+    "play-in": {
+     "eligible": 6,
+     "verified": 6,
+     "excluded": 0,
+     "stints": 204
+    },
+    "playoffs": {
+     "eligible": 84,
+     "verified": 84,
+     "excluded": 0,
+     "stints": 2724
+    }
+   },
+   "shotDisputes": [
+    {
+     "gameId": "0022401194",
+     "detail": "1642285: box 8/19/5/12, shots 8/19/5/13"
+    }
+   ],
+   "playIssues": [],
+   "rimConvention": [
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Tip Dunk Shot",
+    "Tip Layup Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2024.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2024.tar.xz",
+     "sha256": "950100f9c84fe750ae2ac8eaeb82d24cdfb9f60a9ed04ceaa66f64789d7c216e",
+     "retrievedAt": "2026-12-23T05:08:36.951Z"
+    },
+    {
+     "name": "shotdetail_po_2024.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2024.tar.xz",
+     "sha256": "2a972625db433504486d837c38c917146da269939e6d984b8024f148d3d79507",
+     "retrievedAt": "2026-12-23T05:08:40.716Z"
+    },
+    {
+     "name": "NBA.com shot chart, 2024-25 PlayIn",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "411d55c4ba316dbd2782f2aceb7c229d88ca6b80a4fba1c47c733fff50fef6c3",
+     "retrievedAt": "2026-12-23T05:38:35.056Z"
+    },
+    {
+     "name": "nbastatsv3_2024.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2024.tar.xz",
+     "sha256": "38fb8bfb43be8db3d47576600f32f25d89cc3cc05ebac77a51f4db42faf0b841",
+     "retrievedAt": "2026-12-23T05:09:33.195Z"
+    },
+    {
+     "name": "nbastatsv3_po_2024.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2024.tar.xz",
+     "sha256": "9995c1d4b14eae69a75294d9e20559cf515d54ff8c2d3167aedda4b4de5d2cb0",
+     "retrievedAt": "2026-12-23T05:09:43.094Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 6 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:38:51.437Z"
+    },
+    {
+     "name": "lineup_stats_regular_2025.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2025.parquet",
+     "sha256": "3d4d1eaa57bb4585b7a9aaba2e77e0ad665d13d9e0b4b97d0859864f2d2b19b5",
+     "retrievedAt": "2026-12-23T05:09:10.619Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2025.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2025.parquet",
+     "sha256": "6e090b868c8bd049e52631b08facd1fc46dcefb98a8dc2c779c68926d7dfcb60",
+     "retrievedAt": "2026-12-23T05:08:57.445Z"
+    },
+    {
+     "name": "NBA.com rotations, 7 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:04:44.721Z"
+    }
+   ]
+  },
+  {
+   "season": "2025-26",
+   "shots": {
+    "sha256": "325cfa6ad58f90edf0b5263243a8376acb0d8990c44ed82202ea53327f1e09c6",
+    "bytes": 1283824
+   },
+   "plays": {
+    "sha256": "d1b1b2344813d5204e710327d8cf2b0d00906d8c702cec4344cb1d2e2abdf7ed",
+    "bytes": 3304137
+   },
+   "stints": {
+    "sha256": "08b07055aaefa1e888851e48c36ab5cd472529224b516f57d7d952eaeaaa54fb",
+    "bytes": 431413
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withShots": 1230,
+     "reconciled": 1230,
+     "corrected": 1,
+     "attempts": 219159,
+     "makes": 103227,
+     "threes": 90970,
+     "threeMakes": 32717,
+     "located": 213229,
+     "atRim": 5911,
+     "unlocated": 19,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       62234,
+       41759
+      ],
+      [
+       43907,
+       19565
+      ],
+      [
+       22025,
+       9179
+      ],
+      [
+       12210,
+       4729
+      ],
+      [
+       11360,
+       4386
+      ],
+      [
+       67375,
+       23585
+      ],
+      [
+       29,
+       15
+      ]
+     ],
+     "from": "2025-10-21",
+     "to": "2026-04-12"
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withShots": 85,
+     "reconciled": 85,
+     "corrected": 0,
+     "attempts": 14473,
+     "makes": 6538,
+     "threes": 5843,
+     "threeMakes": 2031,
+     "located": 14086,
+     "atRim": 385,
+     "unlocated": 2,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       4109,
+       2650
+      ],
+      [
+       2842,
+       1167
+      ],
+      [
+       1677,
+       690
+      ],
+      [
+       814,
+       315
+      ],
+      [
+       762,
+       269
+      ],
+      [
+       4262,
+       1445
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "from": "2026-04-18",
+     "to": "2026-06-13"
+    },
+    "play-in": {
+     "eligible": 6,
+     "withShots": 6,
+     "reconciled": 6,
+     "corrected": 0,
+     "attempts": 1040,
+     "makes": 483,
+     "threes": 461,
+     "threeMakes": 161,
+     "located": 1008,
+     "atRim": 32,
+     "unlocated": 0,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       226,
+       165
+      ],
+      [
+       243,
+       108
+      ],
+      [
+       111,
+       50
+      ],
+      [
+       59,
+       22
+      ],
+      [
+       50,
+       20
+      ],
+      [
+       351,
+       118
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "from": "2026-04-14",
+     "to": "2026-04-17"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "withPlays": 1230,
+     "finalMatches": 1229,
+     "events": 621887
+    },
+    "playoffs": {
+     "eligible": 85,
+     "withPlays": 85,
+     "finalMatches": 85,
+     "events": 43289
+    },
+    "play-in": {
+     "eligible": 6,
+     "withPlays": 6,
+     "finalMatches": 6,
+     "events": 3102
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 1230,
+     "verified": 1230,
+     "excluded": 0,
+     "stints": 39601
+    },
+    "play-in": {
+     "eligible": 6,
+     "verified": 6,
+     "excluded": 0,
+     "stints": 218
+    },
+    "playoffs": {
+     "eligible": 85,
+     "verified": 85,
+     "excluded": 0,
+     "stints": 2951
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [
+    {
+     "gameId": "0022500232",
+     "detail": "Plays end 60-55; the final was 112-123"
+    }
+   ],
+   "rimConvention": [
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Tip Dunk Shot",
+    "Tip Layup Shot"
+   ],
+   "sources": [
+    {
+     "name": "shotdetail_2025.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_2025.tar.xz",
+     "sha256": "dcb6c29edda8463132ab62f63118b5cee80d751bcbee9ad98fa38ebe12e6d33c",
+     "retrievedAt": "2026-12-23T05:08:36.665Z"
+    },
+    {
+     "name": "shotdetail_po_2025.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/shotdetail_po_2025.tar.xz",
+     "sha256": "3c7cf568af492ff3fa7c348d8de82ac8cff74bd37f1040c0daedc073ed5ede34",
+     "retrievedAt": "2026-12-23T05:08:40.840Z"
+    },
+    {
+     "name": "NBA.com shot chart, 2025-26 PlayIn",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "e3d950c2731273345d2225b79bb11be92ac9e5e8fe8a7ee3f27b084364630546",
+     "retrievedAt": "2026-12-23T05:38:35.293Z"
+    },
+    {
+     "name": "nbastatsv3_2025.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_2025.tar.xz",
+     "sha256": "790a01ea3f0b2f8335d96bd687e21501551fc8cdea3ada83457ee3208a940671",
+     "retrievedAt": "2026-12-23T05:09:33.520Z"
+    },
+    {
+     "name": "nbastatsv3_po_2025.tar.xz",
+     "url": "https://raw.githubusercontent.com/shufinskiy/nba_data/46488f0f8e1cab58fc1256511ea808166a443a15/datasets/nbastatsv3_po_2025.tar.xz",
+     "sha256": "22f8479396ee7c5cd5a286f884eab4f9020d145e49cdfd7499d8abad5e70852c",
+     "retrievedAt": "2026-12-23T05:09:43.251Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 6 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T05:38:51.014Z"
+    },
+    {
+     "name": "lineup_stats_regular_2026.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2026.parquet",
+     "sha256": "f69e2fc10285738e35484152f0a1a562a4b9605d9ea55f1d087de582326acf27",
+     "retrievedAt": "2026-12-23T05:09:12.208Z"
+    },
+    {
+     "name": "lineup_stats_playoffs_2026.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_playoffs_2026.parquet",
+     "sha256": "1222afe1a77c2ac79e0823c92e83b4eb69d8c09e418e7eb06e238d35df023585",
+     "retrievedAt": "2026-12-23T05:08:58.738Z"
+    },
+    {
+     "name": "NBA.com rotations, 6 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T07:04:58.410Z"
+    }
+   ]
+  },
+  {
+   "season": "2026-27",
+   "shots": {
+    "sha256": "eed8eec67f4c6c0a1c4bd6f88b974782d15840ff1a8cf73e29df79cf93b8ca85",
+    "bytes": 431409
+   },
+   "plays": {
+    "sha256": "02030e92988e81e118e29cdc47ec1cfa03f0791d1235801ad32b1acd368d6a39",
+    "bytes": 1081795
+   },
+   "stints": {
+    "sha256": "1e65f3a8a074d16b461b4278c51247f7bb2623865dbe081ae778e65dd9f54b99",
+    "bytes": 157758
+   },
+   "shotCoverage": {
+    "regular-season": {
+     "eligible": 437,
+     "withShots": 437,
+     "reconciled": 437,
+     "corrected": 0,
+     "attempts": 76456,
+     "makes": 35225,
+     "threes": 32803,
+     "threeMakes": 11675,
+     "located": 74341,
+     "atRim": 2105,
+     "unlocated": 10,
+     "recovered": 0,
+     "duplicates": 0,
+     "zones": [
+      [
+       21298,
+       13946
+      ],
+      [
+       14588,
+       6477
+      ],
+      [
+       7753,
+       3120
+      ],
+      [
+       4696,
+       1775
+      ],
+      [
+       4216,
+       1519
+      ],
+      [
+       23883,
+       8374
+      ],
+      [
+       12,
+       8
+      ]
+     ],
+     "from": "2026-10-20",
+     "to": "2026-12-22"
+    }
+   },
+   "playCoverage": {
+    "regular-season": {
+     "eligible": 437,
+     "withPlays": 437,
+     "finalMatches": 437,
+     "events": 224328
+    }
+   },
+   "stintCoverage": {
+    "regular-season": {
+     "eligible": 437,
+     "verified": 436,
+     "excluded": 1,
+     "stints": 14902
+    }
+   },
+   "shotDisputes": [],
+   "playIssues": [],
+   "rimConvention": [
+    "Putback Dunk Shot",
+    "Putback Layup Shot",
+    "Reverse Dunk Shot",
+    "Tip Dunk Shot",
+    "Tip Layup Shot"
+   ],
+   "sources": [
+    {
+     "name": "NBA.com shot chart, 2026-27 Regular Season",
+     "url": "https://stats.nba.com/stats/shotchartdetail",
+     "sha256": "f2e30cdb5b48575e22d552f2668ecb132f952889f27fa50636d2c946968440ad",
+     "retrievedAt": "2026-12-23T11:27:41.882Z"
+    },
+    {
+     "name": "NBA.com play-by-play, 437 games",
+     "url": "https://stats.nba.com/stats/playbyplayv3",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T11:27:51.726Z"
+    },
+    {
+     "name": "lineup_stats_regular_2027.parquet",
+     "url": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2027.parquet",
+     "sha256": "c4022450f1f3b30e905e1b4e7bddff377542e7db9b16d254f23ce05761af0dff",
+     "retrievedAt": "2026-12-23T11:28:33.924Z"
+    },
+    {
+     "name": "NBA.com rotations, 3 games",
+     "url": "https://stats.nba.com/stats/gamerotation",
+     "sha256": null,
+     "retrievedAt": "2026-12-23T11:28:36.165Z"
+    }
+   ]
+  }
+ ]
+}

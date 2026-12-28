@@ -309,7 +309,7 @@ export const FORMULAS: readonly Formula[] = [
       'Where a player’s attempts come from, with the three-point share of each bin.',
     missing:
       'Every filtered attempt counts once; FG% follows the minimum-attempts rule.',
-    example: 'Curry 2018 playoffs: 261 attempts, mean source distance 17.3 ft.',
+    example: 'Curry 2018 playoffs: 304 attempts, mean source distance 17.5 ft.',
     implementedIn: 'backend/src/features/shot-archive/shot-provider.ts',
     usedIn: [{ to: '/lab/shots', label: 'Shot Studio' }],
     added: true,

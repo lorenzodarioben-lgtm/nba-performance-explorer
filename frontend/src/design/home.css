@@ -580,20 +580,59 @@
 }
 .homecmp__inner {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) minmax(0, 1fr);
+  gap: 24px;
   align-items: center;
 }
-.homecmp__photo img {
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: top;
+.homecmp__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 10;
+  overflow: hidden;
   border-radius: 3px;
+}
+.homecmp__frame img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  scale: var(--zoom);
   filter: grayscale(0.25) contrast(1.05);
+  transition:
+    scale var(--dur-arena) var(--ease-arena),
+    translate var(--dur-arena) var(--ease-arena),
+    filter var(--dur-slow) var(--ease-film);
+}
+/* A passing opponent's arm is cut by the inner edge; let it fall into the dark. */
+.homecmp__photo--right .homecmp__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(10 10 11 / 0.94), transparent 5%),
+    radial-gradient(17% 27% at 0 65%, rgb(10 10 11 / 0.94) 35%, transparent);
+  pointer-events: none;
+}
+/* Engaging the call to action brings the two players into full colour and in towards the VS. */
+.homecmp__inner:has(.homecmp__cta:is(:hover, :focus-visible, :active)) {
+  .homecmp__frame img {
+    scale: calc(var(--zoom) * 1.03);
+    filter: grayscale(0) contrast(1.05);
+  }
+  .homecmp__photo--left img {
+    translate: 0.5% 0;
+  }
+  .homecmp__vs {
+    box-shadow: 0 0 68px 6px rgb(185 28 28 / 0.5);
+  }
+}
+html[data-motion='reduced'] .homecmp__inner .homecmp__frame img {
+  scale: var(--zoom);
+  translate: none;
 }
 .homecmp__copy {
   position: relative;
+  container-type: inline-size;
   text-align: center;
 }
 .homecmp__vs {
@@ -608,6 +647,7 @@
   box-shadow: 0 0 48px var(--red-glow);
   font: 800 2.5rem/1 var(--display);
   color: #fff;
+  transition: box-shadow var(--dur-slow) var(--ease-film);
 }
 .homecmp__vs[data-liquid='ready'][data-active='true'] {
   background: transparent;
@@ -630,9 +670,14 @@
 }
 .homecmp__title {
   margin: 22px 0 0;
-  font: 800 clamp(2.75rem, 6vw, 5rem) / 0.86 var(--display);
+  font: 800 clamp(2.75rem, 20cqi, 5.25rem) / 0.86 var(--display);
   text-transform: uppercase;
   color: var(--chalk);
+}
+/* Three lines that widen to the last, so "side by side" always stands together. */
+.homecmp__title span {
+  display: block;
+  white-space: nowrap;
 }
 .homecmp__lede {
   max-width: 44ch;
@@ -700,12 +745,31 @@
   outline-offset: 3px;
 }
 @media (max-width: 860px) {
+  /* The matchup first: two players with the VS on the seam above them, then the words. */
   .homecmp__inner {
     grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
   }
   .homecmp__copy {
+    display: contents;
+  }
+  .homecmp__title {
+    font-size: clamp(3rem, 17vw, 5.25rem);
+  }
+  .homecmp__copy > * {
     grid-column: 1 / -1;
+    text-align: center;
+  }
+  .homecmp__photo {
+    grid-area: 1 / 1;
+  }
+  .homecmp__photo--right {
+    grid-column: 2;
+  }
+  .homecmp__vs {
     grid-row: 1;
+    z-index: 1;
+    place-self: start center;
   }
 }
 
@@ -717,7 +781,7 @@
 }
 .newrooms__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, 30%)), 1fr));
   gap: 10px;
   margin: 24px 0 0;
   padding: 0;

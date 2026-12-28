@@ -1,21 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { RecordedTeamSeasonResponseSchema } from '@nba-performance-explorer/contracts';
+import { LeagueTeamSeasonResponseSchema } from '@nba-performance-explorer/contracts';
 
-import { fetchResearch } from '../research/api';
+import { fetchLeague, seasonDisplay } from '../league/league-api';
 import { signed } from './team-season-format';
 
 /**
- * A team hub's one-line summary of its recorded 2023–24 season, from the same cached query as
- * the season room. Renders nothing until the data is there, and nothing if it never arrives.
+ * A team hub's one-line summary of the season in view (the newest when none is chosen), from the
+ * same cached query as the season room, so both always show the same season. Renders nothing until
+ * the data is there, and nothing if it never arrives.
  */
-export function TeamSeasonGlance({ team }: { team: string }) {
+export function TeamSeasonGlance({ team, season }: { team: string; season?: string }) {
   const query = useQuery({
-    queryKey: ['research', 'recorded-team-season', team],
+    queryKey: ['league', 'team-season', team, season ?? 'latest'],
     queryFn: ({ signal }) =>
-      fetchResearch(
-        `/api/recorded/team-season?team=${encodeURIComponent(team)}`,
+      fetchLeague(
+        `/api/league/team-season?${new URLSearchParams({ team, ...(season ? { season } : {}) })}`,
         signal,
-        RecordedTeamSeasonResponseSchema.parse,
+        LeagueTeamSeasonResponseSchema.parse,
       ),
     retry: false,
     staleTime: 60 * 60_000,
@@ -26,7 +27,13 @@ export function TeamSeasonGlance({ team }: { team: string }) {
   const by = Object.fromEntries(data.splits.map((s) => [s.key, s]));
   const all = by.all!;
   return (
-    <dl className="glance" aria-label="Recorded 2023–24 season at a glance">
+    <dl className="glance" aria-label={`${seasonDisplay(data.season)} at a glance`}>
+      {season ? null : (
+        <div>
+          <dt>Season</dt>
+          <dd>{seasonDisplay(data.season)}</dd>
+        </div>
+      )}
       <div>
         <dt>Record</dt>
         <dd>

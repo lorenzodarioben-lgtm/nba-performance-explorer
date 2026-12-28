@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { PlayerAvatar } from '../../ui/PlayerAvatar';
 import { z } from 'zod';
 import {
@@ -104,7 +105,7 @@ export function LeagueErasPage() {
       if (v) copy.set(k, v);
       else copy.delete(k);
     }
-    setParams(copy, { replace: true });
+    setParams(copy);
   };
   const data = valid ? eras.data : undefined;
   const metric = ENV.find(([k]) => k === q.metric)!;

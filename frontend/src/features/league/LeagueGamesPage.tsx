@@ -1,14 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { useFinalRefresh } from './use-final-refresh';
+import { gameRefresh } from './game-refresh';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { PlayerAvatar } from '../../ui/PlayerAvatar';
 import { TeamLogo } from '../../ui/TeamLogo';
+import { seasonOfDate } from '../teams/teamLogos';
 import { z } from 'zod';
 import {
   CanonicalTeamIdSchema,
   LeagueCalendarResponseSchema,
   LeagueGamesResponseSchema,
+  LeagueSeasonLabelSchema,
   LeagueSnapshotResponseSchema,
   type LeagueGameSummary,
+  type LeagueGamesResponse,
   type LeagueSnapshotResponse,
 } from '@nba-performance-explorer/contracts';
 import { ResearchShell } from '../research/ResearchShell';
@@ -18,14 +25,17 @@ import styles from '../research/research.module.css';
 import { fetchLeague, seasonDisplay } from './league-api';
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
 import { GameCard } from './GameCard';
+import { usePredictionSeason } from '../predictions/usePredictionSeason';
+import { useCurrentOverview } from '../current/current-queries';
+import { surname } from '../current/current-format';
 import { longDate } from './game-format';
 
 const QuerySchema = z
   .object({
     date: z.iso.date().optional(),
     team: CanonicalTeamIdSchema.optional(),
-    // Older links to the recorded 2024 playoff scoreboard carried a season; it is ignored here.
-    season: z.literal('2023-24').optional(),
+    // Older links to the recorded 2024 playoff scoreboard carried a season; accepted and preserved.
+    season: LeagueSeasonLabelSchema.optional(),
   })
   .strict();
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -55,7 +65,88 @@ function ScoreboardBackdrop() {
   );
 }
 
+const range:
+  | { first: string; last: string; scheduleLast?: string; v?: string }
+  | undefined = import.meta.env.VITE_DAY_RANGE
+  ? JSON.parse(import.meta.env.VITE_DAY_RANGE)
+  : undefined;
+const rangeEnd = range ? (range.scheduleLast ?? range.last) : undefined;
+type ArchiveMonth = Record<string, unknown>;
+function monthQuery(month: string) {
+  const suffix = range?.v ? `?v=${range.v}` : '';
+  return {
+    queryKey: ['score-days', month],
+    queryFn: async (): Promise<ArchiveMonth> => {
+      const response = await fetch(`/score-days/${month}.json${suffix}`, {
+        signal: AbortSignal.timeout(2500),
+      });
+      if (
+        !response.ok ||
+        !response.headers.get('content-type')?.includes('application/json')
+      )
+        throw Error('Month unavailable');
+      return response.json();
+    },
+    staleTime: Infinity,
+    gcTime: 60 * 60_000,
+    retry: false,
+  };
+}
+function savedDay(rows: ArchiveMonth | undefined, date: string, archivedLast: string) {
+  if (!rows?.[date]) return;
+  const result = LeagueGamesResponseSchema.safeParse(rows[date]);
+  if (!result.success || result.data.date !== date || !result.data.games.length) return;
+  if (date <= archivedLast) {
+    if (
+      result.data.provenance.mode !== 'live' &&
+      result.data.games.every((g) => g.date === date && g.status === 'final')
+    ) {
+      return result.data;
+    }
+    return;
+  }
+  if (result.data.games.every((g) => g.date === date)) {
+    return result.data;
+  }
+}
+function calendarFromMonth(month: string, rows: ArchiveMonth | undefined) {
+  if (!rows) return undefined;
+  const dates = Object.keys(rows).sort();
+  if (!dates.length) return undefined;
+  let retrievedAt: string | null = null;
+  const days = dates.map((d) => {
+    const entry = rows[d] as Partial<LeagueGamesResponse> | undefined;
+    const list = Array.isArray(entry?.games) ? entry.games : [];
+    if (!retrievedAt && typeof entry?.provenance?.retrievedAt === 'string') {
+      retrievedAt = entry.provenance.retrievedAt;
+    }
+    let finals = 0,
+      scheduled = 0,
+      other = 0;
+    for (const g of list) {
+      if (g.status === 'final') finals++;
+      else if (g.status === 'scheduled') scheduled++;
+      else other++;
+    }
+    return { date: d, games: list.length, finals, scheduled, other };
+  });
+  return LeagueCalendarResponseSchema.parse({
+    month,
+    days,
+    provenance: {
+      source: 'nba-stats',
+      mode: 'committed-snapshot',
+      servedAt: new Date().toISOString(),
+      retrievedAt,
+      sourceUpdatedAt: null,
+      coverage: 'Archived NBA.com seasons.',
+      warnings: [],
+    },
+  });
+}
+
 export function LeagueGamesPage() {
+  const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const parsed = QuerySchema.safeParse(Object.fromEntries(params));
   const valid =
@@ -64,35 +155,116 @@ export function LeagueGamesPage() {
   const api = new URLSearchParams();
   if (q.date) api.set('date', q.date);
   if (q.team) api.set('team', q.team);
+  const inScoreDays =
+    valid &&
+    !q.team &&
+    q.date &&
+    range &&
+    rangeEnd &&
+    q.date >= range.first &&
+    q.date <= rangeEnd
+      ? q.date
+      : undefined;
+  const archived =
+    inScoreDays && range && inScoreDays <= range.last ? inScoreDays : undefined;
+  const scheduledSaved = Boolean(inScoreDays && range && inScoreDays > range.last);
+  const gameKey = ['league', 'games', api.toString()];
   const games = useQuery({
-    queryKey: ['league', 'games', api.toString()],
-    queryFn: ({ signal }) =>
-      fetchLeague(
+    queryKey: gameKey,
+    initialData: () =>
+      inScoreDays && range
+        ? savedDay(
+            client.getQueryData(monthQuery(inScoreDays.slice(0, 7)).queryKey),
+            inScoreDays,
+            range.last,
+          )
+        : undefined,
+    ...(scheduledSaved ? { initialDataUpdatedAt: 1 } : {}),
+    queryFn: async ({ signal }) => {
+      // A saved schedule can seed the page but never supersedes a live score.
+      if (archived && range && !client.getQueryData(gameKey)) {
+        const rows = await client
+          .fetchQuery(monthQuery(archived.slice(0, 7)))
+          .catch(() => undefined);
+        const saved = savedDay(rows, archived, range.last);
+        if (saved) return saved;
+      }
+      return fetchLeague(
         `/api/league/games${api.size ? `?${api}` : ''}`,
         signal,
         LeagueGamesResponseSchema.parse,
-      ),
+      );
+    },
     enabled: valid,
     retry: false,
-    staleTime: 20_000,
-    refetchInterval: (query) =>
-      query.state.data?.games.some((g) => g.status === 'live') ? 30_000 : false,
-    refetchOnWindowFocus: false,
+    staleTime: archived ? 300_000 : 20_000,
+    refetchInterval: (query) => gameRefresh(query.state.data?.games ?? [], !q.date),
+    refetchOnWindowFocus: true,
   });
-  const date = games.data?.date;
+  useFinalRefresh(games.data?.games ?? []);
+  const date = games.data?.date ?? (valid ? q.date : undefined);
   const month = date?.slice(0, 7);
+  const prefetchMonth = month ?? range?.last.slice(0, 7);
+  useEffect(() => {
+    if (
+      prefetchMonth &&
+      range &&
+      rangeEnd &&
+      prefetchMonth >= range.first.slice(0, 7) &&
+      prefetchMonth <= rangeEnd.slice(0, 7)
+    )
+      void client.prefetchQuery(monthQuery(prefetchMonth));
+  }, [client, prefetchMonth]);
+  // Only check for post-game stat corrections once the visitor settles on a very recent day.
+  // Reconciled older days (e.g. >4 days ago) are already settled in the archive.
+  const refetch = games.refetch;
+  useEffect(() => {
+    if (!archived || !games.data || Date.now() - Date.parse(archived) > 4 * 86400000)
+      return;
+    const cached = client.getQueryData<ArchiveMonth>(
+      monthQuery(archived.slice(0, 7)).queryKey,
+    );
+    const saved = cached?.[archived] as LeagueGamesResponse | undefined;
+    if (!saved || saved.provenance.servedAt !== games.data.provenance.servedAt) return;
+    const timer = setTimeout(() => void refetch(), 2000);
+    return () => clearTimeout(timer);
+  }, [client, archived, games.data, refetch]);
+  const archivedMonth = Boolean(
+    month &&
+    range &&
+    rangeEnd &&
+    month >= range.first.slice(0, 7) &&
+    month <= rangeEnd.slice(0, 7),
+  );
+  const completedArchivedMonth = Boolean(
+    archivedMonth && range && month! < range.last.slice(0, 7),
+  );
   const calendar = useQuery({
     queryKey: ['league', 'calendar', month],
-    queryFn: ({ signal }) =>
-      fetchLeague(
+    initialData: () =>
+      month && archivedMonth
+        ? calendarFromMonth(
+            month,
+            client.getQueryData<ArchiveMonth>(monthQuery(month).queryKey),
+          )
+        : undefined,
+    ...(completedArchivedMonth ? {} : { initialDataUpdatedAt: 1 }),
+    queryFn: async ({ signal }) => {
+      if (completedArchivedMonth && month) {
+        const rows = await client.fetchQuery(monthQuery(month)).catch(() => undefined);
+        const derived = calendarFromMonth(month, rows);
+        if (derived) return derived;
+      }
+      return fetchLeague(
         `/api/league/calendar?month=${month}`,
         signal,
         LeagueCalendarResponseSchema.parse,
-      ),
+      );
+    },
     enabled: valid && Boolean(month),
     retry: false,
-    staleTime: 10 * 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: completedArchivedMonth ? Infinity : 10 * 60_000,
+    refetchOnWindowFocus: !completedArchivedMonth,
   });
   const snapshot = useQuery({
     queryKey: ['league', 'snapshot'],
@@ -100,7 +272,7 @@ export function LeagueGamesPage() {
       fetchLeague('/api/league/snapshot', signal, LeagueSnapshotResponseSchema.parse),
     retry: false,
     staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
   const go = (patch: Record<string, string | null>) => {
     const copy = new URLSearchParams(params);
@@ -112,6 +284,17 @@ export function LeagueGamesPage() {
     setParams(copy);
   };
   const data = valid ? games.data : undefined;
+  const overview = useCurrentOverview();
+  const forecast = usePredictionSeason();
+  const news = new Map(
+    (overview.data?.games ?? []).map((g) => [
+      g.gameId,
+      g.sides
+        .flatMap((s) => s.notable)
+        .map((p) => `${surname(p.player.name)} ${p.status}`)
+        .join(' · '),
+    ]),
+  );
   const days = new Map((calendar.data?.days ?? []).map((d) => [d.date, d]));
   const path = `/games${params.size ? `?${params}` : ''}`;
   return (
@@ -127,9 +310,18 @@ export function LeagueGamesPage() {
       }
     >
       <p>
-        Also: <Link to="/games/bracket">2024 playoff bracket</Link> ·{' '}
-        <Link to="/games/recorded">Recorded 2024 playoff games (Wikipedia)</Link> ·{' '}
+        Also:{' '}
+        <Link to={`/games/bracket${data ? `?season=${seasonOfDate(data.date)}` : ''}`}>
+          Playoff bracket
+        </Link>{' '}
+        · <Link to="/games/recorded">Recorded 2024 playoff games (Wikipedia)</Link> ·{' '}
         <Link to="/standings">Standings</Link>
+        {data && forecast?.available && seasonOfDate(data.date) === forecast.season && (
+          <>
+            {' '}
+            · <Link to={'/predictions/games?date=' + data.date}>Game forecasts</Link>
+          </>
+        )}
       </p>
       {!valid ? (
         <p role="alert">
@@ -138,16 +330,14 @@ export function LeagueGamesPage() {
             Show today
           </button>
         </p>
-      ) : (
-        <LeagueFeedback pending={games.isPending} error={games.error} />
-      )}
-      {data ? (
+      ) : null}
+      {date && valid ? (
         <>
           <div className={styles.controls}>
             <button
               type="button"
-              disabled={!data.previousDate}
-              onClick={() => go({ date: data.previousDate })}
+              disabled={!data?.previousDate}
+              onClick={() => data && go({ date: data.previousDate })}
             >
               Previous game day
             </button>
@@ -155,14 +345,14 @@ export function LeagueGamesPage() {
               Date
               <input
                 type="date"
-                value={data.date}
+                value={date}
                 onChange={(e) => go({ date: e.target.value || null })}
               />
             </label>
             <button
               type="button"
-              disabled={!data.nextDate}
-              onClick={() => go({ date: data.nextDate })}
+              disabled={!data?.nextDate}
+              onClick={() => data && go({ date: data.nextDate })}
             >
               Next game day
             </button>
@@ -186,7 +376,7 @@ export function LeagueGamesPage() {
                       <button
                         type="button"
                         className="reset game-calendar__day"
-                        aria-pressed={cell === data.date}
+                        aria-pressed={cell === date}
                         aria-label={`${longDate(cell)}: ${days.get(cell)?.games ?? 0} games`}
                         disabled={!days.get(cell)?.games}
                         onClick={() => go({ date: cell })}
@@ -204,19 +394,35 @@ export function LeagueGamesPage() {
               </ol>
             </nav>
           ) : null}
-          <h2 className="games-day">{longDate(data.date)}</h2>
+        </>
+      ) : null}
+      {valid && (
+        <LeagueFeedback pending={games.isPending} error={data ? null : games.error} />
+      )}
+      {data ? (
+        <>
+          <h2 className="games-day">{longDate(data.date)} (ET)</h2>
           {data.games.length ? (
             <ul className="scorecards">
               {data.games.map((g) => (
                 <li key={g.id}>
-                  <GameCard game={g} />
+                  <GameCard game={g} news={news.get(g.id) ?? null} />
                 </li>
               ))}
             </ul>
           ) : (
             <p role="status">
               No games {q.team ? 'for this team ' : ''}on this date in the archive or
-              NBA.com’s schedule.
+              NBA.com’s schedule.{' '}
+              {data.nextDate ? (
+                <button
+                  type="button"
+                  className="reset link-button"
+                  onClick={() => go({ date: data.nextDate })}
+                >
+                  See {longDate(data.nextDate)}
+                </button>
+              ) : null}
             </p>
           )}
           {data.performers.some((p) => p.rows.length) ? (
@@ -233,7 +439,10 @@ export function LeagueGamesPage() {
                     <ol>
                       {p.rows.map((r) => (
                         <li key={`${r.playerId}-${r.gameId}`}>
-                          <Link to={`/players/${r.playerId}`} className="withface">
+                          <Link
+                            to={`/players/${r.playerId}?season=${seasonOfDate(data.date)}`}
+                            className="withface"
+                          >
                             <PlayerAvatar
                               playerId={r.playerId}
                               name={r.name}
@@ -283,8 +492,7 @@ function Snapshot({ data }: { data: LeagueSnapshotResponse }) {
       <h2 id="league-snapshot">League snapshot</h2>
       <p>
         <strong>
-          {seasonDisplay(data.season)} regular season, final as of {longDate(data.asOf)}
-          .
+          {seasonDisplay(data.season)} regular season, through {longDate(data.asOf)}.
         </strong>{' '}
         {data.current
           ? `NBA.com’s ${data.current.season.replace('-', '–')} schedule: ${data.current.phase === 'preseason' ? `preseason under way${data.current.regularSeasonStart ? `; the regular season starts ${longDate(data.current.regularSeasonStart)}` : ''}` : data.current.phase === 'regular-season' ? 'regular season under way' : data.current.phase === 'postseason' ? 'regular season complete' : 'not started'}.`
@@ -316,7 +524,10 @@ function Snapshot({ data }: { data: LeagueSnapshotResponse }) {
             {data.statLeaders.map((l) => (
               <li key={l.metric}>
                 {l.label}:{' '}
-                <Link to={`/players/${l.playerId}`} className="withface">
+                <Link
+                  to={`/players/${l.playerId}?season=${data.season}`}
+                  className="withface"
+                >
                   <PlayerAvatar playerId={l.playerId} name={l.name} size={24} />
                   {l.name}
                 </Link>{' '}

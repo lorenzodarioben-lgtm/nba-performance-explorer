@@ -127,6 +127,8 @@ export function parseShotCsv(
       distanceFeet: integer(r[16]!),
       x: r[17] === '' ? null : integer(r[17]!),
       y: r[18] === '' ? null : integer(r[18]!),
+      position: r[17] === '' || r[18] === '' ? 'unknown' : 'located',
+      recovered: false,
     });
     if (shot.period > 4 && shot.minutesRemaining > 5)
       throw new Error('Invalid overtime clock.');

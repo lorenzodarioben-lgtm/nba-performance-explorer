@@ -1,10 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
-import { TeamLogo } from '../../ui/TeamLogo';
+import { useId, useMemo } from 'react';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { z } from 'zod';
 import {
-  ArchiveGameIdSchema,
+  LeagueBracketResponseSchema,
+  LeagueGameIdSchema,
+  LeagueSeasonLabelSchema,
+  LeagueSeriesIdSchema,
   PlayoffBracketResponseSchema,
+  type LeagueBracketResponse,
+  type LeaguePlayoffSeries,
   type PlayoffBracketResponse,
   type PlayoffSeries,
 } from '@nba-performance-explorer/contracts';
@@ -14,8 +20,16 @@ import { QueryFeedback, ResearchShell, SourceNote } from '../research/ResearchSh
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import { calendarLabel } from '../league/Scoreboard';
+import {
+  fetchLeague,
+  newestFirst,
+  seasonDisplay,
+  useLeagueSeasons,
+} from '../league/league-api';
+import { LeagueFeedback, LeagueSourceNote } from '../league/LeagueSourceNote';
 import { BarChart } from '../../charts/BarChart';
 import { Stagger, StaggerItem } from '../../motion/choreography';
+import { TeamLogo } from '../../ui/TeamLogo';
 import { Slate } from '../../ui/Slate';
 import { Notice } from '../../ui/DataState';
 import {
@@ -27,113 +41,275 @@ import {
 
 const StateSchema = z
   .object({
-    series: z
-      .string()
-      .regex(/^r[1-4]-[A-Z]{3}-[A-Z]{3}$/)
-      .optional(),
-    game: ArchiveGameIdSchema.optional(),
+    season: LeagueSeasonLabelSchema.optional(),
+    source: z.enum(['recorded']).optional(),
+    series: LeagueSeriesIdSchema.optional(),
+    game: LeagueGameIdSchema.optional(),
   })
   .strict();
 
-const TAPES = [
+const RECORDED_TAPES = [
   { code: 'ARCHIVE', source: 'WIKIPEDIA · CC BY-SA', variant: 'archive' as const },
   { code: 'SERIES FROM FINALS', variant: 'derived' as const },
 ];
+const LEAGUE_TAPES = [
+  { code: 'NBA.com', source: 'Archived', variant: 'archive' as const },
+  { code: 'SERIES FROM FINALS', variant: 'derived' as const },
+];
+
+/** Extracts season label (e.g. `2023-24`) from a canonical series ID or NBA game ID. */
+function inferSeasonFromParams(
+  season: string | undefined,
+  series: string | undefined,
+  game: string | undefined,
+): string | undefined {
+  if (season) return season;
+  if (series) {
+    const prefixed = /^((?:19[4-9]\d|20[0-4]\d)-\d{2})-r[1-4]-/.exec(series);
+    if (prefixed) return prefixed[1];
+    // Legacy unprefixed series ID (`r2-DEN-MIN`) always belongs to 2023-24.
+    return '2023-24';
+  }
+  if (game) {
+    const yy = Number(game.slice(7, 9));
+    if (Number.isFinite(yy)) {
+      const start = yy >= 46 ? 1900 + yy : 2000 + yy;
+      return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+    }
+  }
+  return undefined;
+}
+
+type AnySeries = LeaguePlayoffSeries | PlayoffSeries;
+
+function endYearOf(season: string): string {
+  return String(Number(season.slice(0, 4)) + 1);
+}
 
 export function PlayoffBracketPage() {
   const [params, setParams] = useSearchParams();
+  const seasonSelectId = useId();
   const state = StateSchema.safeParse(Object.fromEntries(params));
   const valid =
     state.success && [...params.keys()].every((k) => params.getAll(k).length === 1);
-  const query = useQuery({
-    queryKey: ['research', 'playoff-bracket'],
+  const isRecorded = valid && state.data.source === 'recorded';
+  const inferredSeason = valid
+    ? inferSeasonFromParams(state.data.season, state.data.series, state.data.game)
+    : undefined;
+
+  const seasons = useLeagueSeasons();
+  const leagueQuery = useQuery({
+    queryKey: ['league', 'bracket', inferredSeason ?? 'latest'],
     queryFn: ({ signal }) =>
-      fetchResearch('/api/games/bracket', signal, PlayoffBracketResponseSchema.parse),
-    enabled: valid,
+      fetchLeague(
+        `/api/league/bracket${inferredSeason ? `?season=${inferredSeason}` : ''}`,
+        signal,
+        LeagueBracketResponseSchema.parse,
+      ),
+    enabled: valid && !isRecorded,
     retry: false,
     staleTime: 60 * 60_000,
     refetchOnWindowFocus: false,
   });
-  const data = valid ? query.data : undefined;
-  const selected = data
-    ? state.data?.series
-      ? (data.series.find((s) => s.id === state.data.series) ?? null)
-      : state.data?.game
-        ? seriesForGame(data.series, state.data.game)
-        : null
-    : null;
-  const choose = (series: PlayoffSeries | null) =>
-    setParams(series ? { series: series.id } : {}, { replace: true });
+
+  const recordedQuery = useQuery({
+    queryKey: ['research', 'playoff-bracket'],
+    queryFn: ({ signal }) =>
+      fetchResearch('/api/games/bracket', signal, PlayoffBracketResponseSchema.parse),
+    enabled: valid && isRecorded,
+    retry: false,
+    staleTime: 60 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+
+  const leagueData = valid && !isRecorded ? leagueQuery.data : undefined;
+  const recordedData = valid && isRecorded ? recordedQuery.data : undefined;
+  const data = leagueData ?? recordedData;
+
+  const selected: AnySeries | null = useMemo(() => {
+    if (!data || !valid) return null;
+    const list: readonly AnySeries[] = data.series;
+    if (state.data.series) {
+      return (
+        list.find(
+          (s) =>
+            s.id === state.data.series ||
+            ('legacyId' in s && s.legacyId === state.data.series),
+        ) ?? null
+      );
+    }
+    if (state.data.game) {
+      return seriesForGame(list, state.data.game);
+    }
+    return null;
+  }, [data, valid, state.data]);
+
+  const activeSeason = data?.season ?? inferredSeason ?? '2023-24';
+
+  const chooseSeries = (series: AnySeries | null) => {
+    const next = new URLSearchParams();
+    if (isRecorded) {
+      next.set('source', 'recorded');
+    } else if (data?.season) {
+      next.set('season', data.season);
+    }
+    if (series) next.set('series', series.id);
+    setParams(next);
+  };
+
+  const chooseSeason = (nextSeason: string) => {
+    setParams({ season: nextSeason });
+  };
+
+  const orderedSeasons = useMemo(
+    () => newestFirst(seasons.data?.seasons ?? []).map((s) => s.season),
+    [seasons.data],
+  );
+
+  const sharePath = `/games/bracket${
+    isRecorded
+      ? `?source=recorded${selected ? `&series=${selected.id}` : ''}`
+      : `?season=${activeSeason}${selected ? `&series=${selected.id}` : ''}`
+  }`;
+
   return (
     <ResearchShell
-      title="2024 playoff bracket"
+      title={data ? `${endYearOf(data.season)} playoff bracket` : 'Playoff bracket'}
       lede={
         <p>
-          Every recorded game of the 2024 NBA playoffs, grouped into series and
-          assembled into the bracket. Winners are named only where the recorded games
-          end with a fourth win.
+          Every archived playoff game across {seasons.data?.seasons.length ?? 44} NBA
+          seasons, grouped into series and assembled into the bracket with historical
+          round formats. Winners are named only when the archived games clinch the
+          series; seeds and future opponents are never manufactured.
         </p>
       }
     >
       <nav className="intel-links" aria-label="Related playoff research">
-        <Link to="/games/recorded">Playoff games by date</Link>
-        <Link to="/games/shooting">2018 playoff shooting</Link>
-        <Link to="/standings/race">Regular-season race</Link>
+        <Link to={`/standings/race?season=${activeSeason}`}>
+          {seasonDisplay(activeSeason)} regular-season race
+        </Link>
+        <Link to={`/standings?season=${activeSeason}`}>
+          {seasonDisplay(activeSeason)} standings
+        </Link>
+        {isRecorded ? (
+          <Link to="/games/bracket?season=2023-24">Switch to the NBA.com archive</Link>
+        ) : (
+          <Link to="/games/bracket?source=recorded">Recorded 2024 Wikipedia study</Link>
+        )}
       </nav>
+      {!isRecorded && orderedSeasons.length > 0 ? (
+        <div className="pmod__controls">
+          <label htmlFor={seasonSelectId} className="field-label">
+            Playoff season
+            <select
+              id={seasonSelectId}
+              value={activeSeason}
+              onChange={(e) => chooseSeason(e.target.value)}
+            >
+              {orderedSeasons.map((s) => (
+                <option key={s} value={s}>
+                  {endYearOf(s)} playoffs ({seasonDisplay(s)})
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
       {!valid ? (
         <p role="alert">
           Invalid bracket view. <Link to="/games/bracket">Reset the bracket</Link>.
         </p>
+      ) : isRecorded ? (
+        <QueryFeedback
+          pending={recordedQuery.isPending}
+          failed={recordedQuery.isError}
+        />
       ) : (
-        <QueryFeedback pending={query.isPending} failed={query.isError} />
+        <LeagueFeedback pending={leagueQuery.isPending} error={leagueQuery.error} />
       )}
       {data ? (
         <>
           {data.champion ? <Champion data={data} /> : null}
-          {data.complete ? (
-            <Bracket data={data} selected={selected} onSelect={choose} />
+          {data.series.length === 0 ? (
+            <Notice
+              tone="info"
+              title={`${endYearOf(data.season)} playoffs not started`}
+            >
+              No playoff games are archived for {seasonDisplay(data.season)} yet.{' '}
+              <Link to={`/standings/race?season=${data.season}`}>
+                Follow the {seasonDisplay(data.season)} standings race
+              </Link>{' '}
+              or pick a completed postseason above.
+            </Notice>
+          ) : data.complete ? (
+            <Bracket
+              data={data}
+              tapes={isRecorded ? RECORDED_TAPES : LEAGUE_TAPES}
+              selected={selected}
+              onSelect={chooseSeries}
+            />
           ) : (
-            <PartialRounds data={data} selected={selected} onSelect={choose} />
+            <PartialRounds
+              data={data}
+              tapes={isRecorded ? RECORDED_TAPES : LEAGUE_TAPES}
+              selected={selected}
+              onSelect={chooseSeries}
+            />
           )}
+          {leagueData ? <PlayIn data={leagueData} /> : null}
           {selected ? (
-            <SeriesPanel series={selected} onClose={() => choose(null)} />
-          ) : (
+            <SeriesPanel
+              series={selected}
+              season={data.season}
+              isRecorded={isRecorded}
+              tapes={isRecorded ? RECORDED_TAPES : LEAGUE_TAPES}
+              onClose={() => chooseSeries(null)}
+            />
+          ) : data.series.length > 0 ? (
             <p className="lchart__note bracket__hint">
-              Choose any series to open its game-by-game story.
+              Choose any series to open its game-by-game story and Film Room.
             </p>
-          )}
+          ) : null}
           <SaveResearchButton
             kind="analysis"
             label={
               selected
-                ? `2024 playoffs: ${selected.teams[0].abbreviation}–${selected.teams[1].abbreviation}`
-                : '2024 playoff bracket'
+                ? `${endYearOf(data.season)} playoffs: ${selected.teams[0].abbreviation}–${selected.teams[1].abbreviation}`
+                : `${endYearOf(data.season)} playoff bracket`
             }
-            path={`/games/bracket${selected ? `?series=${selected.id}` : ''}`}
+            path={sharePath}
           />
-          <SourceNote provenance={data.provenance} />
-          <WikiAttribution data={data.attribution} />
+          {leagueData ? (
+            <LeagueSourceNote provenance={leagueData.provenance} />
+          ) : recordedData ? (
+            <>
+              <SourceNote provenance={recordedData.provenance} />
+              <WikiAttribution data={recordedData.attribution} />
+            </>
+          ) : null}
         </>
       ) : null}
     </ResearchShell>
   );
 }
 
-function Champion({ data }: { data: PlayoffBracketResponse }) {
+function Champion({ data }: { data: LeagueBracketResponse | PlayoffBracketResponse }) {
   const champion = data.champion!;
   const record = playoffRecord(data.series, champion.id);
   const finals = data.series.find((s) => s.round === 4)!;
   const opponent = finals.teams.find((t) => t.id !== champion.id)!;
   const finalsWins = finals.wins[finals.teams[0].id === champion.id ? 0 : 1];
+  const year = endYearOf(data.season);
+  const check = 'championCheck' in data ? data.championCheck : null;
   return (
     <Stagger as="section" className="champion" gap={0.08}>
       <StaggerItem as="div" className="champion__kicker">
-        2024 NBA champion · from recorded games
+        {year} NBA champion · from archived games
       </StaggerItem>
       <StaggerItem as="div" className="champion__name">
         <TeamLogo
           team={champion}
-          season="2023-24"
+          season={data.season}
           size={96}
           fallback="none"
           className="champion__logo"
@@ -161,10 +337,11 @@ function Champion({ data }: { data: PlayoffBracketResponse }) {
             <dd>4</dd>
           </div>
           <div className="statgrid__cell">
-            <dt>Recorded games</dt>
+            <dt>Archived games</dt>
             <dd>{data.recordedGames}</dd>
           </div>
         </dl>
+        {check?.detail ? <p className="lchart__note">{check.detail}</p> : null}
       </StaggerItem>
     </Stagger>
   );
@@ -172,26 +349,34 @@ function Champion({ data }: { data: PlayoffBracketResponse }) {
 
 function Bracket({
   data,
+  tapes,
   selected,
   onSelect,
 }: {
-  data: PlayoffBracketResponse;
-  selected: PlayoffSeries | null;
-  onSelect: (series: PlayoffSeries) => void;
+  data: LeagueBracketResponse | PlayoffBracketResponse;
+  tapes: typeof LEAGUE_TAPES | typeof RECORDED_TAPES;
+  selected: AnySeries | null;
+  onSelect: (series: AnySeries) => void;
 }) {
-  const columns = bracketColumns(data.series);
+  const columns = bracketColumns<AnySeries>(data.series);
+  const formatText = 'format' in data ? data.format.label : 'Best-of-7 all rounds';
+  const seedsNote =
+    'seedsNote' in data
+      ? data.seedsNote
+      : data.seedsPublished
+        ? 'Seeds as published by the source.'
+        : 'Seeds not published.';
   return (
     <section className="pmod" aria-labelledby="bracket-title">
       <Slate
         id="bracket-title"
         title="The bracket"
-        tapes={TAPES}
+        tapes={tapes}
         meta={[
-          '15 series',
+          `${data.series.length} series`,
           'West · Finals · East',
-          data.seedsPublished
-            ? 'Seeds as published by the source'
-            : 'Seeds not published',
+          formatText,
+          data.seedsPublished ? 'Seeds 1–8' : 'Seeds not settled',
         ]}
       />
       <div className="bracket">
@@ -210,6 +395,7 @@ function Bracket({
                     <SeriesCard
                       key={series.id}
                       series={series}
+                      season={data.season}
                       on={selected?.id === series.id}
                       onSelect={onSelect}
                     />
@@ -221,28 +407,84 @@ function Bracket({
         ))}
       </div>
       <p className="lchart__note">
-        Each card lists the better seed first when the source publishes seeds. Pips run
-        in game order and are filled when the upper team won.
+        {seedsNote} Pips run in game order and are filled when the upper team won.
       </p>
+    </section>
+  );
+}
+
+/** Play-in results, by conference: they decide seeds 7 and 8 and sit outside the bracket. */
+function PlayIn({ data }: { data: LeagueBracketResponse }) {
+  if (!data.playIn.length)
+    return data.playInNote && data.series.length ? (
+      <p className="lchart__note">{data.playInNote}</p>
+    ) : null;
+  const sides = (['West', 'East'] as const)
+    .map((c) => ({ c, games: data.playIn.filter((g) => g.conference === c) }))
+    .filter((s) => s.games.length);
+  return (
+    <section className="pmod" aria-labelledby="playin-title">
+      <Slate
+        id="playin-title"
+        title="Play-in games"
+        tapes={[LEAGUE_TAPES[0]!]}
+        meta={[
+          `${data.playIn.length} ${data.playIn.length === 1 ? 'game' : 'games'}`,
+          'Decide the last seeds',
+        ]}
+      />
+      <div className="playin">
+        {sides.map(({ c, games }) => (
+          <div key={c}>
+            <h3 className="bracket__head">{c}</h3>
+            <ol className="seriesgames">
+              {games.map((g) => {
+                const homeWon = (g.homeScore ?? 0) > (g.awayScore ?? 0);
+                return (
+                  <li key={g.id}>
+                    <Link to={`/games/${g.id}`} className="seriesgame">
+                      <span className="seriesgame__no">{g.label}</span>
+                      <span className="seriesgame__date">{calendarLabel(g.date)}</span>
+                      <span className="seriesgame__score">
+                        <span className={homeWon ? '' : 'is-won'}>
+                          {g.away.abbreviation} {g.awayScore}
+                        </span>
+                        <span aria-hidden="true">@</span>
+                        <span className={homeWon ? 'is-won' : ''}>
+                          {g.home.abbreviation} {g.homeScore}
+                        </span>
+                      </span>
+                      <span className="seriesgame__state">Final</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+      </div>
+      {data.playInNote ? <p className="lchart__note">{data.playInNote}</p> : null}
     </section>
   );
 }
 
 function PartialRounds({
   data,
+  tapes,
   selected,
   onSelect,
 }: {
-  data: PlayoffBracketResponse;
-  selected: PlayoffSeries | null;
-  onSelect: (series: PlayoffSeries) => void;
+  data: LeagueBracketResponse | PlayoffBracketResponse;
+  tapes: typeof LEAGUE_TAPES | typeof RECORDED_TAPES;
+  selected: AnySeries | null;
+  onSelect: (series: AnySeries) => void;
 }) {
   return (
     <section className="pmod" aria-labelledby="bracket-title">
       <Slate
         id="bracket-title"
         title="Recorded series"
-        tapes={[...TAPES, { code: 'INCOMPLETE', variant: 'partial' }]}
+        tapes={[...tapes, { code: 'INCOMPLETE', variant: 'partial' }]}
         meta={[`${data.series.length} series`]}
       />
       <Notice tone="warn" title="Partial bracket">
@@ -260,6 +502,7 @@ function PartialRounds({
                 <SeriesCard
                   key={s.id}
                   series={s}
+                  season={data.season}
                   on={selected?.id === s.id}
                   onSelect={onSelect}
                 />
@@ -274,15 +517,15 @@ function PartialRounds({
 
 function SeriesCard({
   series,
+  season,
   on,
   onSelect,
 }: {
-  series: PlayoffSeries;
+  series: AnySeries;
+  season: string;
   on: boolean;
-  onSelect: (series: PlayoffSeries) => void;
+  onSelect: (series: AnySeries) => void;
 }) {
-  // The better published seed is listed first, as on a broadcast bracket; otherwise the order
-  // is the series' own (by abbreviation).
   const order: [0 | 1, 0 | 1] =
     series.seeds && series.seeds[1] < series.seeds[0] ? [1, 0] : [0, 1];
   const top = series.teams[order[0]];
@@ -312,7 +555,7 @@ function SeriesCard({
               {series.seeds ? (
                 <span className="seriescard__seed">{series.seeds[i]}</span>
               ) : null}
-              <TeamLogo team={team} season="2023-24" size={20} />
+              <TeamLogo team={team} season={season} size={20} />
               {team.abbreviation}
             </b>
             <em className="num">{series.wins[i]}</em>
@@ -334,9 +577,15 @@ function SeriesCard({
 
 function SeriesPanel({
   series,
+  season,
+  isRecorded,
+  tapes,
   onClose,
 }: {
-  series: PlayoffSeries;
+  series: AnySeries;
+  season: string;
+  isRecorded: boolean;
+  tapes: typeof LEAGUE_TAPES | typeof RECORDED_TAPES;
   onClose: () => void;
 }) {
   const [a, b] = series.teams;
@@ -348,20 +597,24 @@ function SeriesPanel({
   const title = series.seeds
     ? `(${series.seeds[0]}) ${a.abbreviation} vs (${series.seeds[1]}) ${b.abbreviation}`
     : `${a.abbreviation} vs ${b.abbreviation}`;
+  const winsNeeded = 'winsToAdvance' in series ? series.winsToAdvance : 4;
   return (
     <section className="pmod seriespanel" aria-labelledby="series-title">
       <Slate
         id="series-title"
         title={`${title} · ${series.round ? ROUND_NAMES[series.round] : 'Unplaced'}`}
-        tapes={TAPES}
+        tapes={tapes}
         meta={[
           series.winner
             ? `${series.winner.abbreviation} won ${Math.max(...series.wins)}–${Math.min(...series.wins)}`
             : `Undecided in the record (${series.wins.join('–')})`,
+          `Best of ${winsNeeded * 2 - 1}`,
           series.conference ? `${series.conference}ern Conference` : 'NBA Finals',
-          series.sourceIdRoundAgrees
+          series.sourceIdRoundAgrees === true
             ? 'Game IDs agree on the round'
-            : 'Game IDs disagree on the round',
+            : series.sourceIdRoundAgrees === false
+              ? 'Game IDs disagree on the round'
+              : 'Sequential historical game IDs',
         ]}
         actions={
           <>
@@ -425,7 +678,10 @@ function SeriesPanel({
       </figure>
       <Stagger as="ol" className="seriesgames" gap={0.05}>
         {series.games.map((g) => {
-          const ot = g.game.quarters.length - 4;
+          const ot =
+            'overtimePeriods' in g.game
+              ? (g.game.overtimePeriods ?? 0)
+              : Math.max(0, g.game.quarters.length - 4);
           return (
             <StaggerItem as="li" key={g.game.id}>
               <Link to={`/games/${g.game.id}`} className="seriesgame">
@@ -450,11 +706,29 @@ function SeriesPanel({
         })}
       </Stagger>
       <p className="intel-game__links">
-        <Link to={`/teams/${a.id}/season`}>{a.abbreviation} regular season</Link>
-        <Link to={`/teams/${b.id}/season`}>{b.abbreviation} regular season</Link>
-        <Link to={`/lab/teams?teams=${a.id},${b.id}`}>
-          Compare their regular seasons
+        <Link
+          to={
+            isRecorded
+              ? `/teams/${a.id}/season?source=recorded`
+              : `/teams/${a.id}/season?season=${season}`
+          }
+        >
+          {a.abbreviation} {seasonDisplay(season)} season
         </Link>
+        <Link
+          to={
+            isRecorded
+              ? `/teams/${b.id}/season?source=recorded`
+              : `/teams/${b.id}/season?season=${season}`
+          }
+        >
+          {b.abbreviation} {seasonDisplay(season)} season
+        </Link>
+        {season === '2023-24' ? (
+          <Link to={`/lab/teams?teams=${a.id},${b.id}`}>
+            Compare 2023–24 recorded regular seasons
+          </Link>
+        ) : null}
       </p>
     </section>
   );

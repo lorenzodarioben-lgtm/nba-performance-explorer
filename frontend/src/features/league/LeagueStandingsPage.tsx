@@ -1,5 +1,8 @@
+import { usePredictionSeason } from '../predictions/usePredictionSeason';
+import { OutlookLink } from '../predictions/Entry';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useSearchParams } from '../../routing/useSearchParams';
 import { z } from 'zod';
 import {
   LeagueSeasonLabelSchema,
@@ -28,6 +31,10 @@ const QuerySchema = z
   })
   .strict();
 
+const savedRecords = import.meta.env.VITE_SAVED_RECORDS
+  ? LeagueStandingsResponseSchema.parse(JSON.parse(import.meta.env.VITE_SAVED_RECORDS))
+  : undefined;
+
 /** East/West standings for any archived NBA season, from NBA.com's published tables. */
 export function LeagueStandingsPage() {
   const [params, setParams] = useSearchParams();
@@ -36,9 +43,12 @@ export function LeagueStandingsPage() {
     parsed.success && [...params.keys()].every((k) => params.getAll(k).length === 1);
   const q = parsed.success ? parsed.data : QuerySchema.parse({});
   const seasons = useLeagueSeasons();
-  const season = q.season ?? seasons.data?.seasons.at(-1)?.season;
+  const forecast = usePredictionSeason();
+  const season = q.season ?? 'current';
   const standings = useQuery({
     queryKey: ['league', 'standings', season],
+    initialData: () => (season === 'current' ? savedRecords : undefined),
+    initialDataUpdatedAt: 1,
     queryFn: ({ signal }) =>
       fetchLeague(
         season === 'current'
@@ -50,7 +60,8 @@ export function LeagueStandingsPage() {
     enabled: valid && Boolean(season),
     retry: false,
     staleTime: season === 'current' ? 60_000 : 60 * 60_000,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: season === 'current',
+    refetchInterval: season === 'current' ? 300_000 : false,
   });
   const update = (key: string, value: string) => {
     const copy = new URLSearchParams(params);
@@ -79,8 +90,16 @@ export function LeagueStandingsPage() {
       }
     >
       <p>
-        Also: <Link to="/standings/race">2023–24 standings race</Link> ·{' '}
-        <Link to="/standings/recorded">Recorded team rankings</Link> ·{' '}
+        Also:{' '}
+        <Link to={`/standings/race${data ? `?season=${data.season}` : ''}`}>
+          Standings race
+        </Link>{' '}
+        ·{' '}
+        <Link to={`/games/bracket${data ? `?season=${data.season}` : ''}`}>
+          Playoff bracket
+        </Link>
+        {data && <OutlookLink season={data.season} />} ·{' '}
+        <Link to="/standings/recorded">Recorded 2023–24 team rankings</Link> ·{' '}
         <Link to="/standings/wikipedia">Wikipedia’s published 2023–24 table</Link>
       </p>
       {!valid ? (
@@ -92,7 +111,9 @@ export function LeagueStandingsPage() {
         </p>
       ) : (
         <LeagueFeedback
-          pending={seasons.isPending || (Boolean(season) && standings.isPending)}
+          pending={
+            !data && (seasons.isPending || (Boolean(season) && standings.isPending))
+          }
           error={seasons.error ?? standings.error}
         />
       )}
@@ -212,6 +233,17 @@ export function LeagueStandingsPage() {
                           <TeamLogo team={r.team} season={data.season} size={20} />
                           {r.team.name}
                         </Link>
+                        {forecast?.paths && forecast.season === data.season ? (
+                          <>
+                            {' '}
+                            ·{' '}
+                            <Link
+                              to={'/predictions/season?team=' + r.team.abbreviation}
+                            >
+                              Projection
+                            </Link>
+                          </>
+                        ) : null}
                       </th>
                       <td>{r.wins}</td>
                       <td>{r.losses}</td>
@@ -232,7 +264,7 @@ export function LeagueStandingsPage() {
             Clinch marks are NBA.com’s published codes, shown as given: x means clinched
             a playoff berth and o means eliminated; other letters mark NBA.com’s
             division, conference and play-in clinches. Streak and last 10 are as of the
-            final regular-season day.
+            table’s reporting date.
           </p>
           <SaveResearchButton
             kind="analysis"

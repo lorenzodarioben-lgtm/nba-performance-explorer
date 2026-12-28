@@ -37,6 +37,7 @@ export function BasketballCourt({
   className,
   svgRef,
   floor = true,
+  shortArc = false,
   ...rest
 }: {
   side?: BasketSide;
@@ -46,6 +47,8 @@ export function BasketballCourt({
   className?: string;
   svgRef?: React.Ref<SVGSVGElement>;
   floor?: boolean;
+  /** Draw the round 22 ft three-point line used through 1996–97. */
+  shortArc?: boolean;
 } & Omit<SVGProps<SVGSVGElement>, 'children' | 'ref'>) {
   const projection = projectCourt(side, depth);
   const allowed = useMotionAllowed();
@@ -96,7 +99,7 @@ export function BasketballCourt({
           </>
         ) : null}
         <g className="court__lines">
-          {courtLines(projection).map((line, index) =>
+          {courtLines(projection, shortArc).map((line, index) =>
             // Dashed lines keep their dash pattern, so they fade in instead of drawing on.
             allowed ? (
               <motion.path

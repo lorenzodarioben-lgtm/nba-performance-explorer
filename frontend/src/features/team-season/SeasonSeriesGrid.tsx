@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import type { RecordedTeamSeasonResponse } from '@nba-performance-explorer/contracts';
+import type {
+  LeagueTeamSeasonResponse,
+  RecordedTeamSeasonResponse,
+} from '@nba-performance-explorer/contracts';
 
 import { Stagger, StaggerItem } from '../../motion/choreography';
 import { Segmented } from '../../ui/Segmented';
@@ -9,8 +12,14 @@ import { signed } from './team-season-format';
 
 type Sort = 'conference' | 'record' | 'points';
 
-/** The season series against all 29 opponents: one plate each, one pip per scheduled meeting. */
-export function SeasonSeriesGrid({ data }: { data: RecordedTeamSeasonResponse }) {
+/** The season series against every opponent: one plate each, one pip per scheduled meeting. */
+export function SeasonSeriesGrid({
+  data,
+  seasonParam,
+}: {
+  data: RecordedTeamSeasonResponse | LeagueTeamSeasonResponse;
+  seasonParam?: string | null;
+}) {
   const [sort, setSort] = useState<Sort>('conference');
   const rows = [...data.opponents].sort((a, b) => {
     if (sort === 'record')
@@ -24,12 +33,13 @@ export function SeasonSeriesGrid({ data }: { data: RecordedTeamSeasonResponse })
         a.opponent.name.localeCompare(b.opponent.name)
       );
     return (
-      a.conference.localeCompare(b.conference) ||
+      (a.conference ?? '').localeCompare(b.conference ?? '') ||
       a.opponent.name.localeCompare(b.opponent.name)
     );
   });
   const swept = data.opponents.filter((o) => o.losses === 0 && o.wins >= 2).length;
   const sweptBy = data.opponents.filter((o) => o.wins === 0 && o.losses >= 2).length;
+  const linkSuffix = seasonParam ? `?season=${seasonParam}` : '';
   return (
     <section className="pmod" aria-labelledby="season-series">
       <Slate
@@ -37,7 +47,7 @@ export function SeasonSeriesGrid({ data }: { data: RecordedTeamSeasonResponse })
         title="Season series"
         tapes={[{ code: 'FROM AGREED FINALS', variant: 'derived' }]}
         meta={[
-          '29 opponents',
+          `${data.opponents.length} opponents`,
           `Won every verified meeting (2+): ${swept}`,
           `Lost every verified meeting (2+): ${sweptBy}`,
         ]}
@@ -61,12 +71,12 @@ export function SeasonSeriesGrid({ data }: { data: RecordedTeamSeasonResponse })
           return (
             <StaggerItem as="li" key={row.opponent.id}>
               <Link
-                to={`/teams/${row.opponent.id}/season`}
+                to={`/teams/${row.opponent.id}/season${linkSuffix}`}
                 className={`seriesplate ${row.wins > row.losses ? 'is-up' : row.wins < row.losses ? 'is-down' : ''}`}
                 aria-label={`${row.opponent.name}: ${row.wins}–${row.losses} in ${row.verified} verified of ${row.scheduled} meetings, point difference ${signed(diff, 0)}`}
               >
                 <span className="seriesplate__abbr">{row.opponent.abbreviation}</span>
-                <span className="seriesplate__conf">{row.conference}</span>
+                <span className="seriesplate__conf">{row.conference ?? '—'}</span>
                 <span className="seriesplate__wl num">
                   {row.wins}–{row.losses}
                 </span>

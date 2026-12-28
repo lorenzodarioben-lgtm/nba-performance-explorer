@@ -20,10 +20,10 @@ existing public service already runs 3.3.
 
 ## Data and persistence
 
-The committed NBA.com league archive covers 1983-84 through 2025-26. Eleven seasons are
-team-only because player/team box lines fail reconciliation. Separate revisioned Wikipedia
-snapshots cover the reconciled 2023-24 season and 2024 playoffs. The CC0 2018 playoff shot
-archive is partial (80 of 82 games). Wikidata supplies historical facts/identity links.
+The committed NBA.com league archive covers 1983-84 through 2026-27 so far, with player and team
+box lines for every season. Shots, play-by-play and lineups are committed from 1996-97, the
+first season NBA.com publishes them. Separate revisioned Wikipedia
+snapshots cover the reconciled 2023-24 season and 2024 playoffs. Wikidata supplies historical facts/identity links.
 NBA.com Stats and CDN provide on-request player research, current schedules and other live
 features; availability is host-dependent. Historical, live, partial and explicit demo-fixture
 sources stay distinct. Production requires an explicit provider and refuses fixtures unless

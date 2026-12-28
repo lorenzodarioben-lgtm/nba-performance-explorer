@@ -124,7 +124,7 @@ describe('champions and awards page', () => {
     expect(cle).toHaveTextContent('No record');
     expect(within(cle).getByRole('link', { name: 'Fixture Forward' })).toHaveAttribute(
       'href',
-      '/players/2544/records',
+      '/players/2544/records?season=2015-16',
     );
     // The Finals MVP shows his verified face; the 2015-16 Cavaliers had a different mark from the
     // current one supplied, so none is shown, while the Lakers' mark spans the archive.

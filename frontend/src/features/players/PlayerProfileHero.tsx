@@ -1,5 +1,6 @@
 import { motion, useInView, useScroll, useTransform } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Link } from 'react-router';
 
 import type { PlayerProfile } from '@nba-performance-explorer/contracts';
 
@@ -10,20 +11,26 @@ import { easings } from '../../motion/tokens';
 import { Tape } from '../../ui/Tape';
 import { useHubHero } from '../player-hub/hub-context';
 import { formatDraft, formatHeight, formatTeamName, formatWeight } from './format';
+import { useCurrentPlayerImage } from './current-image';
 import { getPlayerImage } from './playerImages';
 
 interface ProfileRow {
   label: string;
   value: string;
+  to?: string;
 }
 
 // Bio metadata as label/value pairs. The shared contracts store raw/structured values; the
 // formatters turn them into display strings. Only fields the provider returned are included,
 // so no player fact is invented and no "undefined" can render.
-function buildProfileRows(profile: PlayerProfile): ProfileRow[] {
+function buildProfileRows(profile: PlayerProfile, teamId?: string): ProfileRow[] {
   const rows: ProfileRow[] = profile.team
     ? [
-        { label: 'Team', value: formatTeamName(profile.team) },
+        {
+          label: 'Team',
+          value: formatTeamName(profile.team),
+          ...(teamId ? { to: `/teams/${teamId}` } : {}),
+        },
         { label: 'Abbreviation', value: profile.team.abbreviation },
       ]
     : [{ label: 'Team', value: 'No current team' }];
@@ -57,6 +64,10 @@ function nameLines(fullName: string): string[] {
   return [parts.slice(0, -1).join(' '), parts[parts.length - 1] ?? ''];
 }
 
+/** Whether a line carries accents above its capitals, which need room over the name. */
+const accented = (line: string | undefined) =>
+  /[\u0300-\u036f]/.test((line ?? '').normalize('NFD'));
+
 function initials(fullName: string) {
   return fullName
     .split(/\s+/)
@@ -74,17 +85,23 @@ function initials(fullName: string) {
  */
 export function PlayerProfileHero({
   profile,
+  teamId,
   headingRef,
   actions,
 }: {
   profile: PlayerProfile;
+  /** The current team's page, once the app knows it is the team named here. */
+  teamId?: string | undefined;
   headingRef: RefObject<HTMLHeadingElement | null>;
   actions?: ReactNode;
 }) {
-  const registeredImage = getPlayerImage(profile.id);
+  const registeredImage = useCurrentPlayerImage(profile.id);
   const [failedSource, setFailedSource] = useState<string | null>(null);
-  const image = registeredImage?.src === failedSource ? undefined : registeredImage;
-  const rows = buildProfileRows(profile);
+  // If the current portrait cannot be loaded, the bundled one still can.
+  const image = [registeredImage, getPlayerImage(profile.id)].find(
+    (x) => x && x.src !== failedSource,
+  );
+  const rows = buildProfileRows(profile, teamId);
   const jersey = profile.jerseyNumber;
   const allowed = useMotionAllowed();
   const stage = useRef<HTMLElement>(null);
@@ -138,7 +155,7 @@ export function PlayerProfileHero({
               sizes="(max-width: 767px) 100vw, min(64vw, 980px)"
               width={image.width}
               height={image.height}
-              alt={image.alt}
+              alt={image.name ? image.alt : `${profile.fullName}, ${image.alt}`}
               fetchPriority="high"
               decoding="async"
               onError={() => setFailedSource(image.src)}
@@ -176,7 +193,7 @@ export function PlayerProfileHero({
           id="player-profile-heading"
           headingRef={headingRef}
           tabIndex={-1}
-          className="phero__name"
+          className={`phero__name ${accented(nameLines(profile.fullName).at(-1)) ? 'phero__name--accented' : ''}`}
           delay={0.15}
         />
 
@@ -197,7 +214,7 @@ export function PlayerProfileHero({
               transition={{ duration: 0.5, ease: easings.arena }}
             >
               <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
+              <dd>{row.to ? <Link to={row.to}>{row.value}</Link> : row.value}</dd>
             </motion.div>
           ))}
         </motion.dl>

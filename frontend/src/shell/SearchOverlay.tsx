@@ -1,13 +1,16 @@
 import {
+  LeagueBracketResponseSchema,
+  LeaguePlayerSearchResponseSchema,
   PlayoffBracketResponseSchema,
   RecordedDirectorySchema,
   TeamDirectoryResponseSchema,
 } from '@nba-performance-explorer/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 
+import { fetchLeague, seasonDisplay } from '../features/league/league-api';
 import { fetchResearch } from '../features/research/api';
 import { playoffOptions } from './playoff-search';
 import { useDebouncedSearchTerm } from '../features/player-search/useDebouncedSearchTerm';
@@ -16,7 +19,11 @@ import { useMotionAllowed } from '../motion/MotionPreference';
 import { easings } from '../motion/tokens';
 import { Icon } from '../ui/Icon';
 import { TeamLogo } from '../ui/TeamLogo';
-import { getPlayerThumb } from '../features/players/playerImages';
+import { localTime } from '../features/current/current-format';
+import { useCurrentOverview } from '../features/current/current-queries';
+import { useCurrentPhotos } from '../features/current/current-updates';
+import { longDate } from '../features/league/game-format';
+import { playerFace } from '../features/players/current-image';
 import { fold } from './fold';
 import { SECTIONS } from './sections';
 
@@ -24,6 +31,7 @@ interface Option {
   key: string;
   group:
     | 'Players'
+    | 'Next games'
     | 'Archive players'
     | 'Teams'
     | 'Playoff series'
@@ -57,6 +65,9 @@ const KEYWORDS: Record<string, string> = {
   '/leaders/movement':
     'rank movement leaderboard by date who led race scoring title trend',
   '/leaders/teams': 'team rankings offense defense net rating pace best team',
+  '/predictions/games': 'tonight game forecasts odds scores probabilities',
+  '/predictions/what-if': 'what if scenarios trades injuries availability streak',
+  '/predictions/playoffs': 'bracket championship simulations',
   '/standings': 'standings table east west conference season history clinch',
   '/leaders':
     'leaders leaderboard scoring champion per game per 36 per 100 totals season playoffs',
@@ -200,6 +211,8 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
+  const photos = useCurrentPhotos();
+  const overview = useCurrentOverview();
   const [term, setTerm] = useState('');
   const [highlight, setHighlight] = useState<string | null>(null);
   const { debouncedTerm, normalizedTerm } = useDebouncedSearchTerm(term);
@@ -224,11 +237,49 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
     refetchOnWindowFocus: false,
   });
 
+  const leaguePlayersQuery = useQuery({
+    queryKey: ['league', 'player-search', debouncedTerm],
+    queryFn: ({ signal }) =>
+      fetchLeague(
+        `/api/league/player-search?q=${encodeURIComponent(debouncedTerm)}`,
+        signal,
+        LeaguePlayerSearchResponseSchema.parse,
+      ),
+    enabled: debouncedTerm.length >= 2,
+    staleTime: 60 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
+  // Extract a mentioned playoff year (e.g. "1998" -> "1997-98" or "2015-16") to search that season's bracket.
+  const yearMatch = normalizedTerm.match(/\b(19[89]\d|20[0-2]\d)(?:-(\d{2}))?\b/);
+  const targetBracketSeason = yearMatch
+    ? yearMatch[2]
+      ? `${yearMatch[1]}-${yearMatch[2]}`
+      : Number(yearMatch[1]) >= 1984
+        ? `${Number(yearMatch[1]) - 1}-${String(Number(yearMatch[1]) % 100).padStart(2, '0')}`
+        : null
+    : null;
+
+  const leagueBracketQuery = useQuery({
+    queryKey: ['league', 'bracket', targetBracketSeason ?? 'latest'],
+    queryFn: ({ signal }) =>
+      fetchLeague(
+        `/api/league/bracket${targetBracketSeason ? `?season=${targetBracketSeason}` : ''}`,
+        signal,
+        LeagueBracketResponseSchema.parse,
+      ),
+    enabled: normalizedTerm.length >= 2,
+    staleTime: 60 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
   const bracketQuery = useQuery({
     queryKey: ['research', 'playoff-bracket'],
     queryFn: ({ signal }) =>
       fetchResearch('/api/games/bracket', signal, PlayoffBracketResponseSchema.parse),
-    enabled: normalizedTerm.length >= 2,
+    enabled: normalizedTerm.length >= 2 && !targetBracketSeason,
     staleTime: 60 * 60_000,
     retry: false,
     refetchOnWindowFocus: false,
@@ -237,7 +288,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   // Focus the field on open. Closing without a choice gives focus back to whatever opened the
   // overlay; choosing a result leaves focus to the destination page (its heading takes it).
   const leaving = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     inputRef.current?.focus();
     document.documentElement.style.overflow = 'hidden';
@@ -246,6 +297,17 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
       if (!leaving.current) previous?.focus?.();
     };
   }, []);
+
+  // Escape closes the dialog wherever focus is, such as after a tap beside the field.
+  useLayoutEffect(() => {
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      onClose();
+    };
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [onClose]);
 
   const trimmed = normalizedTerm;
   const players: Option[] =
@@ -263,7 +325,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             .join('')
             .slice(0, 2)
             .toUpperCase(),
-          face: getPlayerThumb(player.id),
+          face: playerFace(player.id, photos)?.src,
           to: `/players/${player.id}`,
         }))
       : [];
@@ -287,14 +349,14 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
       team,
       to: `/teams/${team.id}`,
     },
-    // The closest matches also offer the recorded season room directly.
+    // The closest matches also offer the multi-season intelligence room directly.
     ...(index < 2
       ? [
           {
             key: `team-season:${team.id}`,
             group: 'Teams' as const,
-            title: `${team.name} · 2023–24 season`,
-            meta: 'Recorded games, streaks, splits and season series',
+            title: `${team.name} · season intelligence`,
+            meta: 'All archived seasons: games, streaks, splits and season series',
             badge: team.abbreviation,
             team,
             to: `/teams/${team.id}/season`,
@@ -302,15 +364,40 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
         ]
       : []),
   ]);
-  // Players listed on the recorded 2023-24 team pages: name search that works without NBA.com.
+  // Archived players across every NBA.com season (1983-84 on), plus 2023-24 Wikipedia fallback.
   const playerIds = new Set(players.map((p) => p.key.slice('player:'.length)));
-  const archivePlayers: Option[] =
-    trimmed.length >= 3
+  const leagueArchivePlayers: Option[] =
+    debouncedTerm && debouncedTerm === trimmed
+      ? (leaguePlayersQuery.data?.results ?? [])
+          .filter((p) => !playerIds.has(p.playerId))
+          .slice(0, 6)
+          .map((p) => ({
+            key: `archive-player:${p.playerId}`,
+            group: 'Archive players' as const,
+            title: p.name,
+            meta: `${seasonDisplay(p.firstSeason)} to ${seasonDisplay(p.lastSeason)} · NBA.com archive`,
+            badge: p.name
+              .split(/\s+/)
+              .map((part) => part[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase(),
+            face: playerFace(p.playerId, photos)?.src,
+            to: `/players/${p.playerId}/records`,
+          }))
+      : [];
+  const seenArchiveIds = new Set([
+    ...playerIds,
+    ...leagueArchivePlayers.map((p) => p.key.slice('archive-player:'.length)),
+  ]);
+  const recordedArchivePlayers: Option[] =
+    trimmed.length >= 3 && leagueArchivePlayers.length < 5
       ? (archiveQuery.data?.players ?? [])
           .filter(
-            (p) => !playerIds.has(p.playerId) && fold(p.name).includes(fold(trimmed)),
+            (p) =>
+              !seenArchiveIds.has(p.playerId) && fold(p.name).includes(fold(trimmed)),
           )
-          .slice(0, 5)
+          .slice(0, 5 - leagueArchivePlayers.length)
           .map((p) => ({
             key: `archive-player:${p.playerId}`,
             group: 'Archive players' as const,
@@ -322,23 +409,55 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
               .join('')
               .slice(0, 2)
               .toUpperCase(),
-            face: getPlayerThumb(p.playerId),
+            face: playerFace(p.playerId, photos)?.src,
             to: `/players/${p.playerId}/archive`,
           }))
       : [];
+  // The next slate: every game before anything is typed, then the matched teams' own.
+  const nextGames: Option[] = (overview.data?.games ?? [])
+    .filter((g) =>
+      trimmed
+        ? matchedTeams.some((t) => t.id === g.home.id || t.id === g.away.id)
+        : g.startTimeUtc,
+    )
+    .map((g) => ({
+      key: `game:${g.gameId}`,
+      group: 'Next games' as const,
+      title: `${g.away.name} at ${g.home.name}`,
+      meta: g.startTimeUtc ? localTime(g.startTimeUtc) : longDate(g.date),
+      badge: g.home.abbreviation,
+      team: g.home,
+      to: `/games/${g.gameId}`,
+    }));
+  const archivePlayers = [...leagueArchivePlayers, ...recordedArchivePlayers];
+  const combinedSeries = [
+    ...(leagueBracketQuery.data?.series ?? []),
+    ...(bracketQuery.data?.series ?? []).filter(
+      (s) =>
+        !(leagueBracketQuery.data?.series ?? []).some((ls) => ls.legacyId === s.id),
+    ),
+  ];
   const series: Option[] =
-    trimmed.length >= 2 ? playoffOptions(bracketQuery.data?.series ?? [], trimmed) : [];
+    trimmed.length >= 2 ? playoffOptions(combinedSeries, trimmed) : [];
   const tools = trimmed
     ? TOOLS.filter((option) => matches(option, trimmed)).slice(0, 8)
     : TOOLS.filter(
         (option) => option.key.startsWith('section:') || option.key === 'page:/my-nba',
       );
-  const options = [...players, ...archivePlayers, ...teams, ...series, ...tools];
+  const options = [
+    ...players,
+    ...archivePlayers,
+    ...teams,
+    ...nextGames,
+    ...series,
+    ...tools,
+  ];
   const groups = (
     [
       'Players',
       'Archive players',
       'Teams',
+      'Next games',
       'Playoff series',
       'Sections and tools',
     ] as const
@@ -365,10 +484,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      onClose();
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!options.length) return;
       const delta = event.key === 'ArrowDown' ? 1 : -1;
