@@ -5,7 +5,7 @@
   },
   "clip": {
     "x": 615.984375,
-    "y": 345.5625,
+    "y": 396.0625,
     "width": 208,
     "height": 208
   },
@@ -13,7 +13,7 @@
     {
       "name": "very-slow",
       "requestedSpeed": 40,
-      "wallSpeed": 38.24476650563607,
+      "wallSpeed": 37.49013417521705,
       "segments": 8,
       "count": 0,
       "mass": 0
@@ -21,7 +21,7 @@
     {
       "name": "gentle",
       "requestedSpeed": 100,
-      "wallSpeed": 89.45386064030131,
+      "wallSpeed": 86.87700045724738,
       "segments": 8,
       "count": 0,
       "mass": 0
@@ -29,71 +29,71 @@
     {
       "name": "slow",
       "requestedSpeed": 220,
-      "wallSpeed": 186.09206660137122,
+      "wallSpeed": 147.74494556765163,
       "segments": 8,
-      "count": 1,
-      "mass": 2.48
+      "count": 0,
+      "mass": 0
     },
     {
       "name": "medium",
       "requestedSpeed": 650,
-      "wallSpeed": 465.686274509804,
+      "wallSpeed": 239.5964691046658,
       "segments": 8,
-      "count": 4,
-      "mass": 5.439
+      "count": 0,
+      "mass": 0
     },
     {
       "name": "fast-horizontal",
       "requestedSpeed": 1500,
-      "wallSpeed": 1250,
+      "wallSpeed": 1098.2658959537573,
       "segments": 1,
-      "count": 5,
-      "mass": 20.887999999999998
+      "count": 0,
+      "mass": 0
     },
     {
       "name": "fast-vertical",
       "requestedSpeed": 1500,
-      "wallSpeed": 1397.0588235294117,
+      "wallSpeed": 904.7619047619048,
       "segments": 1,
-      "count": 3,
-      "mass": 19.993
+      "count": 4,
+      "mass": 20.409
     },
     {
       "name": "fast-diagonal",
       "requestedSpeed": 1500,
-      "wallSpeed": 1407.4074074074074,
+      "wallSpeed": 926.829268292683,
       "segments": 1,
-      "count": 6,
-      "mass": 18.313000000000002
+      "count": 2,
+      "mass": 3.793000000000003
     },
     {
       "name": "fast-edge",
       "requestedSpeed": 1500,
-      "wallSpeed": 1241.8300653594772,
+      "wallSpeed": 1250,
       "segments": 1,
-      "count": 2,
-      "mass": 3.0250000000000057
+      "count": 0,
+      "mass": 0
     },
     {
       "name": "fast-variation",
       "requestedSpeed": 1500,
-      "wallSpeed": 1407.4074074074074,
+      "wallSpeed": 1217.948717948718,
       "segments": 1,
-      "count": 4,
-      "mass": 22.536999999999992
+      "count": 0,
+      "mass": 0
     },
     {
       "name": "repeated-during-recovery",
-      "count": 37,
-      "mass": 125.30300000000001
+      "count": 5,
+      "mass": 15.169
     }
   ],
   "cpuThrottle": 4,
   "performance": {
-    "draws": 176,
-    "frames": 229,
+    "draws": 227,
+    "frames": 289,
     "medianMs": 16.700000000000728,
-    "p95Ms": 16.799999999999272
+    "p95Ms": 33.400000000001455
   },
   "idleDrawsStable": true,
   "errors": []

@@ -210,6 +210,8 @@ export function createPlayersRouter(
       return sendApiError(response, 404, 'PLAYER_NOT_FOUND', 'Player not found.');
     }
 
+    if (playerProvider === fixturePlayerProvider)
+      response.set('X-Player-Source', 'fixture');
     return response
       .status(200)
       .json(PlayerProfileResponseSchema.parse({ player: profile }));

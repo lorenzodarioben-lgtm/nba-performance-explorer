@@ -449,7 +449,7 @@ export function ShotArchivePage() {
         </div>
       ) : (
         <QueryFeedback
-          pending={bare ? directory.isPending : query.isPending}
+          pending={false}
           failed={query.isError || (bare && directory.isError)}
         />
       )}
@@ -717,7 +717,11 @@ export function ShotArchivePage() {
         <div className="studio__canvas">
           <div className="studio__bar">
             <span className="studio__updating" role="status" aria-live="polite">
-              {query.isPlaceholderData ? 'Updating shots…' : ''}
+              {valid && (bare ? directory.isPending : query.isPending)
+                ? 'Loading research data…'
+                : query.isPlaceholderData
+                  ? 'Updating shots…'
+                  : ''}
             </span>
             <Segmented
               label="Shot visualization"
@@ -749,13 +753,19 @@ export function ShotArchivePage() {
               <button
                 type="button"
                 className="btn btn--sm"
-                disabled={exporting === 'busy' || !data.filteredAttempts}
+                disabled={
+                  query.isPlaceholderData ||
+                  exporting === 'busy' ||
+                  !data.filteredAttempts
+                }
                 onClick={() => void exportCsv()}
               >
                 <Icon name="download" size={15} />
-                {exporting === 'busy'
-                  ? 'Preparing file…'
-                  : `Export ${whole(data.filteredAttempts)} shots (CSV)`}
+                {query.isPlaceholderData
+                  ? 'Updating CSV…'
+                  : exporting === 'busy'
+                    ? 'Preparing file…'
+                    : `Export ${whole(data.filteredAttempts)} shots (CSV)`}
               </button>
             ) : null}
           </div>
@@ -868,6 +878,7 @@ export function ShotArchivePage() {
                       if (node) courts.current.set(key, node);
                       else courts.current.delete(key);
                     }}
+                    exportPending={query.isPlaceholderData}
                     onExport={() => {
                       const svg = courts.current.get(key);
                       if (svg)
@@ -998,6 +1009,7 @@ function CourtPanel({
   selecting,
   onRegion,
   svgRef,
+  exportPending,
   onExport,
 }: {
   group: ShotResponse['groups'][number];
@@ -1014,6 +1026,7 @@ function CourtPanel({
   selecting: boolean;
   onRegion: (region: string) => void;
   svgRef: (node: SVGSVGElement | null) => void;
+  exportPending: boolean;
   onExport: () => void;
 }) {
   const league = g.baseline;
@@ -1086,7 +1099,12 @@ function CourtPanel({
         maxAttempts={maxDistanceBin}
         minAttempts={data.minAttempts}
       />
-      <button type="button" className="btn btn--sm btn--quiet" onClick={onExport}>
+      <button
+        type="button"
+        className="btn btn--sm btn--quiet"
+        disabled={exportPending}
+        onClick={onExport}
+      >
         <Icon name="download" size={15} />
         Export {name} plot SVG
       </button>

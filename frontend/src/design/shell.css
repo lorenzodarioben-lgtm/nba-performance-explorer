@@ -867,8 +867,12 @@ html[data-motion='reduced'] .brand img {
   margin: 4px 0 0;
 }
 
+.route-fallback,
+main:has(.loading-line) {
+  /* Keep the footer below the fold while route content is unresolved. */
+  min-height: 100svh;
+}
 .route-fallback {
-  min-height: 60vh;
   padding-top: 40px;
 }
 

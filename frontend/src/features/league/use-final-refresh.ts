@@ -67,12 +67,19 @@ export function useArchiveGenerationRefresh(intervalMs = 60_000) {
     const check = async () => {
       if (!active || document.visibilityState === 'hidden') return;
       try {
-        const controller = new AbortController();
-        const data = await fetchLeague(
-          '/api/league/seasons',
-          controller.signal,
-          LeagueSeasonsResponseSchema.parse,
-        );
+        // Share the request with mounted season pickers, including the initial navigation.
+        const data = await client.fetchQuery({
+          queryKey: ['league', 'seasons'],
+          queryFn: ({ signal }) =>
+            fetchLeague(
+              '/api/league/seasons',
+              signal,
+              LeagueSeasonsResponseSchema.parse,
+            ),
+          staleTime: Math.min(5000, intervalMs / 2),
+          retry: false,
+        });
+        if (!active) return;
         const latest = data.seasons.at(-1);
         const next = [
           data.provenance.retrievedAt ?? '',
@@ -82,7 +89,10 @@ export function useArchiveGenerationRefresh(intervalMs = 60_000) {
           latest?.lastDate ?? '',
         ].join('|');
         if (fingerprint.current !== null && fingerprint.current !== next) {
-          void client.invalidateQueries({ queryKey: ['league'] });
+          void client.invalidateQueries({
+            queryKey: ['league'],
+            predicate: (query) => query.queryKey[1] !== 'seasons',
+          });
         }
         fingerprint.current = next;
       } catch {

@@ -94,8 +94,9 @@ export function MyNbaPage() {
       <SavedResearchBoard
         data={store.data}
         onSave={(next, note) => {
-          setStore(researchRepository.save(next));
-          setMessage(note);
+          const result = researchRepository.save(next, store.data);
+          setStore(result);
+          setMessage(result.warning ?? note);
         }}
         onExport={(subset, name) => {
           setExportText(JSON.stringify(subset, null, 2));
@@ -125,9 +126,11 @@ export function MyNbaPage() {
           try {
             const imported = parseResearchJson(importText);
             const next = mergeResearch(store.data, imported);
-            setStore(researchRepository.save(next));
+            const result = researchRepository.save(next, store.data, true);
+            setStore(result);
             setMessage(
-              'Valid JSON imported. Existing bookmarks preserved; duplicates skipped.',
+              result.warning ??
+                'Valid JSON imported. Existing bookmarks preserved; duplicates skipped.',
             );
             setImportText('');
           } catch (error) {

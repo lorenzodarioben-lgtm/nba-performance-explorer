@@ -64,6 +64,8 @@ export const LeagueGamesQuerySchema = z
   .strict();
 export const LeagueGamesResponseSchema = z
   .object({
+    /** Absent on historical dates and older snapshots. */
+    scheduleAvailable: z.boolean().optional(),
     date: z.iso.date(),
     games: z.array(LeagueGameSummarySchema).max(40),
     previousDate: z.iso.date().nullable(),

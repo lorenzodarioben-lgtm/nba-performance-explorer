@@ -6,6 +6,7 @@ import type {
   PlayerSummary,
 } from '@nba-performance-explorer/contracts';
 
+import { normalizePlayerName } from './nba-stats/nba-stats-search.js';
 import { fixtureGames } from './game-fixtures.js';
 import { mapFixtureGame } from './map-fixture-game.js';
 import { mapFixturePlayer } from './map-fixture-player.js';
@@ -41,13 +42,14 @@ function compareText(left: string, right: string): number {
 
 export class FixturePlayerProvider implements PlayerProvider {
   async searchPlayers(searchTerm: string, limit: number): Promise<PlayerSummary[]> {
-    const normalizedSearchTerm = searchTerm.toLowerCase();
+    const normalizedSearchTerm = normalizePlayerName(searchTerm);
+    if (!normalizedSearchTerm) return [];
 
     return fixturePlayers
       .filter((player) =>
-        `${player.givenName} ${player.familyName}`
-          .toLowerCase()
-          .includes(normalizedSearchTerm),
+        normalizePlayerName(`${player.givenName} ${player.familyName}`).includes(
+          normalizedSearchTerm,
+        ),
       )
       .map(mapFixturePlayer)
       .sort((left, right) => {

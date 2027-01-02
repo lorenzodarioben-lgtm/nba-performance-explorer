@@ -1,3 +1,4 @@
+import { checkTouchSurface } from './touch-surface';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -49,8 +50,9 @@ const baseline = JSON.parse(
 test('home keeps the two-line headline at 97% of the approved current size', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'desktop', 'four explicit widths are checked once');
-  for (const width of [1920, 1440, 1024, 390]) {
+  for (const width of info.project.name === 'mobile'
+    ? [390]
+    : [1920, 1440, 1024, 390]) {
     await page.setViewportSize({
       width,
       height: width === 1920 ? 1080 : width === 390 ? 844 : 900,
@@ -312,7 +314,7 @@ async function drawnFrames(page: Page) {
 test('real swipes separate visible liquid droplets, stay bounded and stop at rest', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'desktop', 'touch keeps the original static circle');
+  if (info.project.name === 'mobile') return checkTouchSurface(page, 'swipe');
   test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await startClock(page);

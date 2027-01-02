@@ -4,7 +4,7 @@
 // state is reported, never inferred from the clock.
 import {
   LeagueCalendarResponseSchema,
-  LeagueGameDetailResponseSchema,
+  parseGameDetail,
   LeagueGamesResponseSchema,
   LeaguePlayByPlayResponseSchema,
   LeagueStatusResponseSchema,
@@ -515,6 +515,7 @@ export class LeagueGames {
     ].join(' ');
     return LeagueGamesResponseSchema.parse({
       date,
+      ...(!historical ? { scheduleAvailable: Boolean(current?.schedule) } : {}),
       games: games.slice(0, 40),
       previousDate,
       nextDate,
@@ -706,14 +707,16 @@ export class LeagueGames {
     return LeagueSnapshotResponseSchema.parse({
       season,
       asOf,
-      current: current?.season
-        ? {
-            season: current.season,
-            phase,
-            regularSeasonStart: firstRegular,
-            gamesPlayed: played.length,
-          }
-        : null,
+      // A scoreboard alone cannot establish the season phase.
+      current:
+        current?.schedule && current.season
+          ? {
+              season: current.season,
+              phase,
+              regularSeasonStart: firstRegular,
+              gamesPlayed: played.length,
+            }
+          : null,
       conferenceLeaders: standings.conferences
         .filter(
           (c): c is typeof c & { conference: 'East' | 'West' } =>
@@ -732,8 +735,8 @@ export class LeagueGames {
       recent,
       upcoming,
       provenance: this.liveProvenance(
-        current?.schedule ?? null,
-        `Leaders and standings: ${season} regular season, through ${asOf} (archived NBA.com data).${current ? ` Recent and upcoming games: NBA.com’s live ${current.season} schedule.` : ' The live schedule could not be reached, so no recent or upcoming games are shown.'}`,
+        current?.schedule ?? current?.board ?? null,
+        `Leaders and standings: ${season} regular season, through ${asOf} (archived NBA.com data).${current?.schedule ? ` Recent and upcoming games: NBA.com’s live ${current.season} schedule.` : current?.board ? ' Scoreboard only. The full schedule is unavailable.' : ' The live schedule could not be reached.'}`,
       ),
     });
   }
@@ -1114,7 +1117,7 @@ export class LeagueGames {
           };
         }).filter((h) => Number.isFinite(h.value) && h.value > 0)
       : [];
-    return LeagueGameDetailResponseSchema.parse({
+    return parseGameDetail({
       game: summary,
       box,
       highs,

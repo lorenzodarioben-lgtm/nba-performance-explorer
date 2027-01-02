@@ -60,7 +60,12 @@ export function LeagueFeedback({
         ? error.message
         : 'The league archive could not answer this request.'}{' '}
       No substitute statistics are shown.
-      {onRetry && !(error instanceof LeagueApiError && error.status < 500) ? (
+      {onRetry &&
+      !(
+        error instanceof LeagueApiError &&
+        error.status < 500 &&
+        ![408, 429].includes(error.status)
+      ) ? (
         <p>
           <button type="button" className="btn btn--sm" onClick={onRetry}>
             Try again

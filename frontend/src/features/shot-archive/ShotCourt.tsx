@@ -111,16 +111,6 @@ export function ShotCourt({
   selecting?: boolean;
   onRegion?: (region: CourtRegion) => void;
 }) {
-  const [draft, setDraft] = useState<{
-    a: { x: number; y: number };
-    b: { x: number; y: number };
-  } | null>(null);
-  const toFeet = (e: PointerEvent<SVGRectElement>) => {
-    const matrix = e.currentTarget.ownerSVGElement?.getScreenCTM();
-    if (!matrix) return null;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
-    return feetFromSvg(p.x, p.y, CROP);
-  };
   // Too many attempts to draw one by one: the density view says the same thing legibly.
   const view = asked === 'dots' && !group.marks ? 'density' : asked;
   const zoneTotal = group.zones.reduce((sum, zone) => sum + zone.attempts, 0);
@@ -141,7 +131,6 @@ export function ShotCourt({
           const [x, y] = P(r.x1 * 10, r.y2 * 10);
           return { x, y, width: (r.x2 - r.x1) * 10, height: (r.y2 - r.y1) * 10 };
         };
-        const preview = draft ? regionFromCorners(draft.a, draft.b) : null;
         return (
           <>
             {layer(projection)}
@@ -157,40 +146,8 @@ export function ShotCourt({
                 strokeDasharray="10 6"
               />
             ) : null}
-            {preview ? (
-              <rect
-                {...box(preview)}
-                className="shotcourt__draft"
-                fill="rgba(248,113,113,0.12)"
-                stroke="#f87171"
-                strokeWidth={2}
-              />
-            ) : null}
             {selecting && onRegion ? (
-              <rect
-                className="shotcourt__picker"
-                width={projection.width}
-                height={projection.height}
-                fill="transparent"
-                onPointerDown={(e) => {
-                  const at = toFeet(e);
-                  if (!at) return;
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  setDraft({ a: at, b: at });
-                }}
-                onPointerMove={(e) => {
-                  if (!draft) return;
-                  const at = toFeet(e);
-                  if (at) setDraft({ a: draft.a, b: at });
-                }}
-                onPointerUp={(e) => {
-                  const at = toFeet(e);
-                  const next = draft && at ? regionFromCorners(draft.a, at) : null;
-                  setDraft(null);
-                  if (next) onRegion(next);
-                }}
-                onPointerCancel={() => setDraft(null)}
-              />
+              <RegionPicker projection={projection} onRegion={onRegion} />
             ) : null}
           </>
         );
@@ -448,4 +405,69 @@ export function ShotCourt({
       </g>
     );
   }
+}
+
+// A pointer move should update only the rubber band, not every shot on the court.
+function RegionPicker({
+  projection,
+  onRegion,
+}: {
+  projection: CourtProjection;
+  onRegion: (region: CourtRegion) => void;
+}) {
+  const [draft, setDraft] = useState<{
+    a: { x: number; y: number };
+    b: { x: number; y: number };
+  } | null>(null);
+  const toFeet = (e: PointerEvent<SVGRectElement>) => {
+    const matrix = e.currentTarget.ownerSVGElement?.getScreenCTM();
+    if (!matrix) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    return feetFromSvg(p.x, p.y, CROP);
+  };
+  const P = projection.point;
+  const box = (r: CourtRegion) => {
+    const [x, y] = P(r.x1 * 10, r.y2 * 10);
+    return { x, y, width: (r.x2 - r.x1) * 10, height: (r.y2 - r.y1) * 10 };
+  };
+  const preview = draft ? regionFromCorners(draft.a, draft.b) : null;
+  return (
+    <>
+      {' '}
+      {preview ? (
+        <rect
+          {...box(preview)}
+          className="shotcourt__draft"
+          fill="rgba(248,113,113,0.12)"
+          stroke="#f87171"
+          strokeWidth={2}
+        />
+      ) : null}
+      <rect
+        className="shotcourt__picker"
+        width={projection.width}
+        height={projection.height}
+        fill="transparent"
+        onPointerDown={(e) => {
+          const at = toFeet(e);
+          if (!at) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setDraft({ a: at, b: at });
+        }}
+        onPointerMove={(e) => {
+          if (!draft) return;
+          const at = toFeet(e);
+          if (at) setDraft({ a: draft.a, b: at });
+        }}
+        onPointerUp={(e) => {
+          const at = toFeet(e);
+          const next = draft && at ? regionFromCorners(draft.a, at) : null;
+          setDraft(null);
+          if (next) onRegion(next);
+        }}
+        onPointerCancel={() => setDraft(null)}
+        onLostPointerCapture={() => setDraft(null)}
+      />
+    </>
+  );
 }

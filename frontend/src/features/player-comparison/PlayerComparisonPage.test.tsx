@@ -227,10 +227,10 @@ async function typeDebounced(input: HTMLElement, value: string) {
 }
 
 describe('player comparison page', () => {
-  it('renders one page heading and an empty Player A search', () => {
+  it('renders one page heading and an empty Player A search', async () => {
     renderApp('/compare');
 
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
       screen.getByRole('heading', { level: 1, name: 'Compare players' }),
     ).toBeInTheDocument();

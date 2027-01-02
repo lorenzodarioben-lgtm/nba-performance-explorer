@@ -1,3 +1,4 @@
+import { playerTape } from './playerTape';
 import { useId, useState } from 'react';
 import { useSearchParams } from '../../routing/useSearchParams';
 
@@ -10,7 +11,6 @@ import { useMotionAllowed } from '../../motion/MotionPreference';
 import { springs } from '../../motion/tokens';
 import { LoadingLine, Notice } from '../../ui/DataState';
 import { Slate } from '../../ui/Slate';
-import type { TapeSpec } from '../../ui/Tape';
 import { PlayerPending } from '../league/PendingFigures';
 import { formatSeason } from '../player-hub/seasons';
 import { formatPercentage, formatPerGame } from './format';
@@ -63,8 +63,6 @@ function buildSecondaryRows(stats: PlayerSeasonStats): StatRow[] {
     },
   ];
 }
-
-const QUERIED: TapeSpec = { code: 'NBA.com', source: 'Queried', variant: 'queried' };
 
 // Percentages carry a quiet meter (0–100%) under the figure; the figure stays the reading.
 const PERCENT_LABELS = new Set([
@@ -171,7 +169,13 @@ function StatsRegion({
   return <StatList stats={statsQuery.data} />;
 }
 
-export function PlayerSeasonStatistics({ playerId }: { playerId: string }) {
+export function PlayerSeasonStatistics({
+  playerId,
+  demo = false,
+}: {
+  playerId: string;
+  demo?: boolean;
+}) {
   const [params, setParams] = useSearchParams();
   const seasonsQuery = usePlayerSeasonsQuery(playerId);
   const [chosenSeason, setChosenSeason] = useState<string | null>(null);
@@ -198,7 +202,7 @@ export function PlayerSeasonStatistics({ playerId }: { playerId: string }) {
       <Slate
         title="Season statistics"
         id={headingId}
-        tapes={[QUERIED]}
+        tapes={[playerTape(demo)]}
         meta={effectiveSeason ? [formatSeason(effectiveSeason), 'Per game'] : []}
       />
 

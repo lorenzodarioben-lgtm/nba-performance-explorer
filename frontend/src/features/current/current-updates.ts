@@ -33,6 +33,9 @@ export const useCurrentPhotos = () =>
 
 let held: CurrentVersionResponse | null = null;
 
+// Only acknowledge a photo revision once its request succeeds.
+let loadedPhotos: string | undefined;
+
 async function check(client: QueryClient) {
   const signal = AbortSignal.timeout(10_000);
   const next = await fetchLeague(
@@ -43,25 +46,27 @@ async function check(client: QueryClient) {
   const before = held;
   held = next;
   if (next.games === 'off') {
+    loadedPhotos = undefined;
     if (state.on) setCurrentState({ on: false });
     return;
   }
   if (!state.on) setCurrentState({ on: true });
-  if (before?.photos !== next.photos) {
+  if (before && (before.games !== next.games || before.rosters !== next.rosters))
+    void client.invalidateQueries({ queryKey: ['current'] });
+  if (before && before.rosters !== next.rosters) {
+    // Teams and new names show in search and on profiles; season statistics are untouched.
+    void client.invalidateQueries({ queryKey: ['players', 'profile'] });
+    void client.invalidateQueries({ queryKey: ['players', 'search'] });
+  }
+  if (loadedPhotos !== next.photos) {
     const { photos } = await fetchLeague(
       '/api/current/photos',
       signal,
       CurrentPhotosResponseSchema.parse,
     );
+    if (held !== next) return;
+    loadedPhotos = next.photos;
     setCurrentState({ photos });
-  }
-  if (!before) return;
-  if (before.games !== next.games || before.rosters !== next.rosters)
-    void client.invalidateQueries({ queryKey: ['current'] });
-  if (before.rosters !== next.rosters) {
-    // Teams and new names show in search and on profiles; season statistics are untouched.
-    void client.invalidateQueries({ queryKey: ['players', 'profile'] });
-    void client.invalidateQueries({ queryKey: ['players', 'search'] });
   }
 }
 

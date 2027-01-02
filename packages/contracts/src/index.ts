@@ -118,3 +118,5 @@ export const ApiErrorResponseSchema = z
 
 export type ApiErrorResponse = z.infer<typeof ApiErrorResponseSchema>;
 export * from './predictions.js';
+
+export * from './official-game-reports.js';

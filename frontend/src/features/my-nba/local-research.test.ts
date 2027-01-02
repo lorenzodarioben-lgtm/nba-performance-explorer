@@ -55,6 +55,24 @@ describe('local research integrity', () => {
     expect(data.bookmarks).toHaveLength(2);
     expect(data.bookmarks[0]?.label).toBe('Curry');
   });
+  it('protects a newer bookmark even on repeated stale form edits', () => {
+    const storage = memoryStorage();
+    const repo = new ResearchRepository(() => storage);
+    const old = repo.load().data;
+    repo.add(item);
+    expect(repo.save(old, old).warning).toMatch(/Export/);
+    expect(repo.save(old).warning).toMatch(/Export/);
+    expect(new ResearchRepository(() => storage).load().data.bookmarks).toEqual([item]);
+  });
+
+  it('keeps unreadable research intact on an ordinary save', () => {
+    const storage = memoryStorage();
+    storage.setItem(RESEARCH_STORAGE_KEY, '{invalid');
+    const repo = new ResearchRepository(() => storage);
+    expect(repo.save(repo.load().data).warning).toMatch(/Export/);
+    expect(storage.getItem(RESEARCH_STORAGE_KEY)).toBe('{invalid');
+  });
+
   it('keeps session data when storage is disabled or full', () => {
     const repository = new ResearchRepository(() => null);
     expect(repository.add(item).warning).toContain('Session-only');

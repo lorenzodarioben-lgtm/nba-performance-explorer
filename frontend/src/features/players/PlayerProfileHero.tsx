@@ -8,6 +8,7 @@ import { BasketballCourt } from '../../charts/BasketballCourt';
 import { KineticHeadline, Reveal, usePointerDepth } from '../../motion/choreography';
 import { useMotionAllowed } from '../../motion/MotionPreference';
 import { easings } from '../../motion/tokens';
+import { playerTape } from './playerTape';
 import { Tape } from '../../ui/Tape';
 import { useHubHero } from '../player-hub/hub-context';
 import { formatDraft, formatHeight, formatTeamName, formatWeight } from './format';
@@ -87,11 +88,13 @@ export function PlayerProfileHero({
   profile,
   teamId,
   headingRef,
+  demo = false,
   actions,
 }: {
   profile: PlayerProfile;
   /** The current team's page, once the app knows it is the team named here. */
   teamId?: string | undefined;
+  demo?: boolean;
   headingRef: RefObject<HTMLHeadingElement | null>;
   actions?: ReactNode;
 }) {
@@ -186,7 +189,7 @@ export function PlayerProfileHero({
       <div className="wrap phero__content">
         <Reveal variant="fade" className="phero__eyebrow">
           <span className="t-eyebrow is-red">Player profile</span>
-          <Tape code="NBA.com" source="Queried" variant="queried" />
+          <Tape {...playerTape(demo)} />
         </Reveal>
         <KineticHeadline
           lines={nameLines(profile.fullName)}

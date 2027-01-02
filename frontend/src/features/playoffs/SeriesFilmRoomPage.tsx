@@ -4,7 +4,7 @@ import { useRef, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { useSearchParams } from '../../routing/useSearchParams';
 import {
-  LeagueGameDetailResponseSchema,
+  parseGameDetail,
   LeagueSeriesFilmRoomResponseSchema,
   LeagueSeriesIdSchema,
   type LeagueSeriesFilmRoomResponse,
@@ -381,7 +381,7 @@ function GamePanel({
       fetchLeague(
         `/api/league/games/${encodeURIComponent(game.id)}`,
         signal,
-        LeagueGameDetailResponseSchema.parse,
+        parseGameDetail,
       ),
     enabled: analysis.periods.length < 4,
     retry: false,

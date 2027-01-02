@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  LeagueGameDetailResponseSchema,
+  parseGameDetail,
   LeaguePlayByPlayResponseSchema,
   type LeagueGameDetailResponse,
   type LeaguePlayByPlayResponse,
@@ -45,7 +45,7 @@ export function LeagueGameDetail({
       fetchLeague(
         `/api/league/games/${encodeURIComponent(gameId)}`,
         signal,
-        LeagueGameDetailResponseSchema.parse,
+        parseGameDetail,
       ),
     retry: false,
     staleTime: 20_000,

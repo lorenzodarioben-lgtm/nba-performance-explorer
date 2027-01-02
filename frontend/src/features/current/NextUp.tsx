@@ -1,11 +1,4 @@
-import {
-  Fragment,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import type { CurrentOverviewResponse } from '@nba-performance-explorer/contracts';
 import { Reveal } from '../../motion/choreography';
@@ -17,13 +10,12 @@ import {
   changeTime,
   feedAge,
   localTime,
-  slateDay,
   surname,
   untilTip,
 } from './current-format';
 import { useCurrentOverview } from './current-queries';
 import { ReplayNote } from './MatchupSheet';
-import { longDate } from '../league/game-format';
+import { longDate, tipOff } from '../league/game-format';
 
 type Game = CurrentOverviewResponse['games'][number];
 
@@ -38,12 +30,10 @@ function GameRow({ game }: { game: Game }) {
     <li>
       <Link
         to={`/games/${game.gameId}`}
-        aria-label={`${game.away.name} at ${game.home.name}${game.startTimeUtc ? `, ${localTime(game.startTimeUtc)}` : ''}`}
+        aria-label={`${game.away.name} at ${game.home.name}${game.startTimeUtc ? `, ${tipOff(game.startTimeUtc)}` : ''}`}
       >
         <time dateTime={game.startTimeUtc ?? game.date}>
-          {game.startTimeUtc
-            ? localTime(game.startTimeUtc, Date.parse(game.startTimeUtc))
-            : 'TBD'}
+          {game.startTimeUtc ? tipOff(game.startTimeUtc) : 'TBD'}
         </time>
         <span className="nextup__teams">
           <TeamLogo team={game.away} size={30} />
@@ -71,24 +61,15 @@ function SlateHeading({ first, date }: { first: string | undefined; date: string
     return () => window.clearInterval(timer);
   }, []);
   const until = first ? untilTip(first, now) : null;
+  // The overview reports scheduled times only, never game status.
   const wait = !first
-    ? ['Tip-off times', 'to come']
+    ? 'Tip-off time unconfirmed'
     : until
-      ? ['First tip-off', until]
-      : ['Under way'];
-  const group = (parts: string[]) =>
-    parts.map((part, i) => (
-      <Fragment key={i}>
-        {i ? ' ' : null}
-        <span>{part}</span>
-      </Fragment>
-    ));
+      ? 'First tip-off ' + until
+      : 'Status unconfirmed';
   return (
     <h2 id="nextup-title">
-      <span className="nextup__day">
-        {group(first ? slateDay(first) : [longDate(date)])}
-      </span>{' '}
-      <small>{group(wait)}</small>
+      <span className="nextup__day">{longDate(date)} (ET)</span> <small>{wait}</small>
     </h2>
   );
 }
@@ -184,7 +165,10 @@ function LatestUpdates({
 export function NextUp() {
   const { data, isError } = useCurrentOverview();
   if (!data?.recorded || !data.games.length) return null;
-  const first = data.games.find((g) => g.startTimeUtc)?.startTimeUtc ?? undefined;
+  const date = data.date ?? data.games[0]!.date;
+  const first = data.games.every((g) => g.startTimeUtc)
+    ? data.games.map((g) => g.startTimeUtc!).sort()[0]
+    : undefined;
   const news: NewsItem[] = [
     // Newest first: a player's latest status stands for the ones before it.
     ...data.changes
@@ -227,7 +211,17 @@ export function NextUp() {
       {data.replay ? <ReplayNote name={data.replay} /> : null}
       <Reveal variant="fade" className="nextup__inner">
         <div className="nextup__col">
-          <SlateHeading first={first} date={data.date!} />
+          <div>
+            <SlateHeading key={first ?? date} first={first} date={date} />
+            <p className="nextup__state">
+              {isError && 'Refresh failed. '}Schedule as of{' '}
+              <time dateTime={data.servedAt}>
+                {new Date(data.servedAt).toLocaleString()}
+              </time>
+              . Tip-offs in your time zone.{' '}
+              <Link to={'/games?date=' + date}>Check game status</Link>
+            </p>
+          </div>
           <ol className="nextup__games">
             {data.games.map((g) => (
               <GameRow key={g.gameId} game={g} />

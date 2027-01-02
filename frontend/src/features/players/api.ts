@@ -23,7 +23,7 @@ export class PlayerProfileError extends Error {
 export async function fetchPlayerProfile(
   playerId: string,
   signal: AbortSignal,
-): Promise<PlayerProfile> {
+): Promise<PlayerProfile & { demo?: boolean }> {
   const response = await fetch(
     createApiUrl(`/api/players/${encodeURIComponent(playerId)}`),
     {
@@ -52,5 +52,8 @@ export async function fetchPlayerProfile(
 
   // A contract violation throws a ZodError, which the page renders as the generic error
   // state (it is not a PlayerProfileError).
-  return PlayerProfileResponseSchema.parse(responseBody).player;
+  const profile = PlayerProfileResponseSchema.parse(responseBody).player;
+  return response.headers.get('X-Player-Source') === 'fixture'
+    ? { ...profile, demo: true }
+    : profile;
 }

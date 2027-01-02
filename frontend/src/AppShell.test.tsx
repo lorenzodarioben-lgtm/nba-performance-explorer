@@ -57,12 +57,12 @@ describe('application shell', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the shared shell on the comparison route with its own route heading', () => {
+  it('shows the shared shell on the comparison route with its own route heading', async () => {
     renderApp('/compare');
 
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-    const headings = screen.getAllByRole('heading', { level: 1 });
+    const headings = await screen.findAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent('Compare players');
   });

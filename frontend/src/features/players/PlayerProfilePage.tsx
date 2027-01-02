@@ -94,7 +94,7 @@ function ProfileLoading() {
   );
 }
 
-function ProfileView({ profile }: { profile: PlayerProfile }) {
+function ProfileView({ profile }: { profile: PlayerProfile & { demo?: boolean } }) {
   const headingRef = useHeadingFocus();
   const team = useCurrentPlayer(profile.id).data?.team;
   useHubIdentity({
@@ -108,6 +108,7 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
     <main className="pprofile">
       <PlayerProfileHero
         profile={profile}
+        demo={Boolean(profile.demo)}
         teamId={
           team?.abbreviation === profile.team?.abbreviation ? team?.id : undefined
         }
@@ -135,9 +136,9 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
         {team?.abbreviation && (
           <PlayerForecast player={profile.id} team={team.abbreviation} />
         )}
-        <PlayerSeasonStatistics playerId={profile.id} />
+        <PlayerSeasonStatistics demo={Boolean(profile.demo)} playerId={profile.id} />
 
-        <PlayerCareerTrends playerId={profile.id} />
+        <PlayerCareerTrends demo={Boolean(profile.demo)} playerId={profile.id} />
 
         <div className="pprofile__foot">
           <BackToSearchLink />

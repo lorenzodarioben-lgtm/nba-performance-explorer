@@ -85,6 +85,30 @@
 .fr-hero__side.is-out {
   opacity: 0.72;
 }
+@media (max-width: 760px) {
+  .fr .fr-hero {
+    padding-inline: 10px;
+  }
+  .fr-hero__board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fr-hero__side,
+  .fr-hero__side:last-child {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'seed' 'abbr' 'wins' 'name';
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+    text-align: center;
+    padding: 14px 4px;
+    row-gap: 8px;
+  }
+  .fr-hero__side .fr-hero__abbr--logo {
+    justify-content: center;
+    white-space: nowrap;
+    gap: 6px;
+    font-size: clamp(1.75rem, 8vw, 3rem);
+  }
+}
 .fr .fr-hero__result {
   margin: 0 auto;
   max-width: 64ch;

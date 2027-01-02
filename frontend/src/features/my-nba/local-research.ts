@@ -90,6 +90,8 @@ export function parseTags(
 export class ResearchRepository {
   private session = empty();
   private dirty = false;
+  private lastRead: string | null | undefined = null;
+  private unreadable = false;
   constructor(private readonly storage: () => ResearchStorage | null) {}
 
   load(): { data: LocalResearch; warning: string | null } {
@@ -107,7 +109,10 @@ export class ResearchRepository {
             'Storage is unavailable. Research is kept in this session; export before closing.',
         };
       const raw = storage.getItem(RESEARCH_STORAGE_KEY);
+      this.lastRead = raw;
+      this.unreadable = true;
       this.session = raw === null ? empty() : parseResearchJson(raw);
+      this.unreadable = false;
       return { data: this.session, warning: null };
     } catch {
       return {
@@ -118,16 +123,37 @@ export class ResearchRepository {
     }
   }
 
-  save(data: LocalResearch): { data: LocalResearch; warning: string | null } {
+  save(
+    data: LocalResearch,
+    base = this.session,
+    recover = false,
+  ): { data: LocalResearch; warning: string | null } {
     const valid = LocalResearchSchema.parse(data);
     const serialized = JSON.stringify(valid);
     if (serialized.length > MAX_RESEARCH_JSON_CHARS)
       throw new Error('Research JSON exceeds 100,000 characters.');
+    // A different view may have reloaded the repository since this form opened.
+    // Keep subsequent edits session-only too, until a fresh read or explicit clear.
+    if (JSON.stringify(base) !== JSON.stringify(this.session))
+      this.lastRead = undefined;
     this.session = valid;
     try {
       const storage = this.storage();
       if (!storage) throw new Error('Storage unavailable');
+      if (
+        (this.unreadable && !recover) ||
+        storage.getItem(RESEARCH_STORAGE_KEY) !== this.lastRead
+      ) {
+        this.dirty = true;
+        return {
+          data: valid,
+          warning:
+            'Stored research changed or could not be read. Changes in this tab are session-only. Export before reloading.',
+        };
+      }
       storage.setItem(RESEARCH_STORAGE_KEY, serialized);
+      this.lastRead = serialized;
+      this.unreadable = false;
       this.dirty = false;
       return { data: valid, warning: null };
     } catch {
@@ -151,6 +177,8 @@ export class ResearchRepository {
       const storage = this.storage();
       if (!storage) throw new Error('Storage unavailable');
       storage.removeItem(RESEARCH_STORAGE_KEY);
+      this.lastRead = null;
+      this.unreadable = false;
       this.session = empty();
       this.dirty = false;
       return { data: this.session, warning: null };

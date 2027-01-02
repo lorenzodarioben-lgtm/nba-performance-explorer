@@ -95,7 +95,7 @@ function Editor({ story, warning }: { story: Story; warning: string | null }) {
       </nav>
       {warning ? <p role="status">{warning}</p> : null}
       <p role="status" className="story-status">
-        {message || 'Changes save automatically in this browser.'}
+        {message || (!warning && 'Changes save automatically in this browser.')}
       </p>
       <section className="pmod story-meta" aria-labelledby="story-meta">
         <Slate id="story-meta" title="Title and summary" />

@@ -56,13 +56,16 @@ export function SavedViews({
     }
   };
   const remove = (target: string) => {
-    researchRepository.save({
-      ...data,
-      bookmarks: data.bookmarks.filter(
-        (b) => b.path !== target || b.kind !== 'analysis',
-      ),
-    });
-    setMessage('View deleted.');
+    const result = researchRepository.save(
+      {
+        ...data,
+        bookmarks: data.bookmarks.filter(
+          (b) => b.path !== target || b.kind !== 'analysis',
+        ),
+      },
+      data,
+    );
+    setMessage(result.warning ?? 'View deleted.');
     setVersion((v) => v + 1);
   };
   return (

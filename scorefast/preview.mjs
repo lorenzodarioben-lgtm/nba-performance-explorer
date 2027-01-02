@@ -1,3 +1,9 @@
+import {
+  CurrentVersionResponseSchema,
+  CurrentPhotosResponseSchema,
+  CurrentOverviewResponseSchema,
+  LeagueSnapshotResponseSchema,
+} from '@nba-performance-explorer/contracts';
 import bounds from './archive-bounds.json' with { type: 'json' };
 import upstream from './edge.mjs';
 import { gameEvents, playerShots } from './player-shots.mjs';
@@ -53,6 +59,14 @@ const CLINCHER_ID = bounds.clincherId ?? 'nba:0042500405';
 
 const allowed =
   /^(?:league\/(?:seasons|games)|predictions\/(?:status|(?:context|season|postseason|snapshots|slate)\/[a-f0-9]{20}))$/;
+
+// Do not replace a known-good saved result with an HTML fallback or unrelated JSON.
+const currentSchemas = new Map([
+  ['current/version', CurrentVersionResponseSchema],
+  ['current/photos', CurrentPhotosResponseSchema],
+  ['current/overview', CurrentOverviewResponseSchema],
+  ['league/snapshot', LeagueSnapshotResponseSchema],
+]);
 
 const stamp = (at, saved = false, immutable = false) => ({
   ...(immutable ? immutableApiHeaders : privateHeaders),
@@ -3283,7 +3297,11 @@ async function read(req, env, ctx) {
   if (edgeSnap?.immutable || (edgeSnap?.status && edgeSnap.status >= 400)) {
     return new Response(edgeSnap.bytes, {
       status: edgeSnap.status || 200,
-      headers: stamp(edgeSnap.at, false, !edgeSnap.status || edgeSnap.status === 200),
+      headers: stamp(
+        edgeSnap.at,
+        false,
+        path !== 'health' && (!edgeSnap.status || edgeSnap.status === 200),
+      ),
     });
   }
 
@@ -3317,6 +3335,9 @@ async function read(req, env, ctx) {
     path === 'games' ||
     path === 'games/bracket';
   const current = path === 'current/version' || path === 'current/photos';
+  // These endpoints otherwise drop back to build-time files once their
+  // short freshness window ends. Retain the last good bytes independently.
+  const changing = currentSchemas.has(path);
   const shots = /^shots(?:\/.+)?$/.test(path);
   if (
     !(pred || seasons || board || live || other || archive || current || shots) ||
@@ -3425,8 +3446,14 @@ async function read(req, env, ctx) {
     const asof = Date.parse(prior.headers.get('x-nba-asof'));
     if (now - asof < (prior.headers.has('x-final-game') ? 604800000 : ttl))
       return new Response(prior.body, { headers: stamp(asof) });
-    if (!live && !backup && path !== 'predictions/status')
-      backup = new Response(prior.body, { headers: stamp(asof, !current) });
+    if (
+      !live &&
+      !backup &&
+      path !== 'predictions/status' &&
+      Number.isFinite(asof) &&
+      (!changing || !edgeSnap || asof >= edgeSnap.at)
+    )
+      backup = new Response(prior.body, { headers: stamp(asof, true) });
   }
 
   // If no fresh cache hit yet, use precomputed edge snapshot as instant SWR backup.
@@ -3442,6 +3469,12 @@ async function read(req, env, ctx) {
   const refreshOrigin = async () => {
     const response = await upstream.fetch(req, env);
     if (
+      changing &&
+      response.status === 200 &&
+      !response.headers.get('content-type')?.includes('application/json')
+    )
+      return { status: 502 };
+    if (
       response.status !== 200 ||
       !response.headers.get('content-type')?.includes('application/json')
     )
@@ -3451,6 +3484,12 @@ async function read(req, env, ctx) {
         headers: response.headers,
       };
     const bytes = await response.arrayBuffer();
+    if (
+      changing &&
+      !currentSchemas.get(path).safeParse(JSON.parse(new TextDecoder().decode(bytes)))
+        .success
+    )
+      return { status: 502 };
     if (
       path === 'predictions/status' &&
       !JSON.parse(new TextDecoder().decode(bytes)).available
@@ -3470,7 +3509,7 @@ async function read(req, env, ctx) {
           ...h,
           'cache-control':
             'public, max-age=' +
-            (live ? 30 : current ? 60 : archive || fixed ? 604800 : 86400),
+            (live ? 30 : changing ? 86400 : archive || fixed ? 604800 : 86400),
         },
       });
       if (
@@ -3515,13 +3554,32 @@ async function read(req, env, ctx) {
             .put(
               lockKey,
               new Response('1', {
-                headers: { 'cache-control': 'public, max-age=120' },
+                headers: {
+                  'cache-control': changing
+                    ? 'public, max-age=15'
+                    : 'public, max-age=120',
+                },
               }),
             )
             .catch(() => {}),
         );
       }
-      ctx.waitUntil(work ?? refresh());
+      work ??= refresh();
+      ctx.waitUntil(work);
+      // Give a quick live origin a chance on the first read. A slow origin
+      // continues in the background, without blocking the visitor indefinitely.
+      if (changing) {
+        let timer;
+        const result = await Promise.race([
+          work,
+          new Promise((resolve) => {
+            timer = setTimeout(() => resolve(null), 250);
+          }),
+        ]);
+        clearTimeout(timer);
+        if (result?.status === 200 && result.headers?.['x-nba-asof'])
+          return new Response(result.bytes, { headers: result.headers });
+      }
       if (!current) backup.headers.set('x-nba-refresh', '1');
     }
     return backup;

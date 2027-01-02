@@ -1,3 +1,4 @@
+import { scoreboardQuery, snapshotQuery } from './features/league/scoreboard-query';
 import { QueryClient } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -18,6 +19,13 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// A direct scoreboard visit can start both validated requests during chunk loading.
+// Dated and filtered links use their own archive and month selection logic.
+if (location.pathname === '/games' && !location.search) {
+  void queryClient.prefetchQuery(scoreboardQuery(''));
+  void queryClient.prefetchQuery(snapshotQuery);
+}
 
 // Only the hosted preview sends these events. Reuse the normal validated
 // query functions so a background refresh preserves focus and current data.

@@ -203,10 +203,25 @@ export default function Predictions() {
       <main className="pr wrap">
         <h1>Predictions</h1>
         {incoming && !incoming.available ? (
-          <p>
-            No verified forecast available.{' '}
-            <button onClick={() => current.refetch()}>Check again</button>
-          </p>
+          <section className="pmod" aria-labelledby="forecast-unavailable">
+            <h2 id="forecast-unavailable">No verified forecast available</h2>
+            <p role="status">
+              {current.isFetching
+                ? 'Checking for a published forecast…'
+                : 'Projections need a published simulation. You can still explore recorded results.'}
+            </p>
+            <button
+              type="button"
+              className="btn btn--sm"
+              disabled={current.isFetching}
+              onClick={() => void current.refetch()}
+            >
+              Check again
+            </button>{' '}
+            <Link to="/standings">View standings</Link>
+            {' · '}
+            <Link to="/games">Open scoreboard</Link>
+          </section>
         ) : (
           <Retry query={latest ? old : current} label="Forecast revision" />
         )}

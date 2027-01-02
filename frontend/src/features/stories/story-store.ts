@@ -98,6 +98,7 @@ type Listener = () => void;
 export class StoryRepository {
   private session = empty();
   private dirty = false;
+  private lastRead: string | null = null;
   private snapshot: { data: StoriesFile; warning: string | null } | null = null;
   private readonly listeners = new Set<Listener>();
   constructor(private readonly storage: () => ResearchStorage | null) {}
@@ -133,6 +134,7 @@ export class StoryRepository {
         };
       const raw = storage.getItem(STORIES_STORAGE_KEY);
       this.session = raw === null ? empty() : parseStoriesJson(raw);
+      this.lastRead = raw;
       return { data: this.session, warning: null };
     } catch {
       return {
@@ -154,7 +156,16 @@ export class StoryRepository {
     try {
       const storage = this.storage();
       if (!storage) throw new Error('Storage unavailable');
+      if (storage.getItem(STORIES_STORAGE_KEY) !== this.lastRead) {
+        this.dirty = true;
+        return this.emit({
+          data: valid,
+          warning:
+            'Stored stories changed or could not be read. Changes in this tab are session-only. Export before reloading.',
+        });
+      }
       storage.setItem(STORIES_STORAGE_KEY, serialized);
+      this.lastRead = serialized;
       this.dirty = false;
       return this.emit({ data: valid, warning: null });
     } catch {
@@ -182,9 +193,12 @@ export class StoryRepository {
       updatedAt: now,
       sections,
     });
-    if (this.current().stories.length >= MAX_STORIES)
+    // Appending can safely include new stories from other tabs. Edits must
+    // instead check the snapshot that was actually shown to the editor.
+    const existing = this.load().data.stories;
+    if (existing.length >= MAX_STORIES)
       throw new Error(`At most ${MAX_STORIES} stories; delete or export one first.`);
-    this.save({ version: 1, stories: [story, ...this.current().stories] });
+    this.save({ version: 1, stories: [story, ...existing] });
     return story;
   }
   update(id: string, change: (story: Story) => Story) {

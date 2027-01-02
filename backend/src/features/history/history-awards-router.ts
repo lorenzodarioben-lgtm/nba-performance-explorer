@@ -48,6 +48,9 @@ export function createAwardsRouter(
               coverage:
                 'Wikipedia 2023-24 yearly award table only; missing recipients retained. Coaches/executives are recipients, not inferred NBA player identities. No complete cross-season/All-NBA-team archive claim.',
               warnings: [
+                ...(data.page.bundled
+                  ? ['Saved Wikipedia revision from the bundled archive.']
+                  : []),
                 'Adapted factual award rows under CC BY-SA4.0; exact source revision/contributors/licence linked.',
                 'Finalists are not winners and are excluded from recipients. Empty cells remain unavailable.',
                 'Source-listed franchise association preserved only through exact team links; no person-to-NBA-ID guess from name.',

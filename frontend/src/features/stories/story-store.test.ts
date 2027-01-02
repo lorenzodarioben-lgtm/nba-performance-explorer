@@ -162,6 +162,19 @@ describe('story store', () => {
     expect(encodeShare(long)).toBeNull();
   });
 
+  it('preserves another tab’s edits and keeps a conflicting draft available for export', () => {
+    const storage = memoryStorage();
+    const first = new StoryRepository(() => storage);
+    const second = new StoryRepository(() => storage);
+    const story = first.create('Original');
+    second.read();
+    first.update(story.id, (s) => ({ ...s, title: 'Saved' }));
+    second.update(story.id, (s) => ({ ...s, title: 'Draft' }));
+    expect(second.read().warning).toMatch(/Export/);
+    expect(second.get(story.id)?.title).toBe('Draft');
+    expect(new StoryRepository(() => storage).get(story.id)?.title).toBe('Saved');
+  });
+
   it('keeps working for the session when storage is unavailable or corrupt', () => {
     const repo = new StoryRepository(() => null);
     expect(repo.read().warning).toMatch(/unavailable/);
@@ -171,6 +184,7 @@ describe('story store', () => {
     const corrupt = memoryStorage({ [STORIES_STORAGE_KEY]: '{broken' });
     const reader = new StoryRepository(() => corrupt);
     expect(reader.read().warning).toMatch(/not been overwritten/);
+    reader.create('New session');
     expect(corrupt.map.get(STORIES_STORAGE_KEY)).toBe('{broken');
   });
 });

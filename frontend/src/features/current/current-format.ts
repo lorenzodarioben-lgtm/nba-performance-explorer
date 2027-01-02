@@ -14,12 +14,6 @@ export function localTime(iso: string, now = Date.now()) {
 }
 export const localDay = (iso: string) =>
   format({ weekday: 'long', month: 'short', day: 'numeric' }).format(new Date(iso));
-/** The same day written out, in pieces that should each stay on one line. */
-export const slateDay = (iso: string) =>
-  format({ weekday: 'long', month: 'long', day: 'numeric' })
-    .format(new Date(iso))
-    .split(/(?<=,) /);
-
 /** How long until tip-off, in the two largest units; null once it has passed. */
 export function untilTip(iso: string, now = Date.now()) {
   const minutes = Math.ceil((Date.parse(iso) - now) / 60_000);

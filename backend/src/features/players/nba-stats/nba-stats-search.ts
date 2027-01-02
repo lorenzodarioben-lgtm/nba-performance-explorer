@@ -16,7 +16,7 @@ export interface DirectoryPlayer {
 const MINIMUM_SEARCH_LENGTH = 2;
 
 // Lowercase, strip diacritics (NFD decomposition then remove combining marks), collapse spaces.
-function normalize(value: string): string {
+export function normalizePlayerName(value: string): string {
   return value
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -62,7 +62,7 @@ export function searchDirectory(
   term: string,
   limit: number,
 ): PlayerSummary[] {
-  const normalizedTerm = normalize(term);
+  const normalizedTerm = normalizePlayerName(term);
   if (normalizedTerm.length < MINIMUM_SEARCH_LENGTH) {
     return [];
   }
@@ -74,12 +74,12 @@ export function searchDirectory(
   }[] = [];
 
   for (const player of players) {
-    const normalizedFullName = normalize(player.fullName);
+    const normalizedFullName = normalizePlayerName(player.fullName);
     if (normalizedFullName === '') {
       continue;
     }
-    const normalizedFirstName = normalize(player.firstName);
-    const normalizedSurname = normalize(player.surname);
+    const normalizedFirstName = normalizePlayerName(player.firstName);
+    const normalizedSurname = normalizePlayerName(player.surname);
     const tokens = normalizedFullName.split(' ').filter(Boolean);
     const rank = rankFor(
       normalizedTerm,

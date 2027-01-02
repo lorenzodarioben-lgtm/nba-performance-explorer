@@ -4,7 +4,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import { AppFooter } from './AppFooter';
 import { AppHeader } from './AppHeader';
 import { FoundationPage } from './features/foundation/FoundationPage';
-import { PlayerComparisonPage } from './features/player-comparison/PlayerComparisonPage';
+
 import { RouteEntrance } from './motion/choreography';
 import { MotionPreferenceProvider } from './motion/MotionPreference';
 import { DemoBand } from './ui/DataMode';
@@ -207,10 +207,19 @@ const RecordedTeamRankingsPage = lazy(() =>
     default: m.RecordedTeamRankingsPage,
   })),
 );
-const ShotArchivePage = lazy(() =>
-  import('./features/shot-archive/ShotArchivePage').then((m) => ({
-    default: m.ShotArchivePage,
-  })),
+const PlayerComparisonPage = loadPage(
+  () =>
+    import('./features/player-comparison/PlayerComparisonPage').then((m) => ({
+      default: m.PlayerComparisonPage,
+    })),
+  'Loading comparison…',
+);
+const ShotArchivePage = loadPage(
+  () =>
+    import('./features/shot-archive/ShotArchivePage').then((m) => ({
+      default: m.ShotArchivePage,
+    })),
+  'Loading recorded shots…',
 );
 const RecordedDiscoveryPage = lazy(() =>
   import('./features/recorded-discovery/RecordedDiscoveryPage').then((m) => ({

@@ -2,30 +2,30 @@
   "cpuThrottle": 4,
   "samples": [
     {
-      "body": 5900,
-      "detached": [53, 41, 27, 15, 10],
+      "body": 5880,
+      "detached": [72, 4],
       "dpr": 1
     },
     {
-      "body": 6088,
-      "detached": [56, 45, 34, 16, 12],
+      "body": 6082,
+      "detached": [5, 4],
       "dpr": 1
     },
     {
-      "body": 6018,
-      "detached": [9],
+      "body": 6029,
+      "detached": [],
       "dpr": 1
     },
     {
-      "body": 6017,
+      "body": 6022,
       "detached": [],
       "dpr": 1
     }
   ],
   "performance": {
-    "draws": 187,
-    "frames": 227,
-    "medianMs": 16.699999999999818,
-    "p95Ms": 33
+    "draws": 195,
+    "frames": 241,
+    "medianMs": 16.69999999999891,
+    "p95Ms": 33.29999999999927
   }
 }

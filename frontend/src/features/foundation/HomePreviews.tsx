@@ -1,5 +1,5 @@
 import {
-  LeagueGameDetailResponseSchema,
+  parseGameDetail,
   LeagueHonoursResponseSchema,
   LeagueStandingsResponseSchema,
 } from '@nba-performance-explorer/contracts';
@@ -209,7 +209,7 @@ function FinalPreview() {
       fetchLeague(
         `/api/league/games/${encodeURIComponent(title!.lastGame)}`,
         signal,
-        LeagueGameDetailResponseSchema.parse,
+        parseGameDetail,
       ),
     enabled: Boolean(title),
     retry: false,

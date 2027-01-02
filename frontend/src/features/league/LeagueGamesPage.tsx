@@ -1,3 +1,4 @@
+import { scoreboardQuery, snapshotQuery } from './scoreboard-query';
 import { useFinalRefresh } from './use-final-refresh';
 import { gameRefresh } from './game-refresh';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +14,6 @@ import {
   LeagueCalendarResponseSchema,
   LeagueGamesResponseSchema,
   LeagueSeasonLabelSchema,
-  LeagueSnapshotResponseSchema,
   type LeagueGameSummary,
   type LeagueGamesResponse,
   type LeagueSnapshotResponse,
@@ -168,7 +168,8 @@ export function LeagueGamesPage() {
   const archived =
     inScoreDays && range && inScoreDays <= range.last ? inScoreDays : undefined;
   const scheduledSaved = Boolean(inScoreDays && range && inScoreDays > range.last);
-  const gameKey = ['league', 'games', api.toString()];
+  const board = scoreboardQuery(api.toString());
+  const gameKey = board.queryKey;
   const games = useQuery({
     queryKey: gameKey,
     initialData: () =>
@@ -189,11 +190,7 @@ export function LeagueGamesPage() {
         const saved = savedDay(rows, archived, range.last);
         if (saved) return saved;
       }
-      return fetchLeague(
-        `/api/league/games${api.size ? `?${api}` : ''}`,
-        signal,
-        LeagueGamesResponseSchema.parse,
-      );
+      return board.queryFn({ signal });
     },
     enabled: valid,
     retry: false,
@@ -267,11 +264,7 @@ export function LeagueGamesPage() {
     refetchOnWindowFocus: !completedArchivedMonth,
   });
   const snapshot = useQuery({
-    queryKey: ['league', 'snapshot'],
-    queryFn: ({ signal }) =>
-      fetchLeague('/api/league/snapshot', signal, LeagueSnapshotResponseSchema.parse),
-    retry: false,
-    staleTime: 60_000,
+    ...snapshotQuery,
     refetchOnWindowFocus: true,
   });
   const go = (patch: Record<string, string | null>) => {
@@ -362,7 +355,18 @@ export function LeagueGamesPage() {
               </button>
             ) : null}
           </div>
-          {month ? (
+          {month && calendar.isError && !calendar.data ? (
+            <p role="status">
+              Calendar unavailable. You can still choose a date.{' '}
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() => void calendar.refetch()}
+              >
+                Retry calendar
+              </button>
+            </p>
+          ) : month ? (
             <nav className="game-calendar" aria-label={`Game days in ${month}`}>
               <div className="game-calendar__head" aria-hidden="true">
                 {WEEKDAYS.map((d) => (
@@ -377,7 +381,11 @@ export function LeagueGamesPage() {
                         type="button"
                         className="reset game-calendar__day"
                         aria-pressed={cell === date}
-                        aria-label={`${longDate(cell)}: ${days.get(cell)?.games ?? 0} games`}
+                        aria-label={
+                          calendar.data
+                            ? `${longDate(cell)}: ${days.get(cell)?.games ?? 0} games`
+                            : `${longDate(cell)}: ${calendar.isPending ? 'loading' : 'schedule unavailable'}`
+                        }
                         disabled={!days.get(cell)?.games}
                         onClick={() => go({ date: cell })}
                       >
@@ -397,7 +405,11 @@ export function LeagueGamesPage() {
         </>
       ) : null}
       {valid && (
-        <LeagueFeedback pending={games.isPending} error={data ? null : games.error} />
+        <LeagueFeedback
+          pending={games.isPending}
+          error={data ? null : games.error}
+          onRetry={() => void games.refetch()}
+        />
       )}
       {data ? (
         <>
@@ -412,8 +424,18 @@ export function LeagueGamesPage() {
             </ul>
           ) : (
             <p role="status">
-              No games {q.team ? 'for this team ' : ''}on this date in the archive or
-              NBA.com’s schedule.{' '}
+              {data.scheduleAvailable === false
+                ? 'The current schedule is unavailable. No archived results match this selection.'
+                : `No games ${q.team ? 'for this team ' : ''}listed for this date in the available data.`}{' '}
+              {!data.nextDate && data.previousDate ? (
+                <button
+                  type="button"
+                  className="reset link-button"
+                  onClick={() => go({ date: data.previousDate })}
+                >
+                  See games on {longDate(data.previousDate)}
+                </button>
+              ) : null}
               {data.nextDate ? (
                 <button
                   type="button"
@@ -460,7 +482,9 @@ export function LeagueGamesPage() {
               </div>
             </section>
           ) : null}
-          <p className="team-note">{data.coverage}</p>
+          {data.coverage !== data.provenance.coverage && (
+            <p className="team-note">{data.coverage}</p>
+          )}
           <SaveResearchButton
             kind="analysis"
             label={`Games on ${data.date}`}
@@ -469,12 +493,44 @@ export function LeagueGamesPage() {
           <LeagueSourceNote provenance={data.provenance} />
         </>
       ) : null}
-      {snapshot.data ? <Snapshot data={snapshot.data} /> : null}
+      {snapshot.data || snapshot.isError ? (
+        <Snapshot
+          data={snapshot.data}
+          failed={snapshot.isError}
+          fetching={snapshot.isFetching}
+          retry={() => void snapshot.refetch()}
+        />
+      ) : null}
     </ResearchShell>
   );
 }
 
-function Snapshot({ data }: { data: LeagueSnapshotResponse }) {
+function Snapshot({
+  data,
+  failed,
+  fetching,
+  retry,
+}: {
+  data: LeagueSnapshotResponse | undefined;
+  failed: boolean;
+  fetching: boolean;
+  retry: () => void;
+}) {
+  const retryButton = (
+    <button type="button" className="btn btn--sm" disabled={fetching} onClick={retry}>
+      {fetching ? 'Checking schedule…' : 'Retry schedule'}
+    </button>
+  );
+  if (!data)
+    return (
+      <section className="pmod" aria-labelledby="league-snapshot">
+        <h2 id="league-snapshot">League snapshot</h2>
+        <p role="status">The league snapshot is unavailable.</p>
+        {retryButton}
+      </section>
+    );
+  const checked = data.provenance.retrievedAt ?? data.provenance.servedAt;
+  const available = data.current && !failed;
   const list = (games: LeagueGameSummary[], empty: string) =>
     games.length ? (
       <ul className="scorecards">
@@ -537,10 +593,24 @@ function Snapshot({ data }: { data: LeagueSnapshotResponse }) {
           </ul>
         </div>
       </div>
-      <h3>Recently completed</h3>
-      {list(data.recent, 'No completed games in NBA.com’s current schedule yet.')}
-      <h3>Coming up</h3>
-      {list(data.upcoming, 'No upcoming games in NBA.com’s current schedule.')}
+      <p role="status">
+        {failed && 'Refresh failed. Showing the last snapshot. '}
+        Snapshot as of{' '}
+        <time dateTime={checked}>{new Date(checked).toLocaleString()}</time>.
+      </p>
+      {!available && retryButton}
+      {available || data.recent.length ? (
+        <>
+          <h3>Recent games</h3>
+          {list(data.recent, 'No recent games listed in this schedule.')}
+        </>
+      ) : null}
+      {available || data.upcoming.length ? (
+        <>
+          <h3>Coming up</h3>
+          {list(data.upcoming, 'No upcoming games listed in this schedule.')}
+        </>
+      ) : null}
       <LeagueSourceNote provenance={data.provenance} />
     </section>
   );

@@ -1,3 +1,4 @@
+import { checkTouchSurface } from './touch-surface';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -111,7 +112,7 @@ const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.le
 test('organic liquid has varied actual mouse outcomes across twenty slow, medium and fast trials', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'desktop', 'touch preserves the static circle');
+  if (info.project.name === 'mobile') return checkTouchSurface(page, 'repeated');
   test.setTimeout(360_000);
   const ball = await prepare(page);
   const groups: Record<string, { count: number; mass: number; wallSpeed: number }[]> =
@@ -192,7 +193,7 @@ test('organic liquid has varied actual mouse outcomes across twenty slow, medium
 test('organic liquid visibly pinches off, varies by trajectory, recovers and keeps its layout', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'desktop', 'touch preserves the static circle');
+  if (info.project.name === 'mobile') return checkTouchSurface(page, 'rotate');
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

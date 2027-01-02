@@ -1,3 +1,4 @@
+import { bundledAwards, bundledDraft } from './features/history/bundled-history.js';
 import { Router } from 'express';
 import { fork } from 'node:child_process';
 import { join, sep } from 'node:path';
@@ -325,9 +326,11 @@ const app = createApp(current ? withCurrentRosters(players, current.store) : pla
   leagueLive: live,
   leagueHandler,
   shotArchiveProvider: () => shotProvider,
-  awardsProvider: new WikipediaAwardsProvider(wikiClient),
+  awardsProvider:
+    archiveMode === 'bundled' ? bundledAwards : new WikipediaAwardsProvider(wikiClient),
   lineupStudyProvider: await createLineupStudyProvider(),
-  draftProvider: new WikipediaDraftProvider(wikiClient),
+  draftProvider:
+    archiveMode === 'bundled' ? bundledDraft : new WikipediaDraftProvider(wikiClient),
   archiveMode,
   ...(config.mode === 'nba-stats'
     ? {

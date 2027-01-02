@@ -1,3 +1,4 @@
+import { playerTape } from './playerTape';
 import { useId, useMemo } from 'react';
 
 import type { PlayerSeasonStats } from '@nba-performance-explorer/contracts';
@@ -133,7 +134,13 @@ function TrendChart({ rows }: { rows: TrendRow[] }) {
   );
 }
 
-export function PlayerCareerTrends({ playerId }: { playerId: string }) {
+export function PlayerCareerTrends({
+  playerId,
+  demo = false,
+}: {
+  playerId: string;
+  demo?: boolean;
+}) {
   const trendsQuery = usePlayerSeasonTrendsQuery(playerId);
   const headingId = useId();
 
@@ -142,7 +149,7 @@ export function PlayerCareerTrends({ playerId }: { playerId: string }) {
       <Slate
         title="Career trends"
         id={headingId}
-        tapes={[{ code: 'NBA.com', source: 'Queried', variant: 'queried' }]}
+        tapes={[playerTape(demo)]}
         meta={['Per game', 'By season']}
       />
 

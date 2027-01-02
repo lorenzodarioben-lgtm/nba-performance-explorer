@@ -1,3 +1,4 @@
+import { checkTouchSurface } from './touch-surface';
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
@@ -165,7 +166,7 @@ test('game and career disclosures show seven rows and retain keyboard expansion'
 test('liquid surface deforms with real pointer velocity, settles, pauses and falls back', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'desktop', 'touch uses the static surface');
+  if (info.project.name === 'mobile') return checkTouchSurface(page, 'tap');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
@@ -365,11 +366,31 @@ test('brand and confirmed service status provide visible feedback', async ({
     expect(await layout()).toEqual(originalLayout);
     expect(await imageSize()).toEqual(originalSize);
     await page.screenshot({ path: `${evidence}/after-brand-status.png` });
+    // Capture the actual hover-out transition in the browser. A timer from the
+    // test runner can arrive after the entire 220 ms transition on a busy host.
+    await brand.evaluate((link) => {
+      link.addEventListener(
+        'mouseleave',
+        () => {
+          const transition = link
+            .querySelector('img')!
+            .getAnimations()
+            .find(
+              (a) => a instanceof CSSTransition && a.transitionProperty === 'transform',
+            );
+          if (transition) {
+            transition.pause();
+            transition.currentTime = 60;
+          }
+        },
+        { once: true },
+      );
+    });
     await page.mouse.move(500, 140);
-    await page.waitForTimeout(60);
     const returning = await pose();
     expect(returning.angle).toBeGreaterThan(-6);
     expect(returning.angle).toBeLessThan(0);
+    await logo.evaluate((el) => el.getAnimations().forEach((a) => a.play()));
     await expect
       .poll(() => logo.evaluate((el) => getComputedStyle(el).transform))
       .toBe('none');

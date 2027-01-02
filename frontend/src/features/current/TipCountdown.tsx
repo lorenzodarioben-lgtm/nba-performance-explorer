@@ -15,7 +15,7 @@ export function TipCountdown({ at }: { at: string }) {
     <p className="matchup__tip">
       <time dateTime={at}>{localTime(at, Date.parse(at))}</time>
       <span>
-        {zone} · {untilTip(at, now) ?? 'starting soon'}
+        {zone} · {untilTip(at, now) ?? 'Status unconfirmed'}
       </span>
     </p>
   );

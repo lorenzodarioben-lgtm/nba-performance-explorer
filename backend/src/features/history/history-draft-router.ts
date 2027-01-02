@@ -72,6 +72,9 @@ export function createDraftRouter(
               coverage:
                 'Wikipedia 2023 draft class: 58 numbered selections and two explicit forfeitures. Published team/trade notes retained; current roster and final ownership are not inferred.',
               warnings: [
+                ...(data.page.bundled
+                  ? ['Saved Wikipedia revision from the bundled archive.']
+                  : []),
                 'Adapted source table under CC BY-SA 4.0; exact source revision, contributors and licence linked.',
                 'Team filter means the first explicitly listed source team; source trade/via annotations remain literal. No reconstructed transaction ownership.',
                 'Exact Wikipedia article/Wikidata P3647 NBA-ID join is CC0 and optional. Missing or unavailable mappings retain source links; no name guesses.',
