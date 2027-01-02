@@ -69,8 +69,9 @@ globalThis.fetch = async () => {
   writes++;
   return Response.json({ games: ['new'] });
 };
-const saved = await req('league/games');
-assert.equal(saved.headers.get('x-nba-refresh'), '1');
+// The stored scoreboard is a day old, so a quick origin answers in its place.
+const replaced = await req('league/games');
+assert.equal(replaced.headers.has('x-nba-saved'), false);
 await Promise.all(wait);
 assert.deepEqual(await (await req('league/games')).json(), { games: ['new'] });
 assert.equal(writes, 1);
@@ -439,6 +440,8 @@ assert.equal((await edgeHealth.json()).status, 'ok');
 
 // Round 4 edge tests: retired player / historical game current fallbacks, compare/cohort,
 // dynamic leaders pool, team-rankings pool, and /large portrait fallback.
+// The origin is down here: a healthy one would answer these itself.
+globalThis.fetch = async () => new Response(null, { status: 503 });
 const retiredNow = await req('current/players/893', edgeEnv);
 assert.equal(retiredNow.status, 200);
 assert.equal((await retiredNow.json()).recorded, false);

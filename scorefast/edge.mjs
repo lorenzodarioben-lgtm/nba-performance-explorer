@@ -71,6 +71,8 @@ export default {
     if (url.pathname.startsWith('/_state/'))
       return env.DB ? store(req, env, url.pathname.slice(8)) : reply('', 404);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+      // The public site holds no key. It asks the Worker that does, over a private binding.
+      if (!env.ORIGIN_KEY && env.ORIGIN) return env.ORIGIN.fetch(req);
       if (
         !env.ORIGIN_KEY ||
         env.ORIGIN_KEY.length < 32 ||

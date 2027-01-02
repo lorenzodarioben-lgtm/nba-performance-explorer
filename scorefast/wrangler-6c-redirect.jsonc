@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "nba-explorer-6c",
-  "main": "redirect-6c.mjs",
+  "main": "origin-6c.mjs",
   "compatibility_date": "2026-12-27",
   "observability": {
     "enabled": true,

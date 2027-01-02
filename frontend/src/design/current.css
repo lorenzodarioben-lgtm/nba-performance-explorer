@@ -690,6 +690,9 @@ ol.moves {
   border-top: 1px solid var(--line);
   transition: background var(--dur-base) var(--ease-film);
 }
+.nextup__forecasts {
+  margin-top: 20px;
+}
 .nextup__games li a:hover {
   background: var(--coal);
 }

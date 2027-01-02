@@ -222,16 +222,19 @@ export function NextUp() {
               <Link to={'/games?date=' + date}>Check game status</Link>
             </p>
           </div>
-          <ol className="nextup__games">
-            {data.games.map((g) => (
-              <GameRow key={g.gameId} game={g} />
-            ))}
-          </ol>
-          {!data.replay && (
-            <Link to="/predictions/games" className="link-arrow">
-              Game forecasts →
-            </Link>
-          )}
+          {/* One cell for the list and its link: the column has only two shared rows. */}
+          <div>
+            <ol className="nextup__games">
+              {data.games.map((g) => (
+                <GameRow key={g.gameId} game={g} />
+              ))}
+            </ol>
+            {!data.replay && (
+              <Link to="/predictions/games" className="link-arrow nextup__forecasts">
+                Game forecasts →
+              </Link>
+            )}
+          </div>
         </div>
         <LatestUpdates news={news} trouble={trouble} />
       </Reveal>

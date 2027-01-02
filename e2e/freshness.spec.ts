@@ -38,6 +38,9 @@ for (const timezoneId of ['Australia/Sydney', 'America/New_York']) {
       const title = page.locator('#nextup-title');
       await expect(title).toContainText(/first tip-off/i);
       await expect(title).toContainText(/Mar 13, 2027.*ET/i);
+      const list = (await page.locator('.nextup__games').boundingBox())!;
+      const forecasts = (await page.locator('.nextup__forecasts').boundingBox())!;
+      expect(forecasts.y).toBeGreaterThanOrEqual(list.y + list.height);
       await page.context().setOffline(true);
       await page.clock.fastForward(3 * 3600_000);
       await expect(title).toContainText(/status unconfirmed/i);

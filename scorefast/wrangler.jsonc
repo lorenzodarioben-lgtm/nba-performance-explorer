@@ -18,6 +18,13 @@
       "id": "2837368de9484b91be6be07da9988030",
     },
   ],
+  "services": [
+    {
+      "binding": "ORIGIN",
+      "service": "nba-explorer-6c",
+      "entrypoint": "Origin",
+    },
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

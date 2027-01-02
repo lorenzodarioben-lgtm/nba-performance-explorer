@@ -3338,6 +3338,11 @@ async function read(req, env, ctx) {
   // These endpoints otherwise drop back to build-time files once their
   // short freshness window ends. Retain the last good bytes independently.
   const changing = currentSchemas.has(path);
+  // Scores, the schedule, injuries and news: an old saved copy of these is wrong, not just old.
+  const timely =
+    changing ||
+    path === 'league/calendar' ||
+    /^(?:league\/games|current)(?:\/|$)/.test(path);
   const shots = /^shots(?:\/.+)?$/.test(path);
   if (
     !(pred || seasons || board || live || other || archive || current || shots) ||
@@ -3545,7 +3550,7 @@ async function read(req, env, ctx) {
     const lockKey = new Request(
       url.origin + '/_swr-lock/' + encodeURIComponent(path + url.search),
     );
-    if (!env.ORIGIN_KEY) return backup;
+    if (!env.ORIGIN_KEY && !env.ORIGIN) return backup;
     const locked = !board && (await cache.match(lockKey).catch(() => null));
     if (!locked) {
       if (!board) {
@@ -3555,7 +3560,7 @@ async function read(req, env, ctx) {
               lockKey,
               new Response('1', {
                 headers: {
-                  'cache-control': changing
+                  'cache-control': timely
                     ? 'public, max-age=15'
                     : 'public, max-age=120',
                 },
@@ -3566,14 +3571,15 @@ async function read(req, env, ctx) {
       }
       work ??= refresh();
       ctx.waitUntil(work);
-      // Give a quick live origin a chance on the first read. A slow origin
-      // continues in the background, without blocking the visitor indefinitely.
-      if (changing) {
+      // Give a quick live origin a chance on the first read, and longer when the saved
+      // copy is over ten minutes old. A slow origin continues in the background.
+      if (timely) {
+        const old = now - Date.parse(backup.headers.get('x-nba-asof')) > 600000;
         let timer;
         const result = await Promise.race([
           work,
           new Promise((resolve) => {
-            timer = setTimeout(() => resolve(null), 250);
+            timer = setTimeout(() => resolve(null), old ? 2500 : 250);
           }),
         ]);
         clearTimeout(timer);

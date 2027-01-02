@@ -82,6 +82,42 @@ const recovered = await read('league/snapshot');
 assert.equal((await recovered.json()).asOf, '2026-12-31');
 assert.equal(recovered.headers.has('x-nba-saved'), false);
 await finish();
+
+// Without its own key the site asks the Worker that holds one, and never the origin directly.
+local.clear();
+globalThis.fetch = async () =>
+  assert.fail('the public Worker must not call the origin');
+let asked = 0;
+const bound = {
+  ...env,
+  ORIGIN_KEY: undefined,
+  ORIGIN: {
+    async fetch(req) {
+      asked++;
+      assert.equal(new URL(req.url).pathname, '/api/current/version');
+      return Response.json({ games: 'bound', rosters: 'roster', photos: 'version' });
+    },
+  },
+};
+const viaBinding = await read('current/version', bound);
+assert.equal((await viaBinding.json()).games, 'bound');
+assert.equal(viaBinding.headers.has('x-nba-saved'), false);
+assert.equal(asked, 1);
+await finish();
+
+// An origin slower than the wait still leaves the visitor with the saved copy and its label.
+local.clear();
+let release;
+const slow = {
+  ...bound,
+  ORIGIN: { fetch: () => new Promise((resolve) => (release = resolve)) },
+};
+const waited = await read('current/version', slow);
+assert.equal(waited.headers.get('x-nba-saved'), '1');
+assert.equal((await waited.json()).games, 'edge.3');
+release(Response.json({ games: 'late', rosters: 'roster', photos: 'version' }));
+await finish();
+assert.equal((await (await read('current/version', slow)).json()).games, 'late');
 console.log(
-  'Edge recovery, saved timestamp, cache lifetime, refresh lock and missing origin checks passed',
+  'Edge recovery, saved timestamp, cache lifetime, refresh lock, missing origin and private binding checks passed',
 );

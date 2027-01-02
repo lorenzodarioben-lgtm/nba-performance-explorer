@@ -105,7 +105,14 @@ function savedDay(rows: ArchiveMonth | undefined, date: string, archivedLast: st
     }
     return;
   }
-  if (result.data.games.every((g) => g.date === date)) {
+  // Once a tip-off has passed, a saved "scheduled" row is wrong. Wait for the live answer.
+  if (
+    result.data.games.every(
+      (g) =>
+        g.date === date &&
+        Date.parse(g.startTimeUtc ?? `${date}T23:59:00-05:00`) > Date.now(),
+    )
+  ) {
     return result.data;
   }
 }

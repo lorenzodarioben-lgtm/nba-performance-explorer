@@ -141,6 +141,16 @@ const overview = (count: number, state: 'current' | 'stale' = 'current') => {
 };
 
 describe('the next slate on the home page', () => {
+  it('keeps the forecast link in the same cell as the games, never over them', async () => {
+    show(<NextUp />, overview(0));
+    const link = await screen.findByRole('link', { name: /Game forecasts/ });
+    const games = document.querySelector('.nextup__games')!;
+    expect(link.previousElementSibling).toBe(games);
+    // The column shares two grid rows; a third child would be drawn on top of the second.
+    for (const column of document.querySelectorAll('.nextup__col'))
+      expect(column.children).toHaveLength(2);
+  });
+
   it('opens every update from its label and hands focus back on Escape', async () => {
     show(<NextUp />, overview(7));
     const label = await screen.findByRole('button', { name: 'Latest updates' });
