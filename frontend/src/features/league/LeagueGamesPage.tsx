@@ -110,7 +110,8 @@ function savedDay(rows: ArchiveMonth | undefined, date: string, archivedLast: st
     result.data.games.every(
       (g) =>
         g.date === date &&
-        Date.parse(g.startTimeUtc ?? `${date}T23:59:00-05:00`) > Date.now(),
+        (g.status !== 'scheduled' ||
+          Date.parse(g.startTimeUtc ?? `${date}T23:59:00-05:00`) > Date.now()),
     )
   ) {
     return result.data;

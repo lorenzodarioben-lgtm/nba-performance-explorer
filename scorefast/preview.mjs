@@ -3,6 +3,10 @@ import {
   CurrentPhotosResponseSchema,
   CurrentOverviewResponseSchema,
   LeagueSnapshotResponseSchema,
+  LeagueGamesResponseSchema,
+  LeagueCalendarResponseSchema,
+  LeagueGameDetailResponseSchema,
+  LeagueStandingsResponseSchema,
 } from '@nba-performance-explorer/contracts';
 import bounds from './archive-bounds.json' with { type: 'json' };
 import upstream from './edge.mjs';
@@ -67,6 +71,79 @@ const currentSchemas = new Map([
   ['current/overview', CurrentOverviewResponseSchema],
   ['league/snapshot', LeagueSnapshotResponseSchema],
 ]);
+
+// What the second score server may answer. It has no injury, roster or forecast data.
+const scoreSchema = (path) =>
+  path === 'league/games'
+    ? LeagueGamesResponseSchema
+    : path === 'league/calendar'
+      ? LeagueCalendarResponseSchema
+      : path === 'league/standings/current'
+        ? LeagueStandingsResponseSchema
+        : /^league\/games\/(?:nba%3A|nba:)?\d{10}$/.test(path)
+          ? LeagueGameDetailResponseSchema
+          : null;
+
+// The home page and league summary have no second server, so their last good answer is shared
+// between regions. Written at most every half hour: storage writes are limited per day.
+const shared = new Set(['current/overview', 'league/snapshot']);
+const SHARE_EVERY = 1800000;
+async function lastShared(env, path) {
+  if (!env.PUBLIC || !shared.has(path)) return null;
+  const r = await env.PUBLIC.getWithMetadata('last/' + path, {
+    type: 'arrayBuffer',
+    cacheTtl: 300,
+  }).catch(() => null);
+  return r?.value && r.metadata?.at ? { bytes: r.value, at: r.metadata.at } : null;
+}
+async function share(env, path, bytes, at) {
+  if (!env.PUBLIC || !shared.has(path)) return;
+  const held = await lastShared(env, path);
+  if (held && at - held.at < SHARE_EVERY) return;
+  await env.PUBLIC.put('last/' + path, bytes, { metadata: { at } });
+}
+
+/**
+ * Ask the main data server, and for scores a second one as soon as the first fails or is slow.
+ * The second answer counts only when it has the right shape and was read from NBA.com recently.
+ */
+async function askOrigin(req, env, path) {
+  const main = upstream.fetch(req, env);
+  const schema = env.SCORES_BACKUP && scoreSchema(path);
+  if (!schema) return main;
+  let settled = false;
+  const first = main.then((r) => {
+    if (r.status >= 500 || [401, 403, 429].includes(r.status)) throw r;
+    settled = true;
+    return r;
+  });
+  const second = (async () => {
+    let timer;
+    await Promise.race([
+      first.catch(() => {}),
+      new Promise((resolve) => (timer = setTimeout(resolve, 700))),
+    ]);
+    clearTimeout(timer);
+    if (settled) throw Error('not needed');
+    const url = new URL(req.url);
+    const r = await fetch(new URL(url.pathname + url.search, env.SCORES_BACKUP), {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (r.status !== 200) throw Error('second score server: ' + r.status);
+    const body = await r.text();
+    const data = JSON.parse(body);
+    const read = Date.parse(data.provenance?.retrievedAt);
+    if (!schema.safeParse(data).success || !(Date.now() - read < 900000))
+      throw Error('second score server: not usable');
+    return new Response(body, { headers: privateHeaders });
+  })();
+  try {
+    return await Promise.any([first, second]);
+  } catch {
+    return main;
+  }
+}
 
 const stamp = (at, saved = false, immutable = false) => ({
   ...(immutable ? immutableApiHeaders : privateHeaders),
@@ -3462,6 +3539,11 @@ async function read(req, env, ctx) {
   }
 
   // If no fresh cache hit yet, use precomputed edge snapshot as instant SWR backup.
+  if (!backup && edgeSnap && !url.search) {
+    const held = await lastShared(env, path);
+    if (held && held.at > edgeSnap.at)
+      backup = new Response(held.bytes, { headers: stamp(held.at, true) });
+  }
   if (!backup && edgeSnap) {
     backup = new Response(edgeSnap.bytes, { headers: stamp(edgeSnap.at, true) });
   }
@@ -3472,7 +3554,7 @@ async function read(req, env, ctx) {
       : null;
 
   const refreshOrigin = async () => {
-    const response = await upstream.fetch(req, env);
+    const response = await askOrigin(req, env, path);
     if (
       changing &&
       response.status === 200 &&
@@ -3508,6 +3590,7 @@ async function read(req, env, ctx) {
       return { status: 502 };
     const at = Date.now();
     const h = stamp(at);
+    if (!url.search) ctx.waitUntil(share(env, path, bytes, at).catch(() => {}));
     if (bytes.byteLength < 3000000) {
       const stored = new Response(bytes, {
         headers: {

@@ -11,6 +11,7 @@
   },
   "vars": {
     "API": "https://web--nba-api--jffwrq9mbmsm.code.run",
+    "SCORES_BACKUP": "https://nba-performance-explorer.onrender.com",
   },
   "kv_namespaces": [
     {
