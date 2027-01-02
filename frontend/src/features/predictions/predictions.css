@@ -16,6 +16,9 @@
   text-transform: uppercase;
   letter-spacing: -0.025em;
 }
+.pr > h1:first-child {
+  margin: 40px 0 16px;
+}
 .pr h1 {
   font-size: clamp(46px, 5.5vw, 78px);
 }

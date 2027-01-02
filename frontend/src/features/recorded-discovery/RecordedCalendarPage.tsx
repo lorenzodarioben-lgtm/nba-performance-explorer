@@ -16,6 +16,7 @@ import {
 } from '../research/ResearchShell';
 import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
+import { dayLabel } from '../../ui/statLabel';
 export function RecordedCalendarPage() {
   const [today] = useState(() => {
     const d = new Date();
@@ -107,7 +108,7 @@ export function RecordedCalendarPage() {
             {data.games.length} recorded matches for {data.day}; {data.reconciledGames}{' '}
             source-agreed games in total; {data.quarantinedGameIds.length}{' '}
             conflicting/unpaired IDs globally quarantined. Snapshot{' '}
-            {data.snapshotCreatedAt}.
+            {dayLabel(data.snapshotCreatedAt)}.
           </p>
           <label>
             Shareable calendar URL

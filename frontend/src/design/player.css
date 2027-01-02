@@ -508,12 +508,13 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   margin: 12px 0 0;
-  background: var(--line);
-  border: 1px solid var(--line);
+  padding: 1px;
 }
+/* Each cell draws its own hairline, so a short last row leaves no empty grey boxes. */
 .statgrid__cell {
   padding: 14px 16px;
   background: var(--night);
+  box-shadow: 0 0 0 1px var(--line);
 }
 .statgrid dd {
   margin: 8px 0 0;

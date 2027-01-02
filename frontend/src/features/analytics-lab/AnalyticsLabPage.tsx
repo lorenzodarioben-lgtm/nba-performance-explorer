@@ -20,6 +20,7 @@ import {
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import styles from '../research/research.module.css';
 import { ANALYTICS_METRICS } from './metrics';
+import { statLabel } from '../../ui/statLabel';
 
 const metrics = ANALYTICS_METRICS;
 
@@ -39,9 +40,9 @@ function Scatter({
   return (
     <div className="panel frchart" data-chart="cohort-scatter">
       <ScatterPlot
-        label={`${data.analysis.y} against ${data.analysis.x} for the selected player-seasons`}
-        xLabel={`X: ${data.analysis.x}`}
-        yLabel={`Y: ${data.analysis.y}`}
+        label={`${statLabel(data.analysis.y)} against ${statLabel(data.analysis.x)} for the selected player-seasons`}
+        xLabel={`X: ${statLabel(data.analysis.x)}`}
+        yLabel={`Y: ${statLabel(data.analysis.y)}`}
         formatX={precise}
         formatY={precise}
         selected={selected}
@@ -95,12 +96,14 @@ export function AnalyticsLabPage() {
         league-wide population, official rankings or era adjustment. Percentage inputs
         are ratios (0.5 means 50%).
       </p>
-      <Link to={`/lab/compare${base.size ? `?${base}` : ''}`}>
-        Choose or edit player-season cohort
-      </Link>
-      <Link to={`/discover${base.size ? `?${base}` : ''}`}>
-        Discover similar selected seasons
-      </Link>
+      <div className={styles.actions}>
+        <Link to={`/lab/compare${base.size ? `?${base}` : ''}`}>
+          Choose or edit player-season cohort
+        </Link>
+        <Link to={`/discover${base.size ? `?${base}` : ''}`}>
+          Discover similar selected seasons
+        </Link>
+      </div>
       {!valid && (
         <p role="status">
           Choose 2–4 distinct players and a season for each in the comparison lab, then

@@ -9,6 +9,7 @@ import { pageForPath, sectionForPath } from '../../shell/sections';
 import { useReportProvenance } from '../../ui/DataMode';
 import { LoadingLine, Notice } from '../../ui/DataState';
 import { Tape, tapeForProvenance } from '../../ui/Tape';
+import { usePageTitle } from '../../routing/usePageTitle';
 
 /**
  * The Film Room page frame shared by every research route: breadcrumbs, the page title (the
@@ -30,6 +31,7 @@ export function ResearchShell({
   className?: string;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  usePageTitle(title);
   const location = useLocation();
   const section = sectionForPath(location.pathname);
   const page = pageForPath(location.pathname);

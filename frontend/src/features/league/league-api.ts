@@ -41,6 +41,10 @@ export async function fetchLeague<T>(
   return parse((await response.json()) as unknown);
 }
 
+/** For a slow source: try twice more when it gave no answer, but never argue with a refusal. */
+export const retryUnanswered = (failures: number, error: unknown) =>
+  failures < 2 && error instanceof LeagueApiError && error.status >= 500;
+
 export function useLeagueSeasons() {
   return useQuery({
     queryKey: ['league', 'seasons'],

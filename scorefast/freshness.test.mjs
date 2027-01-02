@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import worker from './preview.mjs';
+
+const samplePlays = JSON.parse(
+  readFileSync(new URL('play-by-play-sample.json', import.meta.url), 'utf8'),
+);
 
 const origin = 'https://unit.example';
 const local = new Map(),
@@ -169,6 +174,37 @@ spare = day('old', 3600000);
 assert.equal(await board(down), 503);
 spare = { games: 'not a scoreboard' };
 assert.equal(await board(down), 503);
+
+// A finished game's plays come from the second server too, even when the first says 404, and
+// are then kept: the same request a day later asks nobody.
+const team = (id) => ({ id: 'nba:' + id, abbreviation: 'AAA', name: 'Team ' + id });
+const plays = (complete) => ({
+  ...JSON.parse(JSON.stringify(samplePlays)),
+  complete,
+  home: team(1),
+  away: team(2),
+  provenance: {
+    ...samplePlays.provenance,
+    retrievedAt: new Date(Date.now() - 3600000).toISOString(),
+  },
+});
+const pbp = 'league/games/nba%3A0022609999/play-by-play';
+const unreachable = async () =>
+  Response.json({ error: { code: 'X', message: 'x', status: 404 } }, { status: 404 });
+local.clear();
+spare = plays(false);
+assert.equal((await read(pbp, scores(unreachable))).status, 404);
+await finish();
+spare = plays(true);
+assert.equal((await read(pbp, scores(unreachable))).status, 200);
+await finish();
+const kept = local.get(origin + '/api/' + pbp);
+assert.equal(kept.headers.get('x-final-game'), '1');
+kept.headers.set('x-nba-asof', new Date(Date.now() - 86400000).toISOString());
+hosts.length = 0;
+assert.equal((await read(pbp, scores(unreachable))).status, 200);
+assert.deepEqual(hosts, []);
+
 hosts.length = 0;
 local.clear();
 await read('current/overview', scores(down));
@@ -218,6 +254,105 @@ assert.equal(puts, 1);
 const elsewhere = await region(down);
 assert.equal(elsewhere.saved, '1');
 assert.equal(elsewhere.body.date, '2027-01-02');
+
+// An address with nothing behind it is answered at once, without asking anyone.
+local.clear();
+const silent = async () => assert.fail('an unknown address must not reach the server');
+for (const [path, code] of [
+  ['teams/nba%3A1610699999', 'TEAM_NOT_FOUND'],
+  ['players/99999999999', 'PLAYER_NOT_FOUND'],
+  ['league/games/nba%3A0022699999', 'LEAGUE_GAME_UNKNOWN'],
+]) {
+  const r = await read(path, {
+    ...env,
+    ORIGIN_KEY: undefined,
+    ...scores(silent),
+  });
+  assert.equal(r.status, 404, path);
+  assert.equal((await r.json()).error.code, code);
+}
+
+// Files saved with the site stand in for the folder the real one is published with.
+const files = (saved) => ({
+  async fetch(request) {
+    const body = saved[new URL(request.url).pathname];
+    return body ? Response.json(body) : new Response('', { status: 404 });
+  },
+});
+const never = () => new Promise(() => {});
+
+// One player's news is shown from the saved copy straight away, and the page asks again.
+local.clear();
+let began = Date.now();
+const news = await read('current/players/201939', {
+  ...env,
+  ORIGIN_KEY: undefined,
+  ...scores(never),
+  ASSETS: files({
+    '/edge-data/current/players-shards/19.json': { 201939: { playerId: '201939' } },
+  }),
+});
+assert.equal((await news.json()).playerId, '201939');
+assert.equal(news.headers.get('x-nba-refresh'), '1');
+assert.ok(Date.now() - began < 200, 'the saved copy must not wait for the server');
+tasks.length = 0;
+
+// The saved home snapshot lists the games still to come, not the ones since played.
+const hour = 3600000;
+const soon = (id, at) => ({
+  id,
+  status: 'scheduled',
+  startTimeUtc: new Date(Date.now() + at).toISOString(),
+});
+const month = new Date().toISOString().slice(0, 7);
+local.clear();
+const snap = await read('league/snapshot', {
+  ...env,
+  ORIGIN_KEY: '',
+  ASSETS: files({
+    '/edge-data/league/snapshot.json': { upcoming: [soon('gone', -5 * hour)] },
+    [`/score-days/${month}.json`]: {
+      a: { games: [soon('later', 2 * hour), soon('gone', -5 * hour)] },
+      b: { games: [soon('next', hour)] },
+    },
+  }),
+});
+assert.deepEqual(
+  (await snap.json()).upcoming.map((g) => g.id),
+  ['next', 'later'],
+);
+
+// A forecast on hold reopens its last finished revision from its stored parts.
+const rev = 'a'.repeat(20);
+const meta = { snapshot: rev, generated: '2027-01-01T00:00:00.000Z', warnings: [] };
+const store = (key, value) =>
+  kv.set(key, {
+    value: new TextEncoder().encode(JSON.stringify(value)).buffer,
+    metadata: { at: Date.now(), rev: value.snapshot },
+  });
+store('predictions/context/' + rev, {
+  ...meta,
+  cutoff: meta.generated,
+  through: '2026-12-31',
+  records: { 1: { w: 2, l: 1 }, 2: { w: 1, l: 2 } },
+  schedule: [{}, {}],
+});
+store('predictions/status', { ...meta, snapshot: 'b'.repeat(20), coherent: rev });
+local.clear();
+const held = await read('predictions/status?snapshot=' + rev, {
+  ...env,
+  ORIGIN_KEY: undefined,
+  ...scores(never),
+  PUBLIC,
+});
+const heldBody = await held.json();
+assert.equal(held.status, 200);
+assert.equal(heldBody.snapshot, rev);
+assert.equal(heldBody.available, true);
+assert.deepEqual(heldBody.warnings, ['Historical revision']);
+assert.equal(heldBody.reconciliation.accepted, 3);
+assert.equal(heldBody.reconciliation.future, 2);
+
 console.log(
   'Edge recovery, saved timestamp, cache lifetime, refresh lock, missing origin and private binding checks passed',
 );

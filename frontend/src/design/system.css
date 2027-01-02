@@ -990,10 +990,6 @@ body {
 .fr :where(a:not(.btn, .link-arrow, .tape, .chip)):hover {
   text-decoration-color: var(--red-hi);
 }
-/* Adjacent inline links in research copy never run together. */
-.fr :where(p > a + a) {
-  margin-left: 1.1em;
-}
 .fr :where(label) {
   display: flex;
   flex-direction: column;
@@ -1046,6 +1042,16 @@ body {
   opacity: 0.4;
   cursor: default;
   transform: none;
+}
+/* A tick box reads beside its own words, not above them. */
+.fr :where(label:has(> input[type='checkbox'], > input[type='radio'])) {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font: 500 15px/1.35 var(--ui);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--chalk-2);
 }
 .fr :where(ul) {
   padding-left: 0;

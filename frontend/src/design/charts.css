@@ -120,6 +120,7 @@
 }
 .chart-legend li {
   display: inline-flex;
+  padding: 0;
   align-items: center;
   gap: 8px;
 }
@@ -157,7 +158,7 @@
 }
 .rankbars__row {
   display: grid;
-  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4.5rem;
+  grid-template-columns: minmax(0, 14.5rem) minmax(0, 1fr) 4.5rem;
   gap: 12px;
   align-items: center;
   min-height: 34px;

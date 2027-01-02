@@ -15,6 +15,7 @@ import { useCurrentPlayer } from '../current/current-queries';
 import { PlayerProfileHero } from './PlayerProfileHero';
 import { PlayerSeasonStatistics } from './PlayerSeasonStatistics';
 import { isValidPlayerId, usePlayerProfileQuery } from './usePlayerProfileQuery';
+import { usePageTitle } from '../../routing/usePageTitle';
 
 // Focus the page heading once the terminal route state mounts so keyboard and screen-reader
 // users land on the profile (or its message) after client-side navigation. The empty
@@ -60,6 +61,7 @@ function ProfileStatus({
   role: 'alert' | 'status';
 }) {
   const headingRef = useHeadingFocus();
+  usePageTitle(heading);
 
   return (
     <StateShell>
@@ -83,6 +85,7 @@ function ProfileStatus({
 }
 
 function ProfileLoading() {
+  usePageTitle('Player profile');
   return (
     <StateShell>
       <p className="t-eyebrow is-red">Player profile</p>
@@ -96,6 +99,7 @@ function ProfileLoading() {
 
 function ProfileView({ profile }: { profile: PlayerProfile & { demo?: boolean } }) {
   const headingRef = useHeadingFocus();
+  usePageTitle(profile.fullName);
   const team = useCurrentPlayer(profile.id).data?.team;
   useHubIdentity({
     playerId: profile.id,

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { COURT, courtLines, projectCourt } from './court';
-import { linear, nearestIndex, niceDomain, niceTicks, segments } from './scale';
+import {
+  linear,
+  nearestIndex,
+  niceDomain,
+  niceTicks,
+  segments,
+  labelledIndices,
+} from './scale';
 
 describe('chart scales', () => {
   it('maps and inverts a linear domain', () => {
@@ -45,5 +52,26 @@ describe('court geometry', () => {
     expect([...kinds].sort()).toEqual(
       ['arc', 'backboard', 'boundary', 'dashed', 'hash', 'lane', 'rim'].sort(),
     );
+  });
+});
+
+describe('labelledIndices', () => {
+  it('always labels the last category and never lets two labels touch', () => {
+    for (const count of [2, 9, 18, 31, 82, 240])
+      for (const width of [260, 420, 760, 1250])
+        for (const label of [14, 48, 82]) {
+          const shown = labelledIndices(count, width, label);
+          const at = (i: number) => (i / (count - 1)) * width;
+          expect(shown.at(-1)).toBe(count - 1);
+          shown.slice(1).forEach((index, k) => {
+            const last = index === count - 1;
+            const start = at(index) - (last ? label : label / 2);
+            expect(start).toBeGreaterThan(at(shown[k]!) + label / 2);
+          });
+        }
+  });
+  it('handles a single category and none', () => {
+    expect(labelledIndices(1, 300, 40)).toEqual([0]);
+    expect(labelledIndices(0, 300, 40)).toEqual([]);
   });
 });

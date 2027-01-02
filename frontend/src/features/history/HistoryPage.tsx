@@ -114,8 +114,8 @@ export function HistoryPage() {
       {(!season || season === '2023-24') && (
         <p>
           Separate licensed 2023–24 Wikipedia tables:{' '}
-          <Link to="/standings/wikipedia">Standings</Link>{' '}
-          <Link to="/leaders/wikipedia">Published leaders</Link>{' '}
+          <Link to="/standings/wikipedia">Standings</Link> ·{' '}
+          <Link to="/leaders/wikipedia">Published leaders</Link> ·{' '}
           <Link to="/games/recorded">Recorded 2024 playoff games</Link>.
         </p>
       )}

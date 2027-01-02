@@ -243,6 +243,9 @@
   padding: 0;
   list-style: none;
 }
+.fr .scorecards > li {
+  padding: 0;
+}
 .scorecards > li::before {
   content: none !important;
 }
@@ -299,6 +302,10 @@
 .scorecard__team em {
   font: 800 1.75rem/1 var(--display);
   font-style: normal;
+}
+.scorecard__record {
+  font: 600 13px/1 var(--mono);
+  color: var(--chalk-2);
 }
 .scorecard__team.is-won {
   color: var(--chalk);

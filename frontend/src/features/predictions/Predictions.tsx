@@ -7,6 +7,7 @@ import {
   useBase,
   color,
   stamp,
+  local,
   number,
   pct,
   name,
@@ -21,6 +22,7 @@ import './predictions.css';
 import './scenarios.css';
 import Analysis from './Analysis';
 import { loadPage } from '../../routing/loadPage';
+import { usePageTitle } from '../../routing/usePageTitle';
 const Scenarios = loadPage(() => import('./Scenarios'), 'Opening predictions…');
 const Games = lazy(() => import('./Games'));
 const Evidence = lazy(() => import('./Evidence'));
@@ -65,6 +67,13 @@ function Share() {
     </button>
   );
 }
+const TITLES: Record<string, string> = {
+  season: 'Season outlook',
+  playoffs: 'Road to the Finals',
+  'what-if': 'What if?',
+  record: 'Track record',
+  games: 'Game forecasts',
+};
 function Race() {
   const { team, season, s, order } = useBase();
   const row = season?.teams[team],
@@ -160,6 +169,7 @@ function Race() {
 }
 export default function Predictions() {
   const { view = '' } = useParams();
+  usePageTitle(TITLES[view] ?? 'AI predictions');
   const [params, set] = useSearchParams();
   const current = useForecast<Status>('status', '');
   const [held, hold] = useState<Status>();
@@ -223,7 +233,7 @@ export default function Predictions() {
             <Link to="/games">Open scoreboard</Link>
           </section>
         ) : (
-          <Retry query={latest ? old : current} label="Forecast revision" />
+          <Retry query={latest ? old : current} label="Forecast" />
         )}
         {requested && <button onClick={reset}>Open latest forecast</button>}
       </main>
@@ -233,6 +243,17 @@ export default function Predictions() {
     Math.floor((current.dataUpdatedAt - Date.parse(s.cutoff)) / 60000),
   );
   const historic = s.snapshot !== latest.snapshot;
+  // One plain sentence. The technical reasons stay with the evidence at the foot of the page.
+  const made = local(s.cutoff);
+  const note = unavailable
+    ? `Couldn’t check for a newer forecast. Showing the one from ${made}.`
+    : fallback
+      ? `The season forecast is updating with the latest results. Showing the one from ${made}.`
+      : historic
+        ? `You’re viewing an earlier forecast, from ${made}.`
+        : !s.paths
+          ? 'The season forecast is updating with the latest results.'
+          : '';
   const tabs = ['', 'season', 'playoffs', 'what-if', 'record', 'games'];
   return (
     <Scope.Provider
@@ -249,8 +270,13 @@ export default function Predictions() {
       <main className="pr wrap" style={{ '--team': color(team) } as CSSProperties}>
         <header className="pr-meta pr-micro">
           <span>
-            {s.season} <i /> {number(s.paths)} seasons <i />{' '}
-            <span>{s.reconciliation.accepted} games played</span>
+            {s.season} <i />{' '}
+            {s.paths > 0 && (
+              <>
+                {number(s.paths)} simulated seasons <i />{' '}
+              </>
+            )}
+            <span>{number(s.reconciliation.accepted)} games played</span>
           </span>
           <span>
             <span>
@@ -265,13 +291,12 @@ export default function Predictions() {
             <Share />
           </span>
         </header>
-        {(historic || s.warnings.length > 0 || unavailable) && (
+        {note && (
           <div className="pr-note" role="status">
-            {unavailable ? 'Refresh failed. Showing saved forecast. ' : ''}
-            {historic && !fallback ? 'Viewing an earlier revision. ' : ''}
-            {fallback ? 'Season on hold. Showing last complete projection. ' : ''}
-            {s.warnings.join(' · ')} · {stamp(s.cutoff)}{' '}
-            {historic && !fallback && <button onClick={reset}>Load latest</button>}{' '}
+            {note}{' '}
+            {historic && !fallback && !unavailable && (
+              <button onClick={reset}>Load latest</button>
+            )}
             {unavailable && <button onClick={() => current.refetch()}>Retry</button>}
           </div>
         )}
@@ -291,7 +316,8 @@ export default function Predictions() {
             <Link to="/predictions">Open title race</Link>
           ) : !s.paths ? (
             <p>
-              Season projections are on hold. <Jump view="games">View games →</Jump>
+              The season forecast isn’t ready yet.{' '}
+              <Jump view="games">View games →</Jump>
             </p>
           ) : !season.data ? (
             <Retry query={season} label="Season" />
@@ -324,6 +350,7 @@ export default function Predictions() {
                   ' The latest schedule check failed. Retrying automatically.'}
               </p>
             )}
+            {s.warnings.length > 0 && <p>Forecast notes: {s.warnings.join(' · ')}.</p>}
             {s.model.startsWith('5d-') && (
               <p>
                 Regular games use the 5D team blend. Play-in and playoff paths retain

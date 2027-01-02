@@ -20,6 +20,7 @@ import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import { BarChart } from '../../charts/BarChart';
 import { ScatterPlot } from '../../charts/ScatterPlot';
 import styles from '../research/research.module.css';
+import { dayLabel, statLabel } from '../../ui/statLabel';
 function Histogram({ data, label }: { data: Distribution; label: string }) {
   const max = Math.max(1, ...data.bins.map((b) => b.count));
   return (
@@ -74,9 +75,9 @@ function Scatter({ data }: { data: RecordedAnalyticsResponse }) {
   return (
     <div className="panel frchart" data-chart="recorded-scatter">
       <ScatterPlot
-        label={`${data.y} against ${data.x} across the qualified group`}
-        xLabel={`X: ${data.x}`}
-        yLabel={`Y: ${data.y}`}
+        label={`${statLabel(data.y)} against ${statLabel(data.x)} across the qualified group`}
+        xLabel={`X: ${statLabel(data.x)}`}
+        yLabel={`Y: ${statLabel(data.y)}`}
         formatX={precise}
         formatY={precise}
         points={data.rows.map((r) => ({
@@ -129,8 +130,10 @@ export function RecordedAnalyticsPage() {
         unknown scope and unavailable trade/metric inputs; it is not a
         complete/current/official league population or an era model.
       </p>
-      <Link to="/leaders/recorded">Inspect recorded ranking coverage</Link>{' '}
-      <Link to="/lab/analytics">Selected-player analytics lab</Link>
+      <div className={styles.actions}>
+        <Link to="/leaders/recorded">Inspect recorded ranking coverage</Link>
+        <Link to="/lab/analytics">Selected-player analytics lab</Link>
+      </div>
       {!valid ? (
         <p role="alert">
           Invalid recorded analytics filters. Choose two different metrics and supported
@@ -155,7 +158,7 @@ export function RecordedAnalyticsPage() {
               >
                 {ArchiveRankingMetricSchema.options.map((m) => (
                   <option key={m} value={m} disabled={m === other}>
-                    {m}
+                    {statLabel(m)}
                   </option>
                 ))}
               </select>
@@ -200,11 +203,11 @@ export function RecordedAnalyticsPage() {
         <>
           <SourceNote provenance={data.provenance} />
           <p>
-            Snapshot assembled {data.snapshotCreatedAt}. {data.sourceRows} scoped source
-            rows; {data.unknownScopeRows} unknown-scope rows withheld. X-only eligible{' '}
-            {data.singleMetricQualifiedX}; Y-only eligible {data.singleMetricQualifiedY}
-            ; common paired cohort {data.rows.length}. All plots/ranks/percentile
-            markers use that common denominator.
+            Snapshot assembled {dayLabel(data.snapshotCreatedAt)}. {data.sourceRows}{' '}
+            scoped source rows; {data.unknownScopeRows} unknown-scope rows withheld.
+            X-only eligible {data.singleMetricQualifiedX}; Y-only eligible{' '}
+            {data.singleMetricQualifiedY}; common paired cohort {data.rows.length}. All
+            plots/ranks/percentile markers use that common denominator.
           </p>
           <label>
             Recorded target marker
@@ -258,8 +261,8 @@ export function RecordedAnalyticsPage() {
                 {data.yDistribution.standardDeviation?.toFixed(4)}. Population SD;
                 quantiles interpolate at(n−1)×p.
               </p>
-              <Histogram data={data.xDistribution} label={data.x} />
-              <Histogram data={data.yDistribution} label={data.y} />
+              <Histogram data={data.xDistribution} label={statLabel(data.x)} />
+              <Histogram data={data.yDistribution} label={statLabel(data.y)} />
               <Scatter data={data} />
               <p>
                 Descriptive Pearson correlation:{' '}

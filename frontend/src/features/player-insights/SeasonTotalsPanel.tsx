@@ -2,6 +2,7 @@ import { SeasonTotalsResponseSchema } from '@nba-performance-explorer/contracts'
 import { useQuery } from '@tanstack/react-query';
 import { fetchResearch } from '../research/api';
 import { QueryFeedback, ResearchTable, SourceNote } from '../research/ResearchShell';
+import { statLabel, statValue } from '../../ui/statLabel';
 
 export function SeasonTotalsPanel({
   playerId,
@@ -45,8 +46,10 @@ export function SeasonTotalsPanel({
                       .filter(([key]) => !['playerId', 'season', 'team'].includes(key))
                       .map(([key, n]) => (
                         <tr key={key}>
-                          <th scope="row">{key}</th>
-                          <td>{n === null ? 'Unavailable' : String(n)}</td>
+                          <th scope="row">{statLabel(key)}</th>
+                          <td>
+                            {typeof n === 'number' ? statValue(n) : 'Unavailable'}
+                          </td>
                         </tr>
                       ))}
                   </tbody>

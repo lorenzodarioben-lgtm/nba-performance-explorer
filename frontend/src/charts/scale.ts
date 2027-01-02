@@ -46,6 +46,34 @@ export function niceDomain(min: number, max: number, count = 5): [number, number
   return [Math.floor(min / step) * step, Math.ceil(max / step) * step];
 }
 
+/** Width of an axis label: the axis font is monospaced, so the character count decides it. */
+export const axisLabelWidth = (labels: readonly string[]) =>
+  Math.max(0, ...labels.map((label) => label.length)) * 6.8;
+
+/**
+ * Which of `count` evenly spaced categories carry a label: regular steps and always the last,
+ * with enough room between them that two labels never touch.
+ */
+export function labelledIndices(count: number, plotWidth: number, labelWidth: number) {
+  if (count <= 1) return count ? [0] : [];
+  const step = plotWidth / (count - 1);
+  const room = Math.max(62, labelWidth + 14);
+  const every = Math.max(1, Math.ceil(room / step));
+  const shown: number[] = [];
+  for (let i = 0; i < count; i += every) shown.push(i);
+  // The last label ends at the chart's edge instead of centring, so it reaches further back.
+  while (
+    shown.length > 1 &&
+    shown.at(-1) !== count - 1 &&
+    (count - 1 - shown.at(-1)!) * step < room + labelWidth / 2
+  )
+    shown.pop();
+  if (shown.at(-1) !== count - 1) shown.push(count - 1);
+  else if (shown.length > 2 && every * step < room + labelWidth / 2)
+    shown.splice(-2, 1);
+  return shown;
+}
+
 /** Index of the item whose x is nearest to `x` (items sorted by x). */
 export function nearestIndex(xs: readonly number[], x: number): number {
   let best = 0;

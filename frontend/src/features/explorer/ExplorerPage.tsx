@@ -168,7 +168,7 @@ const LEGEND: readonly { variant: TapeVariant; tape: TapeSpec }[] = [
 ];
 
 const NOT_ON_TAPE = [
-  'Injury reports or medical reasons for absence (only schedule-based games missed)',
+  'Injury reports from past seasons (today’s reports are shown on team and game pages)',
   'Play-by-play events or lineup splits before 1996–97',
   'Shot locations before 1996–97',
   'Player-tracking, defender-distance or shot-clock feeds',
@@ -201,9 +201,9 @@ const CAPABILITY: Readonly<Record<string, { name: string; to?: string }>> = {
 };
 
 const LANES = [
-  { status: 'available', title: 'Available' },
-  { status: 'conditional', title: 'Conditional' },
-  { status: 'blocked', title: 'Blocked' },
+  { status: 'available', title: 'Always on' },
+  { status: 'conditional', title: 'Depends on the source' },
+  { status: 'blocked', title: 'Not offered' },
 ] as const;
 
 const REPORT_TIME = new Intl.DateTimeFormat('en-US', {
@@ -265,12 +265,11 @@ function CapabilityReport({ report }: { report: CapabilityResponse }) {
         <strong>
           {report.playerSource === 'fixture'
             ? 'DEMO MODE: player results are deterministic fixtures.'
-            : `Configured player source: ${report.playerSource}`}
+            : `Player data comes from ${report.playerSource === 'nba-stats' ? 'NBA.com' : report.playerSource}`}
         </strong>
       </div>
       <p className="t-meta covmode__note">
-        Configuration report only; source freshness and deployment-host reachability are
-        unverified. Report generated {REPORT_TIME.format(checked)} UTC.
+        What the data service says it can do. Checked {REPORT_TIME.format(checked)} UTC.
       </p>
       <div className="caplanes">
         {LANES.map((lane) => {

@@ -27,6 +27,7 @@ import { LandingMarquee } from './LandingMarquee';
 import { LiquidVersus } from './LiquidVersus';
 import { NewRooms } from './NewRooms';
 import { useHealthQuery } from './useHealthQuery';
+import { usePageTitle } from '../../routing/usePageTitle';
 
 // The home photography comes from the one player-image registry, keyed by NBA person id.
 const WEMBANYAMA = '1641705';
@@ -348,6 +349,7 @@ function ClosingSection() {
 }
 
 export function FoundationPage() {
+  usePageTitle();
   // Move focus to the page heading on entry, matching the profile and comparison routes, so
   // keyboard and screen-reader users land on the <h1> after client-side navigation to the
   // landing. Runs on mount only, so it never steals focus during a search.

@@ -3,9 +3,11 @@ import { Link, useLocation } from 'react-router';
 
 import { KineticHeadline, Reveal } from '../motion/choreography';
 import { Icon } from '../ui/Icon';
+import { usePageTitle } from '../routing/usePageTitle';
 
 /** The "off the court" page for an address the platform does not have. */
 export function NotFoundPage() {
+  usePageTitle('Page not found');
   const { pathname } = useLocation();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {

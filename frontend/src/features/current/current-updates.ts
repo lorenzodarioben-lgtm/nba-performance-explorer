@@ -36,6 +36,11 @@ let held: CurrentVersionResponse | null = null;
 // Only acknowledge a photo revision once its request succeeds.
 let loadedPhotos: string | undefined;
 
+// One check at a time, whichever mount started it. Coming back online or into view during a
+// check is remembered, so the answer is never older than that moment.
+let asking = false;
+let again = false;
+
 async function check(client: QueryClient) {
   const signal = AbortSignal.timeout(10_000);
   const next = await fetchLeague(
@@ -75,7 +80,6 @@ export function useCurrentUpdates(intervalMs = 25_000) {
   const client = useQueryClient();
   useEffect(() => {
     if (import.meta.env.MODE === 'test') return;
-    let asking = false;
     const ask = async () => {
       if (asking || document.visibilityState === 'hidden') return;
       asking = true;
@@ -86,16 +90,23 @@ export function useCurrentUpdates(intervalMs = 25_000) {
       } finally {
         asking = false;
       }
+      if (again) {
+        again = false;
+        void ask();
+      }
     };
     void ask();
     const timer = window.setInterval(() => void ask(), intervalMs);
-    const onVisible = () => void ask();
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('online', onVisible);
+    const onWake = () => {
+      again = asking;
+      void ask();
+    };
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('online', onWake);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('online', onVisible);
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('online', onWake);
     };
   }, [client, intervalMs]);
 }

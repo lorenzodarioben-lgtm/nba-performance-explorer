@@ -19,12 +19,15 @@ import { CareerArc } from './CareerVisuals';
 import { Slate } from '../../ui/Slate';
 import { FlipValue } from '../../motion/choreography';
 import type { TapeSpec } from '../../ui/Tape';
+import { statLabel, statValue } from '../../ui/statLabel';
 
 const QUERIED: TapeSpec = { code: 'NBA.com', source: 'Queried', variant: 'queried' };
 const DERIVED: TapeSpec = { code: 'Calculated', variant: 'derived' };
 
 const format = (n: number | null, ratio = false) =>
-  n === null ? 'Unavailable' : ratio ? `${(n * 100).toFixed(2)}%` : n.toFixed(2);
+  n === null ? '—' : ratio ? `${(n * 100).toFixed(1)}%` : n.toFixed(1);
+/** A counting total: whole numbers stay whole. */
+const count = (n: number | null) => (n === null ? '—' : statValue(n));
 export function CareerResearchPage() {
   const { playerId = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -39,6 +42,8 @@ export function CareerResearchPage() {
   const query = useCareerResearch(playerId, metric, minGames, valid, scope);
   const data = valid ? query.data : undefined;
   useHubIdentity(data ? { playerId, name: data.player.fullName } : null);
+  // A source without birth dates has no ages to show, so the column stays out.
+  const aged = data?.seasons.some((s) => s.ageOnOctober1 !== null) ?? false;
   return (
     <ResearchShell
       title={data ? `${data.player.fullName} · reported career` : 'Reported career'}
@@ -60,7 +65,7 @@ export function CareerResearchPage() {
           />
           <SourceNote provenance={data.provenance} />
           <p>
-            Sourced birth date: {data.birthDate ?? 'Unavailable'}
+            Birth date: {data.birthDate ?? 'not recorded'}
             {data.birthDateRetrievedAt
               ? ` (fetched ${new Date(data.birthDateRetrievedAt).toLocaleString()})`
               : ''}
@@ -186,8 +191,8 @@ export function CareerResearchPage() {
                       .filter(([key]) => key !== 'metrics')
                       .map(([key, value]) => (
                         <tr key={key}>
-                          <th scope="row">{key}</th>
-                          <td>{format(value as number | null)}</td>
+                          <th scope="row">{statLabel(key)}</th>
+                          <td>{count(value as number | null)}</td>
                         </tr>
                       ))}
                   </tbody>
@@ -232,11 +237,11 @@ export function CareerResearchPage() {
               <tbody>
                 {data.milestones.map((m) => (
                   <tr key={`${m.metric}:${m.threshold}`}>
-                    <th scope="row">{m.metric}</th>
-                    <td>{m.threshold}</td>
-                    <td>{format(m.reportedTotal)}</td>
+                    <th scope="row">{statLabel(m.metric)}</th>
+                    <td>{m.threshold.toLocaleString('en-US')}</td>
+                    <td>{count(m.reportedTotal)}</td>
                     <td>{m.reached === null ? 'Unknown' : m.reached ? 'Yes' : 'No'}</td>
-                    <td>{m.reachedByReportedSeason ?? 'Unavailable / not reached'}</td>
+                    <td>{m.reachedByReportedSeason ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -254,8 +259,8 @@ export function CareerResearchPage() {
                   {[
                     'Season',
                     'Team',
-                    'Reported team stints (source IDs / GP)',
-                    'Age on October 1',
+                    'Games for each team',
+                    ...(aged ? ['Age on October 1'] : []),
                     'GP',
                     'PTS',
                     'REB',
@@ -288,29 +293,30 @@ export function CareerResearchPage() {
                           1 &&
                         ' · preceding gap in reported seasons'}
                     </th>
-                    <td>{s.totals.team?.abbreviation ?? 'Aggregate / not supplied'}</td>
+                    <td>
+                      {s.totals.team?.abbreviation ??
+                        (s.teams.length > 1 ? 'Total' : s.teams[0]?.abbreviation) ??
+                        '—'}
+                    </td>
                     <td>
                       {s.teams.length
                         ? s.teams
-                            .map(
-                              (t) =>
-                                `${t.abbreviation} (${t.teamId}, ${t.gamesPlayed} GP)`,
-                            )
+                            .map((t) => `${t.abbreviation} (${t.gamesPlayed} GP)`)
                             .join('; ')
-                        : 'Not supplied'}
+                        : '—'}
                     </td>
-                    <td>{s.ageOnOctober1 ?? 'Unavailable'}</td>
+                    {aged ? <td>{s.ageOnOctober1 ?? '—'}</td> : null}
                     <td>{s.totals.gamesPlayed}</td>
-                    {[
-                      s.totals.points,
-                      s.totals.rebounds,
-                      s.totals.assists,
-                      s.pointsPerGame,
-                      s.reboundsPerGame,
-                      s.assistsPerGame,
-                    ].map((v, index) => (
-                      <td key={index}>{format(v)}</td>
-                    ))}
+                    {[s.totals.points, s.totals.rebounds, s.totals.assists].map(
+                      (v, index) => (
+                        <td key={index}>{count(v)}</td>
+                      ),
+                    )}
+                    {[s.pointsPerGame, s.reboundsPerGame, s.assistsPerGame].map(
+                      (v, index) => (
+                        <td key={index}>{format(v)}</td>
+                      ),
+                    )}
                     <td>{format(s.metrics.trueShooting, true)}</td>
                     <td>{format(s.metrics.effectiveFieldGoal, true)}</td>
                     <td>{format(s.metrics.pointsPer36)}</td>

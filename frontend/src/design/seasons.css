@@ -100,9 +100,20 @@ p.pending-note {
 }
 .team-leaders {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  /* Six categories: three across, then two, then one, so no card is left on its own. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 12px 0;
+}
+@media (max-width: 860px) {
+  .team-leaders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .team-leaders {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .fr .team-leaders__card {
   padding: 14px 16px;
@@ -307,6 +318,9 @@ p.pending-note {
   padding-left: 0;
   list-style: none;
 }
+.fr .game-highs > li {
+  padding: 0;
+}
 .fr .game-highs > li::before {
   content: none !important;
 }
@@ -390,6 +404,7 @@ p.pending-note {
 }
 .fr .dna > li {
   display: grid;
+  padding: 0;
   grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
   gap: 4px 14px;
   align-items: center;

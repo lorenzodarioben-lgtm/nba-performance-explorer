@@ -38,8 +38,12 @@ export function Progression() {
   );
 }
 function Swing({ data }: { data: Team['swing'] }) {
-  const { s, info, team } = useBase();
-  const id = data?.game ?? info?.schedule.find((g) => byTeam(g, team))?.id;
+  const { s, info, team, now } = useBase();
+  // An older forecast's schedule can include games that have since been played.
+  const upcoming = info?.schedule.find(
+    (g) => byTeam(g, team) && !(Date.parse(g.tip ?? '') < now),
+  );
+  const id = data?.game ?? upcoming?.id;
   const query = useForecast<{ game: Game }>('games/' + id, s.snapshot, !!id);
   const game = query.data?.game;
   return (

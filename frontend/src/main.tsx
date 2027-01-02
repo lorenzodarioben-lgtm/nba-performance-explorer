@@ -33,6 +33,7 @@ if (import.meta.env.MODE === 'preview6c') {
   window.addEventListener('nba:refresh', (event) => {
     const url = new URL((event as CustomEvent<string>).detail, location.origin);
     const keyMap: Record<string, readonly unknown[]> = {
+      '/api/shots': ['research', 'shot-events', url.searchParams.toString()],
       '/api/league/games': ['league', 'games', url.searchParams.toString()],
       '/api/league/snapshot': ['league', 'snapshot'],
       '/api/league/calendar': ['league', 'calendar', url.searchParams.get('month')],
@@ -65,6 +66,21 @@ if (import.meta.env.MODE === 'preview6c') {
       '/api/league/standings': ['league', 'standings', url.searchParams.get('season')],
       '/api/league/standings/current': ['league', 'standings', 'current'],
     };
+    const one =
+      /^\/api\/(league|current)\/(games|players|teams)\/([^/]+)(\/play-by-play)?$/.exec(
+        url.pathname,
+      );
+    if (one && !(one[1] === 'league' && one[2] === 'teams')) {
+      const [, area, kind, id, plays] = one;
+      void queryClient.refetchQueries(
+        {
+          queryKey: [area, plays ? 'pbp' : kind!.slice(0, -1), decodeURIComponent(id!)],
+          type: 'active',
+        },
+        { cancelRefetch: false },
+      );
+      return;
+    }
     const teamMatch = /^\/api\/league\/teams\/(.+)$/.exec(url.pathname);
     const key = teamMatch
       ? [

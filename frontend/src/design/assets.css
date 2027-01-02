@@ -140,10 +140,18 @@
 .teamhead__logo {
   filter: drop-shadow(0 10px 30px rgb(0 0 0 / 0.55));
 }
+/* On phones the mark sits beside the breadcrumb, above the name instead of under it. */
 @media (max-width: 640px) {
+  .teamhead .teamghost {
+    display: none;
+  }
   .teamhead__logo {
-    width: 84px;
-    height: 84px;
+    width: 52px;
+    height: 52px;
+  }
+  .frpage__head:has(.teamhead) .frpage__crumbs {
+    padding-right: 68px;
+    margin-bottom: 22px;
   }
 }
 

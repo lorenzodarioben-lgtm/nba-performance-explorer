@@ -76,12 +76,15 @@ export function LeagueTeamRankingsPage() {
     setParams(copy);
   };
   const data = valid ? query.data : undefined;
+  // Format by what the answer measures, which can briefly lag behind the menu.
+  const shown = data?.query.metric ?? q.metric;
+  const signed = shown === 'pointDifferential' || shown === 'netRating';
   const fmt = (v: number) =>
-    PERCENT.has(q.metric)
-      ? q.metric === 'winPercentage'
+    PERCENT.has(shown)
+      ? shown === 'winPercentage'
         ? v.toFixed(3).replace(/^0/, '')
         : `${(v * 100).toFixed(1)}%`
-      : `${q.metric === 'pointDifferential' || q.metric === 'netRating' ? (v > 0 ? '+' : '') : ''}${v.toFixed(1)}`;
+      : `${signed && v > 0 ? '+' : ''}${v.toFixed(1)}`;
   const path = `/leaders/teams${params.size ? `?${params}` : ''}`;
   return (
     <ResearchShell

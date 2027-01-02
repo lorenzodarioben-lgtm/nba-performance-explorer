@@ -156,7 +156,10 @@ function SeasonPanel({
           value={
             s.playoffs
               ? `${wl(s.playoffs)} in ${s.playoffs.games} games`
-              : 'Did not play'
+              : s.season === data.seasons.at(-1) &&
+                  s.record.overall.wins + s.record.overall.losses < 82
+                ? 'Not started'
+                : 'Did not play'
           }
         />
       </dl>

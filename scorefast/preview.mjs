@@ -6,6 +6,7 @@ import {
   LeagueGamesResponseSchema,
   LeagueCalendarResponseSchema,
   LeagueGameDetailResponseSchema,
+  LeaguePlayByPlayResponseSchema,
   LeagueStandingsResponseSchema,
 } from '@nba-performance-explorer/contracts';
 import bounds from './archive-bounds.json' with { type: 'json' };
@@ -82,7 +83,9 @@ const scoreSchema = (path) =>
         ? LeagueStandingsResponseSchema
         : /^league\/games\/(?:nba%3A|nba:)?\d{10}$/.test(path)
           ? LeagueGameDetailResponseSchema
-          : null;
+          : /^league\/games\/(?:nba%3A|nba:)?\d{10}\/play-by-play$/.test(path)
+            ? LeaguePlayByPlayResponseSchema
+            : null;
 
 // The home page and league summary have no second server, so their last good answer is shared
 // between regions. Written at most every half hour: storage writes are limited per day.
@@ -113,7 +116,9 @@ async function askOrigin(req, env, path) {
   if (!schema) return main;
   let settled = false;
   const first = main.then((r) => {
-    if (r.status >= 500 || [401, 403, 429].includes(r.status)) throw r;
+    // A 404 for one game can mean that only this server could not reach NBA.com.
+    const gone = r.status === 404 && path.startsWith('league/games/');
+    if (r.status >= 500 || gone || [401, 403, 429].includes(r.status)) throw r;
     settled = true;
     return r;
   });
@@ -134,7 +139,9 @@ async function askOrigin(req, env, path) {
     const body = await r.text();
     const data = JSON.parse(body);
     const read = Date.parse(data.provenance?.retrievedAt);
-    if (!schema.safeParse(data).success || !(Date.now() - read < 900000))
+    const recent =
+      Date.now() - read < 900000 || (aboutOneGame(path, url) && finished(path, data));
+    if (!schema.safeParse(data).success || !recent)
       throw Error('second score server: not usable');
     return new Response(body, { headers: privateHeaders });
   })();
@@ -144,6 +151,17 @@ async function askOrigin(req, env, path) {
     return main;
   }
 }
+
+const aboutOneGame = (path, url) =>
+  path.startsWith('league/games/') ||
+  (path === 'shots' && url.searchParams.has('game'));
+/** Whether an answer about one game describes it completed: such answers are kept for a week. */
+const finished = (path, data) =>
+  path === 'shots'
+    ? data.inProgress === false && data.filteredAttempts > 0
+    : path.endsWith('/play-by-play')
+      ? data.complete === true
+      : data.game?.status === 'final';
 
 const stamp = (at, saved = false, immutable = false) => ({
   ...(immutable ? immutableApiHeaders : privateHeaders),
@@ -221,6 +239,43 @@ async function get(env, key, ctx, url) {
   }
 }
 
+/**
+ * The status of an earlier forecast, rebuilt from its stored parts. Every forecast page waits for
+ * it while the season is on hold, and the main server often takes too long to reopen a revision.
+ */
+async function earlierStatus(env, rev, ctx, url) {
+  const [stored, latest] = await Promise.all([
+    get(env, 'predictions/context/' + rev, ctx, url),
+    get(env, 'predictions/status', ctx, url),
+  ]);
+  if (!stored) return null;
+  const now = latest ? JSON.parse(new TextDecoder().decode(latest.bytes)) : {};
+  if (now.snapshot === rev) return null;
+  const { records, schedule, locked, blocked, graded, players, ...meta } = JSON.parse(
+    new TextDecoder().decode(stored.bytes),
+  );
+  if (meta.snapshot !== rev || !records || !Array.isArray(schedule)) return null;
+  const games = Object.values(records).reduce((n, r) => n + r.w + r.l, 0) / 2;
+  return {
+    ...meta,
+    warnings: [...new Set([...(meta.warnings ?? []), 'Historical revision'])],
+    available: true,
+    lastSuccess: meta.generated,
+    scheduleChecked: now.scheduleChecked ?? meta.cutoff,
+    ...(now.refresh ? { refresh: now.refresh } : {}),
+    coherent: now.coherent ?? null,
+    stale: true,
+    scenarios: false,
+    precise: false,
+    reconciliation: {
+      accepted: games,
+      through: meta.through,
+      future: schedule.length,
+      issues: [],
+    },
+  };
+}
+
 // Verify Content-Type is JSON so SPA not_found_handling (index.html 200) is never parsed as JSON.
 async function fetchEdgeAsset(env, url, relPath) {
   if (!env.ASSETS) return null;
@@ -267,6 +322,15 @@ const CAREER_METRICS = new Set([
   'effectiveFieldGoal',
   'pointsPer36',
 ]);
+
+/** An answer that needs no server: this record cannot exist, so nobody should wait to hear it. */
+const unknown = (code, message) => ({
+  bytes: enc({ error: { code, message, status: 404 } }),
+  immutable: true,
+  status: 404,
+  at: SNAPSHOT_AT,
+});
+const isTeam = (id) => id >= 'nba:1610612737' && id <= 'nba:1610612766';
 
 function onlyParams(params, allowedKeys) {
   const seen = new Set();
@@ -484,6 +548,21 @@ function buildCareerResponse(player, records, rawStints, metric, minGames, scope
 async function resolveEdgeSnapshot(env, url, path, ctx) {
   if (!env.ASSETS) return null;
   const params = url.searchParams;
+
+  // Addresses that no team, player or game can have.
+  const askedTeam = /^(?:teams|league\/teams|current\/teams)\/([^/]+)/.exec(path)?.[1];
+  const teamId = askedTeam
+    ? decodeURIComponent(askedTeam)
+    : path === 'league/team-season'
+      ? params.get('team')
+      : null;
+  if (teamId && TEAM_ID_RE.test(teamId) && !isTeam(teamId))
+    return unknown('TEAM_NOT_FOUND', 'There is no NBA team at this address.');
+  if (/^(?:league\/|current\/)?players\/\d{8,}(?:\/|$)/.test(path))
+    return unknown('PLAYER_NOT_FOUND', 'There is no player at this address.');
+  const askedGame = /^league\/games\/nba(?::|%3A)(\d{10})(?:\/|$)/.exec(path)?.[1];
+  if (askedGame && Number(askedGame.slice(5)) > 9999)
+    return unknown('LEAGUE_GAME_UNKNOWN', 'There is no game at this address.');
 
   // 0. Edge health check (verifies static edge bundle is mounted and readable).
   if (path === 'health' && !url.search) {
@@ -778,7 +857,30 @@ async function resolveEdgeSnapshot(env, url, path, ctx) {
     'league/standings/current': '/edge-data/league/standings/current.json',
   };
   if (simpleLeague[path] && !url.search) {
-    const bytes = await fetchEdgeAsset(env, url, simpleLeague[path]);
+    let bytes = await fetchEdgeAsset(env, url, simpleLeague[path]);
+    if (bytes && path === 'league/snapshot') {
+      // A game that has tipped off since the build is no longer upcoming; the next ones are.
+      const saved = JSON.parse(new TextDecoder().decode(bytes));
+      const now = Date.now();
+      const months = [now, now + 20 * 86400_000].map((t) =>
+        new Date(t).toISOString().slice(0, 7),
+      );
+      const rows = await Promise.all(
+        [...new Set(months)].map((m) =>
+          fetchEdgeJson(env, url, `/score-days/${m}.json`),
+        ),
+      );
+      const next = rows
+        .flatMap((month) => Object.values(month ?? {}))
+        .flatMap((day) => day.games ?? [])
+        .filter(
+          (g) => g.status === 'scheduled' && Date.parse(g.startTimeUtc ?? '') > now,
+        )
+        .sort((a, b) => a.startTimeUtc.localeCompare(b.startTimeUtc))
+        .slice(0, 8);
+      if (next.length) saved.upcoming = next;
+      bytes = enc(saved);
+    }
     return bytes ? { bytes, immutable: false, at: SNAPSHOT_AT } : null;
   }
 
@@ -967,7 +1069,7 @@ async function resolveEdgeSnapshot(env, url, path, ctx) {
   ) {
     const season = params.get('season') || LATEST_SEASON;
     const scope = params.get('scope') || 'regular-season';
-    const metric = params.get('metric') || 'winPercentage';
+    const metric = params.get('metric') || 'netRating';
     if (
       SEASON_RE.test(season) &&
       (scope === 'regular-season' || scope === 'playoffs') &&
@@ -3421,6 +3523,17 @@ async function read(req, env, ctx) {
     path === 'league/calendar' ||
     /^(?:league\/games|current)(?:\/|$)/.test(path);
   const shots = /^shots(?:\/.+)?$/.test(path);
+  // A finished game's saved copy is right already: show it at once, then look for more detail.
+  const over =
+    Boolean(edgeSnap) &&
+    aboutOneGame(path, url) &&
+    finished(path, JSON.parse(new TextDecoder().decode(edgeSnap.bytes)));
+  // One player's, team's or game's news: show what is saved, then let the page ask again.
+  const single = /^current\/(?:players|teams|games)\//.test(path);
+  // Plays and shots of a game played since the last build have no saved copy to show meanwhile.
+  const patient =
+    path.endsWith('/play-by-play') ||
+    (path === 'shots' && url.searchParams.has('game'));
   if (
     !(pred || seasons || board || live || other || archive || current || shots) ||
     url.search.length > 450
@@ -3432,6 +3545,13 @@ async function read(req, env, ctx) {
   const now = Date.now();
   let backup;
 
+  if (path === 'predictions/status' && revision) {
+    const earlier = await earlierStatus(env, revision, ctx, url).catch(() => null);
+    if (earlier)
+      return new Response(JSON.stringify(earlier), {
+        headers: stamp(Date.parse(earlier.generated)),
+      });
+  }
   if (seasons || pred) {
     let id = revision;
     if (pred && !id && path !== 'predictions/status')
@@ -3601,10 +3721,9 @@ async function read(req, env, ctx) {
         },
       });
       if (
-        archive &&
-        path.startsWith('league/games/') &&
         bytes.byteLength < 250000 &&
-        JSON.parse(new TextDecoder().decode(bytes)).game?.status === 'final'
+        aboutOneGame(path, url) &&
+        finished(path, JSON.parse(new TextDecoder().decode(bytes)))
       )
         stored.headers.set('x-final-game', '1');
       ctx.waitUntil(cache.put(cacheKey, stored).catch(() => {}));
@@ -3662,14 +3781,17 @@ async function read(req, env, ctx) {
         const result = await Promise.race([
           work,
           new Promise((resolve) => {
-            timer = setTimeout(() => resolve(null), old ? 2500 : 250);
+            timer = setTimeout(
+              () => resolve(null),
+              over || single ? 0 : old ? 2500 : 250,
+            );
           }),
         ]);
         clearTimeout(timer);
         if (result?.status === 200 && result.headers?.['x-nba-asof'])
           return new Response(result.bytes, { headers: result.headers });
       }
-      if (!current) backup.headers.set('x-nba-refresh', '1');
+      if (!current || single) backup.headers.set('x-nba-refresh', '1');
     }
     return backup;
   }
@@ -3679,7 +3801,10 @@ async function read(req, env, ctx) {
   const result = await Promise.race([
     work,
     new Promise((resolve) => {
-      timer = setTimeout(() => resolve(null), backup ? 350 : live ? 9000 : 12000);
+      timer = setTimeout(
+        () => resolve(null),
+        backup ? 350 : live ? 9000 : patient ? 25000 : 12000,
+      );
     }),
   ]);
   clearTimeout(timer);

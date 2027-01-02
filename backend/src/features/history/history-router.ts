@@ -107,9 +107,7 @@ export function createHistoryRouter(
             warnings: [
               ...(loaded?.snapshot
                 ? [
-                    'Live Wikidata unavailable. Showing the saved Wikidata season list retrieved ' +
-                      loaded.retrievedAt +
-                      '.',
+                    `Season list saved from Wikidata on ${loaded.retrievedAt.slice(0, 10)}.`,
                   ]
                 : []),
               ...(provider?.source === 'fixture'

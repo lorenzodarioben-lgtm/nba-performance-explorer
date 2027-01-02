@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { KineticHeadline, Reveal, Stagger, StaggerItem } from '../motion/choreography';
 import { Icon } from '../ui/Icon';
 import { Tape, type TapeSpec } from '../ui/Tape';
+import { usePageTitle } from '../routing/usePageTitle';
 
 const QUERIED: TapeSpec = { code: 'NBA.com', source: 'Queried', variant: 'queried' };
 const LEAGUE_ARCHIVE: TapeSpec = {
@@ -143,6 +144,7 @@ const BENCHES: readonly {
 ];
 
 export function LabsLanding() {
+  usePageTitle('Labs');
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });

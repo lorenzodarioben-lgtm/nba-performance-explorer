@@ -549,9 +549,7 @@ export default function Scenarios() {
             <p className="pr-note">
               {mismatch
                 ? 'The linked model or cutoff has changed. Reset to use this base.'
-                : !s.scenarios
-                  ? 'A local scenario worker is required.'
-                  : 'Runs require a fresh, current revision.'}
+                : 'New simulations are paused while the forecast updates. Saved results still open.'}
             </p>
           )}
           {running && (

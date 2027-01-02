@@ -23,6 +23,7 @@ import { PlayerPending } from '../league/PendingFigures';
 import { FormChart, FormScoreboard } from './FormVisuals';
 import { Slate } from '../../ui/Slate';
 import type { TapeSpec } from '../../ui/Tape';
+import { statLabel } from '../../ui/statLabel';
 
 const QUERIED: TapeSpec = { code: 'NBA.com', source: 'Queried', variant: 'queried' };
 const DERIVED: TapeSpec = { code: 'Calculated', variant: 'derived' };
@@ -275,7 +276,7 @@ export function PlayerInsightsPage() {
                 <tbody>
                   {data.extrema.map((row) => (
                     <tr key={row.metric}>
-                      <th scope="row">{row.metric}</th>
+                      <th scope="row">{statLabel(row.metric)}</th>
                       <td>{row.high}</td>
                       <td>{row.highGames.join(', ')}</td>
                       <td>{row.low}</td>
@@ -297,7 +298,9 @@ export function PlayerInsightsPage() {
                 onChange={(e) => update('sort', e.target.value)}
               >
                 {['date', 'points', 'rebounds', 'assists', 'minutes'].map((metric) => (
-                  <option key={metric}>{metric}</option>
+                  <option key={metric} value={metric}>
+                    {statLabel(metric)}
+                  </option>
                 ))}
               </select>
             </label>

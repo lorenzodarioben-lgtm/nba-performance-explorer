@@ -17,6 +17,7 @@ import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { RankBars } from '../../charts/RankBars';
 import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import styles from '../research/research.module.css';
+import { statLabel } from '../../ui/statLabel';
 export function RecordedTeamRankingsPage() {
   const [params, setParams] = useSearchParams();
   const parsed = RecordedTeamRankingsQuerySchema.safeParse(Object.fromEntries(params)),
@@ -66,7 +67,9 @@ export function RecordedTeamRankingsPage() {
             onChange={(e) => update('metric', e.target.value)}
           >
             {TeamRankingMetricSchema.options.map((m) => (
-              <option key={m}>{m}</option>
+              <option key={m} value={m}>
+                {statLabel(m)}
+              </option>
             ))}
           </select>
         </label>

@@ -20,6 +20,7 @@ import { RankedBoard } from '../league/RankedBoard';
 import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import styles from '../research/research.module.css';
 import { recordedRankingCsv } from './recorded-csv';
+import { dayLabel, statLabel } from '../../ui/statLabel';
 export function RecordedArchivePage({ mode }: { mode: 'leaders' | 'records' }) {
   const [params, setParams] = useSearchParams();
   const parsed = (
@@ -103,10 +104,12 @@ export function RecordedArchivePage({ mode }: { mode: 'leaders' | 'records' }) {
         source-cohort results, not official NBA league qualifications or all-time
         records.
       </p>
-      <Link to={mode === 'leaders' ? '/history/records' : '/leaders/recorded'}>
-        {mode === 'leaders' ? 'Recorded game extrema' : 'Recorded cohort leaders'}
-      </Link>{' '}
-      <Link to="/leaders">Published category winners</Link>
+      <div className={styles.actions}>
+        <Link to={mode === 'leaders' ? '/history/records' : '/leaders/recorded'}>
+          {mode === 'leaders' ? 'Recorded game extrema' : 'Recorded cohort leaders'}
+        </Link>
+        <Link to="/leaders">Published category winners</Link>
+      </div>
       {!valid ? (
         <p role="alert">
           Invalid recorded archive filters.{' '}
@@ -129,7 +132,9 @@ export function RecordedArchivePage({ mode }: { mode: 'leaders' | 'records' }) {
               ? ArchiveRankingMetricSchema.options
               : ['teamPoints', 'finalMargin', 'combinedPoints']
             ).map((m) => (
-              <option key={m}>{m}</option>
+              <option key={m} value={m}>
+                {statLabel(m)}
+              </option>
             ))}
           </select>
         </label>
@@ -196,8 +201,8 @@ export function RecordedArchivePage({ mode }: { mode: 'leaders' | 'records' }) {
         <>
           <SourceNote provenance={data.provenance} />
           <p>
-            Snapshot assembled {data.snapshotCreatedAt}; publication as-of time is
-            unknown.
+            Snapshot assembled {dayLabel(data.snapshotCreatedAt)}; publication as-of
+            time is unknown.
           </p>
           <label>
             Shareable recorded archive URL
@@ -278,7 +283,7 @@ export function RecordedArchivePage({ mode }: { mode: 'leaders' | 'records' }) {
               <RankedBoard
                 rows={leaders.data.rows}
                 showPodium={leaders.data.query.page === 1}
-                metricLabel={leaders.data.query.metric}
+                metricLabel={statLabel(leaders.data.query.metric)}
                 format={(value) =>
                   value < 1 && value > 0 ? value.toFixed(3) : value.toFixed(1)
                 }
@@ -367,7 +372,7 @@ export function RecordedArchivePage({ mode }: { mode: 'leaders' | 'records' }) {
                 pages. {records.data.conflictingGameIds.length} conflicting and{' '}
                 {records.data.unpairedGameIds.length} unpaired IDs are quarantined.{' '}
                 {records.data.matchingSourceGames} reconciled games match this team
-                filter. Maximum {records.data.metric}:{' '}
+                filter. Maximum {statLabel(records.data.metric).toLowerCase()}:{' '}
                 {records.data.value ?? 'Unavailable'}. All ties shown; final margin is
                 not an in-game largest lead.
               </p>

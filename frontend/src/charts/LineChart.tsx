@@ -14,7 +14,15 @@ import { useMotionAllowed } from '../motion/MotionPreference';
 import { easings, springs } from '../motion/tokens';
 import { ChartTip, TipRow } from './ChartTip';
 import { markerPath, type MarkerShape } from './markers';
-import { linear, nearestIndex, niceDomain, niceTicks, segments } from './scale';
+import {
+  axisLabelWidth,
+  labelledIndices,
+  linear,
+  nearestIndex,
+  niceDomain,
+  niceTicks,
+  segments,
+} from './scale';
 import { useChartWidth } from './useChartWidth';
 
 export interface LineSeries {
@@ -34,7 +42,7 @@ export interface LineSeries {
 
 export type IndexRange = readonly [number, number];
 
-const PAD = { top: 18, right: 18, bottom: 30, left: 44 };
+const EDGE = { top: 18, right: 18, bottom: 30, left: 44 };
 
 /** A y domain that holds every recorded value with a little headroom (zero-based when all ≥ 0). */
 function autoDomain(
@@ -53,12 +61,6 @@ function autoDomain(
   const span = max - min || Math.abs(max) || 1;
   const floor = min >= 0 && min - span * 0.6 <= 0 ? 0 : min - span * 0.08;
   return niceDomain(floor, max + span * 0.06);
-}
-
-function showCategoryLabel(index: number, count: number, every: number) {
-  if (index % every === 0) return true;
-  // The last category is labelled only when it is not crowding the previous label.
-  return index === count - 1 && (count - 1) % every >= every / 2;
 }
 
 /**
@@ -110,18 +112,26 @@ export function LineChart({
     [yDomain, series, zero],
   );
 
+  const ticks = niceTicks(lo, hi, height > 240 ? 5 : 3);
+  // Long values ("130.00", "SAS +20") widen their gutter instead of losing their first characters.
+  const PAD = {
+    ...EDGE,
+    left: Math.max(EDGE.left, Math.ceil(axisLabelWidth(ticks.map(format))) + 12),
+  };
   const plotW = Math.max(40, width - PAD.left - PAD.right);
   const plotH = height - PAD.top - PAD.bottom;
   const count = categories.length;
   const xAt = (index: number) =>
     PAD.left + (count <= 1 ? plotW / 2 : (index / (count - 1)) * plotW);
   const y = linear([lo, hi], [PAD.top + plotH, PAD.top]);
-  const ticks = niceTicks(lo, hi, height > 240 ? 5 : 3);
   const xs = categories.map((_, index) => xAt(index));
   // Long sequences (an 82-game season) shrink their markers so they never bury the line.
   const dense = count > 1 && plotW / (count - 1) < 12;
-  const maxLabels = Math.max(2, Math.floor(plotW / 62));
-  const labelEvery = Math.max(1, Math.ceil(count / maxLabels));
+  const labelled = labelledIndices(
+    count,
+    plotW,
+    axisLabelWidth(categories.map(formatCategory)),
+  );
 
   const paths = series.map((entry) => {
     const parts = segments(
@@ -292,25 +302,17 @@ export function LineChart({
               y2={y(zero)}
             />
           ) : null}
-          {categories.map((category, index) =>
-            showCategoryLabel(index, count, labelEvery) ? (
-              <text
-                key={category + index}
-                className="ch-axis"
-                x={xAt(index)}
-                y={height - 9}
-                textAnchor={
-                  count > 1 && index === 0
-                    ? 'start'
-                    : count > 1 && index === count - 1
-                      ? 'end'
-                      : 'middle'
-                }
-              >
-                {formatCategory(category)}
-              </text>
-            ) : null,
-          )}
+          {labelled.map((index) => (
+            <text
+              key={index}
+              className="ch-axis"
+              x={xAt(index)}
+              y={height - 9}
+              textAnchor={count > 1 && index === count - 1 ? 'end' : 'middle'}
+            >
+              {formatCategory(categories[index]!)}
+            </text>
+          ))}
           {shownBrush ? (
             <rect
               className="lchart__brush"
@@ -333,8 +335,9 @@ export function LineChart({
             {series.map((entry, seriesIndex) => (
               <g key={entry.id} data-series={entry.id}>
                 {paths[seriesIndex]?.map((d, part) => (
+                  // A new width redraws at once, so the line never trails its own points.
                   <motion.path
-                    key={part}
+                    key={`${part}-${width}-${PAD.left}`}
                     d={d}
                     initial={false}
                     animate={{ d }}

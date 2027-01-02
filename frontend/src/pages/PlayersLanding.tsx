@@ -12,6 +12,7 @@ import {
 import { KineticHeadline, Reveal, Stagger, StaggerItem } from '../motion/choreography';
 import { Icon } from '../ui/Icon';
 import { Tape, type TapeSpec } from '../ui/Tape';
+import { usePageTitle } from '../routing/usePageTitle';
 
 // Players with editorial game photography (ids verified in playerImages.ts; usage rights as
 // recorded in docs/visual-assets). This is a doorway, not a ranking: the board makes no claim
@@ -19,11 +20,11 @@ import { Tape, type TapeSpec } from '../ui/Tape';
 const ON_THE_BOARD = [
   { id: '201939', name: 'Stephen Curry' },
   { id: '2544', name: 'LeBron James' },
-  { id: '203999', name: 'Nikola Jokic' },
+  { id: '203999', name: 'Nikola Jokić' },
   { id: '1641705', name: 'Victor Wembanyama' },
   { id: '1628983', name: 'Shai Gilgeous-Alexander' },
   { id: '203507', name: 'Giannis Antetokounmpo' },
-  { id: '1629029', name: 'Luka Doncic' },
+  { id: '1629029', name: 'Luka Dončić' },
   { id: '201142', name: 'Kevin Durant' },
   { id: '203954', name: 'Joel Embiid' },
   { id: '1630169', name: 'Tyrese Haliburton' },
@@ -138,6 +139,7 @@ const HUB_ROOMS: readonly {
 ];
 
 export function PlayersLanding() {
+  usePageTitle('Players');
   const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
   const photos = useCurrentPhotos();

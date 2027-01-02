@@ -21,6 +21,7 @@ import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import styles from '../research/research.module.css';
 import { ChartLegend } from '../../charts/markers';
 import { PercentileStrips } from '../../charts/PercentileStrips';
+import { dayLabel, statLabel } from '../../ui/statLabel';
 const labels: Record<ProfileMetric, string> = {
   pointsPerGame: 'PPG',
   reboundsPerGame: 'RPG',
@@ -189,7 +190,7 @@ export function RecordedProfilesPage() {
         {ProfileMetricSchema.options.map((m) => {
           const checked = metrics.includes(m);
           return (
-            <label key={m} style={{ display: 'block' }}>
+            <label key={m}>
               <input
                 type="checkbox"
                 checked={checked}
@@ -204,7 +205,7 @@ export function RecordedProfilesPage() {
                   )
                 }
               />{' '}
-              {labels[m]} — {m}
+              {labels[m]} — {statLabel(m)}
             </label>
           );
         })}
@@ -220,7 +221,7 @@ export function RecordedProfilesPage() {
           <p>
             Common cohort: {data.population} players; minimum {data.minGames} games;{' '}
             {data.scope}. Unknown-scope rows excluded: {data.unknownScopeRows}. Snapshot
-            assembled {data.snapshotCreatedAt}.
+            assembled {dayLabel(data.snapshotCreatedAt)}.
           </p>
           <label>
             Shareable percentile URL
@@ -313,9 +314,12 @@ export function RecordedProfilesPage() {
               </tbody>
             </table>
           </ResearchTable>
-          {data.attributions.map((a) => (
-            <WikiAttribution key={a.revision} data={a} />
-          ))}
+          <details>
+            <summary>Sources: {data.attributions.length} Wikipedia pages</summary>
+            {data.attributions.map((a) => (
+              <WikiAttribution key={a.revision} data={a} />
+            ))}
+          </details>
         </>
       )}
     </ResearchShell>

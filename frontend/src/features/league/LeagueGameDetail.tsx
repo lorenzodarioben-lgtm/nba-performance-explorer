@@ -16,7 +16,7 @@ import { Slate } from '../../ui/Slate';
 import { TeamLogo } from '../../ui/TeamLogo';
 import { seasonOfDate } from '../teams/teamLogos';
 import { LineChart } from '../../charts/LineChart';
-import { fetchLeague } from './league-api';
+import { fetchLeague, retryUnanswered } from './league-api';
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
 import { GamePending } from './PendingFigures';
 import { longDate, statusLine } from './game-format';
@@ -30,6 +30,16 @@ const pct = (m: number | null | undefined, a: number | null | undefined) =>
   m === null || m === undefined || !a ? '—' : `${((m / a) * 100).toFixed(1)}%`;
 const n = (v: number | null | undefined) =>
   v === null || v === undefined ? '—' : String(v);
+
+/** "7-15", or only the makes when the attempts were never recorded. */
+const made = (
+  m: number | null | undefined,
+  a: number | null | undefined,
+  percent = false,
+) =>
+  (a ?? null) === null
+    ? n(m)
+    : `${n(m)}-${n(a)}${percent && a ? ` (${pct(m, a)})` : ''}`;
 
 /** Box score, highs and play-by-play for one NBA game (archive, live or scheduled). */
 export function LeagueGameDetail({
@@ -284,9 +294,7 @@ function BoxScores({ data }: { data: LeagueGameDetailResponse }) {
                 <table>
                   <caption>
                     {played.length} players{' '}
-                    {played.some((p) => p.starter)
-                      ? '(★ starter)'
-                      : '(starters not published for this game)'}
+                    {played.some((p) => p.starter) ? '(★ starter)' : ''}
                   </caption>
                   <thead>
                     <tr>
@@ -332,15 +340,9 @@ function BoxScores({ data }: { data: LeagueGameDetailResponse }) {
                           </th>
                           <td>{p.minutes === null ? '—' : Math.round(p.minutes)}</td>
                           <td>{n(p.stats.pts)}</td>
-                          <td>
-                            {n(p.stats.fgm)}-{n(p.stats.fga)}
-                          </td>
-                          <td>
-                            {n(p.stats.fg3m)}-{n(p.stats.fg3a)}
-                          </td>
-                          <td>
-                            {n(p.stats.ftm)}-{n(p.stats.fta)}
-                          </td>
+                          <td>{made(p.stats.fgm, p.stats.fga)}</td>
+                          <td>{made(p.stats.fg3m, p.stats.fg3a)}</td>
+                          <td>{made(p.stats.ftm, p.stats.fta)}</td>
                           <td>{n(p.stats.oreb)}</td>
                           <td>{n(p.stats.dreb)}</td>
                           <td>{n(p.stats.reb)}</td>
@@ -366,18 +368,9 @@ function BoxScores({ data }: { data: LeagueGameDetailResponse }) {
                           : Math.round(t.totals.min)}
                       </td>
                       <td>{n(t.totals.pts)}</td>
-                      <td>
-                        {n(t.totals.fgm)}-{n(t.totals.fga)} (
-                        {pct(t.totals.fgm, t.totals.fga)})
-                      </td>
-                      <td>
-                        {n(t.totals.fg3m)}-{n(t.totals.fg3a)} (
-                        {pct(t.totals.fg3m, t.totals.fg3a)})
-                      </td>
-                      <td>
-                        {n(t.totals.ftm)}-{n(t.totals.fta)} (
-                        {pct(t.totals.ftm, t.totals.fta)})
-                      </td>
+                      <td>{made(t.totals.fgm, t.totals.fga, true)}</td>
+                      <td>{made(t.totals.fg3m, t.totals.fg3a, true)}</td>
+                      <td>{made(t.totals.ftm, t.totals.fta, true)}</td>
                       <td>{n(t.totals.oreb)}</td>
                       <td>{n(t.totals.dreb)}</td>
                       <td>{n(t.totals.reb)}</td>
@@ -438,7 +431,7 @@ function PlayByPlay({ gameId, live }: { gameId: string; live: boolean }) {
         signal,
         LeaguePlayByPlayResponseSchema.parse,
       ),
-    retry: false,
+    retry: retryUnanswered,
     staleTime: live ? 20_000 : 60 * 60_000,
     refetchInterval: live ? 30_000 : false,
     refetchOnWindowFocus: true,

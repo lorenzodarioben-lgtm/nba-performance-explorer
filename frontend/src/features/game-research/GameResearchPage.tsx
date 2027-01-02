@@ -27,6 +27,7 @@ import type { TapeSpec } from '../../ui/Tape';
 const QUERIED: TapeSpec = { code: 'NBA.com', source: 'Queried', variant: 'queried' };
 const DERIVED: TapeSpec = { code: 'Calculated', variant: 'derived' };
 import styles from '../research/research.module.css';
+import { statLabel } from '../../ui/statLabel';
 const format = (n: number | null, ratio = false) =>
   n === null ? 'Unavailable' : ratio ? `${(n * 100).toFixed(2)}%` : n.toFixed(2);
 function SummaryRow({
@@ -287,7 +288,9 @@ export function GameResearchPage() {
                 onChange={(e) => update('sort', e.target.value)}
               >
                 {['date', ...RAW_GAME_METRICS].map((key) => (
-                  <option key={key}>{key}</option>
+                  <option key={key} value={key}>
+                    {statLabel(key)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -331,7 +334,7 @@ export function GameResearchPage() {
                     'Cohort',
                     'Sample',
                     'Qualified',
-                    ...RAW_GAME_METRICS,
+                    ...RAW_GAME_METRICS.map(statLabel),
                     'FG%',
                     '3P%',
                     'FT%',
@@ -468,7 +471,7 @@ export function GameResearchPage() {
               <tbody>
                 {data.extrema.map((s) => (
                   <tr key={s.metric}>
-                    <th scope="row">{s.metric}</th>
+                    <th scope="row">{statLabel(s.metric)}</th>
                     <td>{format(s.high)}</td>
                     <td>
                       {s.highGames

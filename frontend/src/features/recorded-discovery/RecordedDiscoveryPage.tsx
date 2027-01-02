@@ -16,6 +16,7 @@ import {
 import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import styles from '../research/research.module.css';
+import { dayLabel, statLabel } from '../../ui/statLabel';
 export function RecordedDiscoveryPage() {
   const [params, setParams] = useSearchParams(),
     parsed = RecordedDiscoveryQuerySchema.safeParse(Object.fromEntries(params));
@@ -62,8 +63,10 @@ export function RecordedDiscoveryPage() {
         evidence. This incomplete historical cohort does not establish player quality,
         popularity, era equivalence or league-wide peers.
       </p>
-      <Link to="/discover">Selected2–4 player-season discovery</Link>{' '}
-      <Link to="/history/calendar">Recorded calendar games</Link>
+      <div className={styles.actions}>
+        <Link to="/discover">Selected 2–4 player-season discovery</Link>
+        <Link to="/history/calendar">Recorded calendar games</Link>
+      </div>
       {!valid ? (
         <p role="alert">
           Invalid recorded discovery filters. Choose different axes, supported scope and
@@ -98,7 +101,7 @@ export function RecordedDiscoveryPage() {
               >
                 {ArchiveRankingMetricSchema.options.map((m) => (
                   <option key={m} value={m} disabled={m === other}>
-                    {m}
+                    {statLabel(m)}
                   </option>
                 ))}
               </select>
@@ -181,7 +184,7 @@ export function RecordedDiscoveryPage() {
             Common qualified pool {data.eligiblePool.length}; {data.sourceRows} scoped
             source rows; {data.unknownScopeRows} unknown-scope rows withheld. Population
             normalization remains fixed before threshold/target selection. Snapshot
-            {data.snapshotCreatedAt}.
+            {dayLabel(data.snapshotCreatedAt)}.
           </p>
           <label>
             Recorded discovery target
@@ -214,7 +217,7 @@ export function RecordedDiscoveryPage() {
           </button>
           {data.targetRow && (
             <p>
-              Target {data.targetRow.name}, GP {data.targetRow.gamesPlayed}, X
+              Target {data.targetRow.name}, GP {data.targetRow.gamesPlayed}, X{' '}
               {data.targetRow.x}, Y {data.targetRow.y}.{' '}
               <Link to={evidence(data.targetRow.playerId)}>
                 Inspect target evidence
@@ -230,10 +233,10 @@ export function RecordedDiscoveryPage() {
             </p>
           ) : (
             <p>
-              Category query: {data.x}≤{data.maxX} and {data.y}≥{data.minY}, GP≥
-              {data.minGames}. These raw thresholds are selection criteria, not a claim
-              that players are overlooked. Sort Y descending, X ascending; equal X/Y
-              pairs retain tied ranks.
+              Category query: {statLabel(data.x)} ≤ {data.maxX} and {statLabel(data.y)}{' '}
+              ≥ {data.minY}, GP ≥ {data.minGames}. These raw thresholds are selection
+              criteria, not a claim that players are overlooked. Sort Y descending, X
+              ascending; equal X/Y pairs retain tied ranks.
             </p>
           )}
           <label>

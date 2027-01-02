@@ -35,6 +35,12 @@
   padding: 0;
   list-style: none;
 }
+.fr :is(.story-starters, .story-list, .tour__steps) > li::before {
+  content: none;
+}
+.fr .story-starters > li {
+  padding: 0;
+}
 .fr .story-starter {
   display: grid;
   gap: 6px;

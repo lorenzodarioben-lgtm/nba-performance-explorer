@@ -67,7 +67,7 @@ describe('raw totals panel', () => {
     );
     view();
     expect(
-      await screen.findByRole('rowheader', { name: 'fieldGoalsAttempted' }),
+      await screen.findByRole('rowheader', { name: 'Field goals attempted' }),
     ).toBeInTheDocument();
     expect(screen.getByText('63.5%')).toBeInTheDocument();
     expect(screen.getByText('57.1%')).toBeInTheDocument();

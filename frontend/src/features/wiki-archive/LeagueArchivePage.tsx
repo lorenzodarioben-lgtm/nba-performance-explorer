@@ -93,11 +93,13 @@ export function LeagueArchivePage({ mode }: { mode: 'standings' | 'leaders' }) {
         league player rankings and custom leader qualification are unavailable in this
         source.
       </p>
-      <Link to={mode === 'standings' ? '/leaders/wikipedia' : '/standings/wikipedia'}>
-        {mode === 'standings' ? 'Published category leaders' : 'Historical standings'}
-      </Link>{' '}
-      <Link to="/games/recorded">Recorded playoff games</Link>{' '}
-      <Link to={`/${mode}`}>Every season from NBA.com</Link>
+      <div className={styles.actions}>
+        <Link to={mode === 'standings' ? '/leaders/wikipedia' : '/standings/wikipedia'}>
+          {mode === 'standings' ? 'Published category leaders' : 'Historical standings'}
+        </Link>
+        <Link to="/games/recorded">Recorded playoff games</Link>
+        <Link to={`/${mode}`}>Every season from NBA.com</Link>
+      </div>
       {!valid ? (
         <p role="alert">
           Invalid historical league URL.{' '}

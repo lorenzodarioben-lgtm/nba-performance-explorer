@@ -163,8 +163,11 @@ export function LeagueRecordBookPage() {
         <>
           <p>
             <strong>{data.definition}</strong> Covers {data.coverage.included.length}{' '}
-            seasons; {data.coverage.excluded.length} are excluded because their box
-            scores are incomplete.
+            seasons
+            {data.coverage.excluded.length
+              ? `; ${data.coverage.excluded.length} left out because their box scores are incomplete`
+              : ''}
+            .
           </p>
           <ResearchTable label="Records table">
             <table>

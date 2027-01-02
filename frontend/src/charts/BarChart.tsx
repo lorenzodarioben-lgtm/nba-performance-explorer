@@ -5,10 +5,10 @@ import { useSeen } from '../motion/choreography';
 import { useMotionAllowed } from '../motion/MotionPreference';
 import { easings } from '../motion/tokens';
 import { ChartTip, TipRow } from './ChartTip';
-import { linear, niceDomain, niceTicks } from './scale';
+import { axisLabelWidth, linear, niceDomain, niceTicks } from './scale';
 import { useChartWidth } from './useChartWidth';
 
-const PAD = { top: 16, right: 12, bottom: 28, left: 40 };
+const EDGE = { top: 16, right: 12, bottom: 28, left: 40 };
 
 export interface BarDatum {
   key: string;
@@ -68,13 +68,17 @@ export function BarChart({
     return niceDomain(min, max || 1, 4);
   }, [data, reference, yDomain]);
 
+  const ticks = niceTicks(lo, hi, 4);
+  const PAD = {
+    ...EDGE,
+    left: Math.max(EDGE.left, Math.ceil(axisLabelWidth(ticks.map(format))) + 12),
+  };
   const plotW = Math.max(40, width - PAD.left - PAD.right);
   const plotH = height - PAD.top - PAD.bottom;
   const y = linear([lo, hi], [PAD.top + plotH, PAD.top]);
   const step = plotW / Math.max(1, data.length);
   const barW = Math.max(2, Math.min(28, step * 0.68));
   const xAt = (index: number) => PAD.left + step * index + step / 2;
-  const ticks = niceTicks(lo, hi, 4);
   const labelEvery = Math.max(
     1,
     Math.ceil(data.length / Math.max(2, Math.floor(plotW / 54))),

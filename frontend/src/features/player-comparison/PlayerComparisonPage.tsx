@@ -36,6 +36,7 @@ import { Icon } from '../../ui/Icon';
 import { PlayerPending } from '../league/PendingFigures';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import { motion } from 'motion/react';
+import { usePageTitle } from '../../routing/usePageTitle';
 
 type ActiveSlot = 'player1' | 'player2' | null;
 
@@ -116,6 +117,7 @@ function CompareBackdrop() {
 }
 
 export function PlayerComparisonPage() {
+  usePageTitle('Compare players');
   const [searchParams, setSearchParams] = useSearchParams();
   const state = readComparisonUrlState(searchParams);
 

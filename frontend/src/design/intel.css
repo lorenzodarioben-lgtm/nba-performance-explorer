@@ -428,6 +428,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (max-width: 560px) {
+  /* The abbreviation says enough where a full name would be cut to three letters. */
+  .raceladder__team span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
 .raceladder__team:hover b,
 .raceladder__team[aria-pressed='true'] b {
   color: var(--red-hi);

@@ -21,8 +21,7 @@ import {
 } from '../research/ResearchShell';
 import { MirrorBars } from '../../charts/MirrorBars';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
-const percent = (v: number | null) =>
-  v === null ? 'Unavailable' : `${(100 * v).toFixed(1)}%`;
+const percent = (v: number | null) => (v === null ? '—' : `${(100 * v).toFixed(1)}%`);
 function Cells({ row }: { row: ShotBoxResponse['teams'][number] }) {
   return (
     <>

@@ -58,21 +58,19 @@ describe('explorer portal', () => {
     );
     renderApp('/explore');
     expect(
-      await screen.findByText('Configured player source: nba-stats'),
+      await screen.findByText('Player data comes from NBA.com'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Report generated Oct 13, 2026, 4:00 PM UTC/),
-    ).toBeVisible();
-    const conditional = screen.getByRole('region', { name: /Conditional/ });
+    expect(screen.getByText(/Checked Oct 13, 2026, 4:00 PM UTC/)).toBeVisible();
+    const conditional = screen.getByRole('region', { name: /Depends on the source/ });
     expect(within(conditional).getByText('player-insights: conditional')).toBeVisible();
     expect(
       within(conditional).getByRole('link', { name: /Open Player insights/ }),
     ).toHaveAttribute('href', '/players');
-    const blocked = screen.getByRole('region', { name: /Blocked/ });
+    const blocked = screen.getByRole('region', { name: /Not offered/ });
     expect(within(blocked).getByText('League-wide analytics')).toBeVisible();
     expect(within(blocked).queryByRole('link')).toBeNull();
     expect(
-      within(screen.getByRole('region', { name: /Available/ })).getByText(
+      within(screen.getByRole('region', { name: /Always on/ })).getByText(
         'None reported.',
       ),
     ).toBeVisible();

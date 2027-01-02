@@ -18,6 +18,13 @@
   font: 700 13px/1.2 var(--ui);
   color: var(--chalk);
 }
+.fr .cov-grid :is(th, td):not(:first-child) {
+  padding-left: 14px;
+}
+.fr .cov-grid small {
+  display: block;
+  white-space: normal;
+}
 .cov-grid td[data-state='complete-scope'] {
   box-shadow: inset 3px 0 0 var(--s1);
 }

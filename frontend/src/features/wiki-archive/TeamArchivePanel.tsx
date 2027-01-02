@@ -69,7 +69,7 @@ export function TeamArchivePanel({ team }: { team: DirectoryTeam }) {
       <p>
         Optional licensed 2023–24 regular-season standings and recorded 2024 playoff
         results. Roster and regular-season results use the separate optional team-page
-        snapshot below. Live team data remains unavailable.
+        snapshot below.
       </p>
       {!valid ? (
         <p role="alert">

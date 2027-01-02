@@ -536,7 +536,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           {groups.map(({ group, items }) => (
             <div key={group} role="group" aria-label={group} className="search__group">
               <div className="search__label" aria-hidden="true">
-                {trimmed ? group : 'Jump to'}
+                {group}
               </div>
               {items.map((option) => (
                 <div

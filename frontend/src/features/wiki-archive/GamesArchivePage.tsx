@@ -96,8 +96,10 @@ export function GamesArchivePage() {
         displayed game is a recorded final. Live, upcoming, regular-season games and
         current schedules are outside this source's coverage.
       </p>
-      <Link to="/games/recorded">Recorded scoreboard</Link>{' '}
-      <Link to="/standings">Historical standings</Link>
+      <div className={styles.actions}>
+        <Link to="/games/recorded">Recorded scoreboard</Link>
+        <Link to="/standings">Historical standings</Link>
+      </div>
       {!valid ? (
         <p role="alert">
           Invalid recorded-game URL.{' '}

@@ -22,11 +22,12 @@ export function GameCard({
     <span className={`scorecard__team scorecard__team--logo ${won ? 'is-won' : ''}`}>
       <TeamLogo team={s.team} season={season} size={22} />
       <b>{s.team.abbreviation}</b>
-      <span>
-        {s.team.name}
-        {s.record ? ` (${s.record})` : ''}
-      </span>
-      <em>{s.score ?? ''}</em>
+      <span>{s.team.name}</span>
+      {s.score === null && s.record ? (
+        <small className="scorecard__record">{s.record}</small>
+      ) : (
+        <em>{s.score ?? ''}</em>
+      )}
     </span>
   );
   return (

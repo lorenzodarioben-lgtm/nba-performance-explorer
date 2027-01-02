@@ -51,7 +51,7 @@ export function RecentHistoryPanel() {
             }}
           >
             Confirm clear recent history
-          </button>
+          </button>{' '}
           <button onClick={() => setConfirmClear(false)}>
             Cancel clearing recent history
           </button>

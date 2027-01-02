@@ -207,6 +207,9 @@ export default function Bracket({ t }: { t: Team }) {
     'postseason?team=' + team,
     s.snapshot,
   );
+  // A saved team record can arrive without its sample path. Only null means no title was won.
+  const sample = query.data?.bracket;
+  const route = t.route ?? (sample?.champion === team ? sample : t.route);
   const stage = stages.slice(0, 4).find((k) => k === q.get('round')) ?? 'playoffs';
   const pairings =
     query.data?.series
@@ -223,8 +226,17 @@ export default function Bracket({ t }: { t: Team }) {
         <h1>Road to the Finals</h1>
         <TeamPicker />
       </div>
-      {t.route ? (
-        <Tree path={t.route} />
+      {route ? (
+        <Tree path={route} />
+      ) : route === undefined ? (
+        query.isPending ? (
+          <p role="status">Loading a sample title run…</p>
+        ) : (
+          <p className="pr-note">
+            A sample title run isn’t available right now. The chances below are
+            complete.
+          </p>
+        )
       ) : (
         <p className="pr-note">
           No {team} title path in {number(s.paths)} simulations. Explore advancement

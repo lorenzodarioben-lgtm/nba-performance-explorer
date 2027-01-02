@@ -117,10 +117,10 @@ describe('percentile profiles UI', () => {
       target: { value: '2544' },
     });
     await waitFor(() => expect(latest).toContain('players=201939%2C2544'));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'PPG — pointsPerGame' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'PPG — Points per game' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Invalid');
     expect(screen.getByLabelText('Profile NBA player IDs')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'PPG — pointsPerGame' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'PPG — Points per game' }));
     await waitFor(() => expect(latest).toContain('assistsPerGame%2CpointsPerGame'));
   });
   it('blocks repeated queries before reads and shows unavailable source without synthetic profiles', async () => {

@@ -19,6 +19,8 @@ import {
 import { LeagueFeedback, LeagueSourceNote } from './LeagueSourceNote';
 import { longDate } from './game-format';
 
+/** The chart follows the top of the table; one early rank of 100 would flatten every line. */
+const DEPTH = 25;
 const METRICS: [string, string][] = [
   ['points', 'Points'],
   ['rebounds', 'Rebounds'],
@@ -199,11 +201,12 @@ export function LeagueMovementPage() {
                 id: t.playerId,
                 label: t.name,
                 color: COLORS[i]!,
-                values: t.ranks.map((r) => (r === null ? null : -r)),
+                values: t.ranks.map((r) => (r === null || r > DEPTH ? null : -r)),
               }))}
-              format={(v) => `#${-v}`}
+              format={(v) => `#${Math.max(1, -v)}`}
               formatCategory={(d) => longDate(d)}
               height={240}
+              footnote={`Ranks 1 to ${DEPTH}. A gap is a day the player ranked lower or had too few games.`}
             />
           ) : null}
           <ResearchTable label="Leaderboard on this date">

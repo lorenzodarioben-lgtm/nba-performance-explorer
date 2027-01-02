@@ -191,8 +191,8 @@ export default function Evidence() {
       </div>
       {saved && (
         <p className="pr-note" role="status">
-          Saved report from {stamp(query.data.generated)}. Results for the selected
-          forecast are unavailable.{' '}
+          This report is from {stamp(query.data.generated)}. A newer one isn’t ready
+          yet.{' '}
           <button disabled={query.isFetching} onClick={() => query.refetch()}>
             Check for updates
           </button>
@@ -246,7 +246,7 @@ export default function Evidence() {
         {c && c.bins.reduce((n, x) => n + x.n, 0) === a.n ? (
           <Calibration bins={c.bins} />
         ) : (
-          <p>Verified calibration bins are unavailable for this sample.</p>
+          <p>The odds check isn’t available for these games.</p>
         )}
       </div>
       <div className="pr-audit pr-lower">

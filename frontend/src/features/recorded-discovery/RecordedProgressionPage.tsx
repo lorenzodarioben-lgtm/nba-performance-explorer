@@ -18,6 +18,7 @@ import { LineChart } from '../../charts/LineChart';
 import { WikiAttribution } from '../wiki-archive/WikiAttribution';
 import { SaveResearchButton } from '../my-nba/SaveResearchButton';
 import styles from '../research/research.module.css';
+import { statLabel } from '../../ui/statLabel';
 function MeanSeries({ series }: { series: RecordedProgressionResponse['series'] }) {
   return (
     <div className="panel frchart" data-chart="progression-mean">
@@ -106,7 +107,9 @@ export function RecordedProgressionPage() {
             onChange={(e) => update('metric', e.target.value)}
           >
             {RecordedRecordMetricSchema.options.map((m) => (
-              <option key={m}>{m}</option>
+              <option key={m} value={m}>
+                {statLabel(m)}
+              </option>
             ))}
           </select>
         </label>

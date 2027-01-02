@@ -7,7 +7,7 @@ import {
   ShotResponseSchema,
   type ShotResponse,
 } from '@nba-performance-explorer/contracts';
-import { fetchLeague, LeagueApiError } from '../league/league-api';
+import { fetchLeague, LeagueApiError, retryUnanswered } from '../league/league-api';
 import { LoadingLine } from '../../ui/DataState';
 import { marksOf, periodLabel, ShotCourt } from './ShotCourt';
 
@@ -32,7 +32,8 @@ export function useShots(
     queryFn: ({ signal }) =>
       fetchLeague(`/api/shots?${text}`, signal, ShotResponseSchema.parse),
     enabled: params !== null,
-    retry: false,
+    // A game read live can take NBA.com a while; the next try finds it ready.
+    retry: retryUnanswered,
     staleTime: live ? 20_000 : 3600_000,
     refetchInterval: live ? 30_000 : false,
     refetchOnWindowFocus: live,
@@ -142,7 +143,7 @@ export function ShotChartCard({
         <p>
           {query.error instanceof LeagueApiError && query.error.status === 404
             ? query.error.message
-            : 'The shots could not be loaded.'}
+            : 'NBA.com’s shot locations are taking longer than usual to arrive.'}
         </p>
         {query.error instanceof LeagueApiError && query.error.status === 404 ? null : (
           <button

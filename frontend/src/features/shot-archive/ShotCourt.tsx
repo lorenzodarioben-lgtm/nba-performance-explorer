@@ -158,6 +158,7 @@ export function ShotCourt({
   function rimCount(projection: CourtProjection) {
     const [x, y] = projection.point(0, 0);
     const { attempts, makes } = group.rim;
+    const count = `${makes}/${attempts}`;
     return (
       <g className="shotcourt__rim" data-rim-attempts={attempts}>
         <title>
@@ -167,7 +168,7 @@ export function ShotCourt({
         <circle
           cx={x}
           cy={y}
-          r={25}
+          r={Math.max(25, count.length * 4.6 + 6)}
           fill="rgba(10,10,11,0.88)"
           stroke="#fbbf24"
           strokeWidth={2}
@@ -180,7 +181,7 @@ export function ShotCourt({
           fontSize={15}
           fontWeight={700}
         >
-          {makes}/{attempts}
+          {count}
         </text>
         <text
           x={x}

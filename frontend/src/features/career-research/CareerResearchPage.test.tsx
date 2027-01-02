@@ -105,12 +105,8 @@ describe('career research', () => {
     );
     renderApp('/players/2544/career');
     await screen.findByRole('table', { name: /Chronological reported/ });
-    expect(screen.getByText(/Sourced birth date: 2000-10-02/)).toHaveTextContent(
-      'October 1',
-    );
-    expect(
-      screen.getByText('LAL (nba:1610612747, 20 GP); DAL (nba:1610612742, 20 GP)'),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Birth date: 2000-10-02/)).toHaveTextContent('October 1');
+    expect(screen.getByText('LAL (20 GP); DAL (20 GP)')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '22' })).toBeInTheDocument();
   });
   it('preserves playoff scope in career retrieval, saved state and peak evidence links', async () => {
@@ -199,7 +195,7 @@ describe('career research', () => {
     await screen.findByRole('table', { name: /Chronological reported/ });
     expect(screen.getByLabelText('Peak criterion')).toHaveValue('pointsPer36');
     expect(screen.getByLabelText('Minimum games in season')).toHaveValue(40);
-    expect(screen.getByText(/Attempt-weighted career TS/)).toHaveTextContent('60.00%');
+    expect(screen.getByText(/Attempt-weighted career TS/)).toHaveTextContent('60.0%');
     expect(screen.getByRole('link', { name: '2023-24 insights' })).toHaveAttribute(
       'href',
       '/players/2544/insights?season=2023-24',

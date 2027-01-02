@@ -193,10 +193,12 @@ export function RecordedLabsPage({ mode }: { mode: 'groups' | 'teams' }) {
           ? 'These identities are hypothetical membership only. No observed lineup, joint minutes, possessions, on/off or joint ratings are available.'
           : 'Compare matching regular-season definitions from source-agreed games. Cohort sizes can differ after source conflict quarantine.'}
       </p>
-      <Link to={mode === 'groups' ? '/lab/teams' : '/lab/groups'}>
-        {mode === 'groups' ? 'Recorded team comparison' : 'Hypothetical groups'}
-      </Link>{' '}
-      <Link to="/teams">Source team directory</Link>
+      <div className={styles.actions}>
+        <Link to={mode === 'groups' ? '/lab/teams' : '/lab/groups'}>
+          {mode === 'groups' ? 'Recorded team comparison' : 'Hypothetical groups'}
+        </Link>
+        <Link to="/teams">Source team directory</Link>
+      </div>
       <QueryFeedback pending={directory.isPending} failed={directory.isError} />
       {!valid && (
         <p role="alert">

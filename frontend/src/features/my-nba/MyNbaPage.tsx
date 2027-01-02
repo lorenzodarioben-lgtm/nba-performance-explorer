@@ -153,8 +153,8 @@ export function MyNbaPage() {
         </label>
         <button type="submit">Import JSON and keep existing research</button>
       </form>
-      <h2>Clear local research</h2>
       <RecentHistoryPanel key={recentReset} />
+      <h2>Clear local research</h2>
       {confirmClear ? (
         <div role="group" aria-label="Confirm clearing local research">
           <p>

@@ -171,9 +171,9 @@ function StandingsPreview() {
             <ol
               key={conference}
               className="preview__ladder"
-              aria-label={`${conference} top four`}
+              aria-label={`${conference} top eight`}
             >
-              {rows.slice(0, 4).map((row) => (
+              {rows.slice(0, 8).map((row) => (
                 <li key={row.team.id}>
                   <span>{row.rank}</span>
                   <b className="withlogo">
@@ -252,6 +252,17 @@ function FinalPreview() {
               </span>
             );
           })}
+          <dl className="preview__highs">
+            {query.data!.highs.slice(0, 3).map((high) => (
+              <div key={high.key}>
+                <dt>{high.label}</dt>
+                <dd>
+                  <b className="num">{high.value}</b>{' '}
+                  {high.players.map((p) => p.name).join(', ')}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
     </PreviewCard>

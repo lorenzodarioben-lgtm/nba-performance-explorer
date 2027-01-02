@@ -9,7 +9,7 @@ import {
   TeamDetailResponseSchema,
   TeamDirectoryResponseSchema,
 } from '@nba-performance-explorer/contracts';
-import { fetchResearch } from '../research/api';
+import { fetchResearch, ResearchRequestError } from '../research/api';
 import {
   QueryFeedback,
   ResearchShell,
@@ -88,7 +88,7 @@ export function TeamsPage() {
   return (
     <ResearchShell title="NBA teams">
       <p>
-        Current team identity directory.{' '}
+        Every current NBA team.{' '}
         {records.data
           ? `${records.data.provenance.mode === 'committed-snapshot' ? 'Archived standings · ' : ''}${records.data.season} regular season - ${records.data.provenance.coverage} ${records.data.provenance.retrievedAt ? 'Retrieved ' + new Date(records.data.provenance.retrievedAt).toLocaleString() : ''}${records.isError ? ' · Live update unavailable.' : ''}`
           : records.isError
@@ -175,7 +175,7 @@ export function TeamsPage() {
                   <tr>
                     <th scope="col">Team</th>
                     <th scope="col">Abbreviation</th>
-                    <th scope="col">Canonical ID</th>
+                    <th scope="col">NBA team ID</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -188,7 +188,7 @@ export function TeamsPage() {
                         </Link>
                       </th>
                       <td>{team.abbreviation}</td>
-                      <td>{team.id}</td>
+                      <td>{team.sourceId}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -248,9 +248,13 @@ export function TeamDetailPage() {
         ) : null
       }
     >
-      <Link to="/teams">Back to team directory</Link>
+      <p>
+        <Link to="/teams">Back to team directory</Link>
+      </p>
       {!valid ? (
-        <p role="alert">Invalid team ID. Team routes use namespaced NBA identities.</p>
+        <p role="alert">There is no NBA team at this address.</p>
+      ) : query.error instanceof ResearchRequestError && query.error.status === 404 ? (
+        <p role="alert">There is no NBA team at this address.</p>
       ) : (
         <QueryFeedback pending={query.isPending} failed={query.isError} />
       )}
@@ -259,8 +263,7 @@ export function TeamDetailPage() {
           {/* A page opened on an earlier season stays in that season. */}
           <TeamNow teamId={query.data.team.id} season={selectedSeason} />
           <p>
-            {query.data.team.abbreviation} · {query.data.team.id} · NBA source ID{' '}
-            {query.data.team.sourceId}
+            Short name: {query.data.team.abbreviation}
             <OutlookLink season={selectedSeason} team={query.data.team.abbreviation} />
           </p>
           <SourceNote provenance={query.data.provenance} />

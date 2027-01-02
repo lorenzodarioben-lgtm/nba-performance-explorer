@@ -23,6 +23,7 @@ import {
   GameResearchResponseSchema,
   InsightQuerySchema,
   LeagueGamesResponseSchema,
+  LeagueSnapshotResponseSchema,
   LeagueStandingsResponseSchema,
   PlayerGameLogResponseSchema,
   PlayerInsightsResponseSchema,
@@ -155,7 +156,7 @@ assert.ok(derived, 'Run npm run build --workspace backend first');
 
 const committedEvents = new EventArchive();
 let events = committedEvents;
-const refreshRoot = resolve('ml/work/5d/source');
+const refreshRoot = resolve(process.env.NBA_REFRESH_DIR || 'ml/work/5d/source');
 let refreshedSeason = null;
 if (existsSync(join(refreshRoot, 'active.json'))) {
   for (const slot of readSlots(refreshRoot)) {
@@ -289,8 +290,10 @@ if (existsSync(join(currentDir, 'players.json'))) {
       }
     }
   }
+  // The results so far, and the next nine days of the schedule.
+  const soon = new Date(Date.parse(lastDate) + 9 * 86400000).toISOString().slice(0, 10);
   for (const g of currentStore.schedule.values()) {
-    if (g.date >= lastDate && g.date <= '2027-01-05') {
+    if (g.date >= lastDate && g.date <= soon) {
       const gid = `nba:${g.id}`;
       if (!currentGamesMap[gid]) currentGamesMap[gid] = currentView.game(gid);
     }
@@ -746,7 +749,14 @@ for (const date of games.seasonDates(latestSeason).keys()) {
   }
   const day = await games.games(date);
   if (day.games.length && day.games.every((g) => g.status === 'final')) {
-    completedMonths.get(file)[date] = LeagueGamesResponseSchema.parse(day);
+    // This build reads saved files only, which says nothing about NBA.com being reachable.
+    const coverage = `Final NBA.com results for ${latestSeason}. Saved ${new Date().toISOString().slice(0, 10)}.`;
+    completedMonths.get(file)[date] = LeagueGamesResponseSchema.parse({
+      ...day,
+      scheduleAvailable: true,
+      coverage,
+      provenance: { ...day.provenance, coverage },
+    });
   }
 }
 for (const [file, rows] of completedMonths) writeFileSync(file, JSON.stringify(rows));
@@ -933,6 +943,35 @@ if (existsSync(schedulePath)) {
     for (const [month, rows] of monthsToWrite) {
       writeFileSync(join(scoreDaysDir, `${month}.json`), JSON.stringify(rows));
     }
+    // The saved snapshot shows the same schedule: what was played last and what comes next.
+    const played = archive.seasonGames(latestSeason).scopes['regular-season'].games;
+    const coming = [...monthsToWrite.values()]
+      .flatMap((rows) => Object.values(rows))
+      .flatMap((day) => day.games)
+      .filter((g) => g.status === 'scheduled')
+      .sort((a, b) =>
+        (a.startTimeUtc ?? a.date).localeCompare(b.startTimeUtc ?? b.date),
+      );
+    const coverage = `Leaders and standings: ${latestSeason} regular season, through ${lastDate}. Games: NBA.com’s saved schedule (${retrievedAt.slice(0, 10)}).`;
+    writeJson(
+      'league/snapshot.json',
+      LeagueSnapshotResponseSchema.parse({
+        ...snapshotResp,
+        current: {
+          season: latestSeason,
+          phase: 'regular-season',
+          regularSeasonStart: [...games.seasonDates(latestSeason).keys()].sort()[0],
+          gamesPlayed: played.length,
+        },
+        recent: (monthsToWrite.get(lastDate.slice(0, 7))[lastDate]?.games ?? []).slice(
+          0,
+          8,
+        ),
+        // The site replaces these with what is still to come when it serves the page.
+        upcoming: coming.slice(0, 8),
+        provenance: { ...snapshotResp.provenance, coverage },
+      }),
+    );
     console.log(
       `Merged ${futureDates.length} scheduled 2026-27 game days (${futureDates[0]} to ${scheduleLast})`,
     );
@@ -1464,6 +1503,8 @@ const staticGets = [
 for (const [rel, apiUrl] of staticGets) {
   const res = await request(fullApp).get(apiUrl);
   if (res.status === 200) {
+    // The build answers from test players; the site itself asks NBA.com.
+    if (rel === 'data-sources/status.json') res.body.playerSource = 'nba-stats';
     writeJson(rel, res.body);
   } else {
     console.warn('Skipped non-200 static endpoint:', apiUrl, res.status);
@@ -2221,6 +2262,13 @@ for (const pid of starShotIds) {
 console.log(
   `Precomputed ${gameLogsBuilt} game logs, ${insightsBuilt} insights/game-research rooms, ${starShotsBuilt} star shot charts`,
 );
+
+// 13b. Awards and draft history, read once from Wikidata and kept with the code.
+for (const name of ['awards', 'draft-all'])
+  copyAsset(
+    new URL(`../scorefast/snapshots/history-${name}.json`, import.meta.url),
+    `history/${name}.json`,
+  );
 
 // 14. Predictions bundle fallback (for /api/predictions/games/:id, /teams/:abbr, /performance).
 const predLiveRoot = resolve('ml/work/5d/live');

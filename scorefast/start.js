@@ -1,4 +1,4 @@
-// The live app remains authoritative. Annotate only explicitly saved responses.
+// The live app remains authoritative. This only warms requests and refreshes saved answers.
 (() => {
   const mounted = () => !!document.getElementById('root')?.firstElementChild;
   function startupNotice() {
@@ -426,76 +426,20 @@
     }
   }
 
-  // A route can remount with React Query data without another HTTP request.
-  // Retain its freshness label until a successful refresh of the same key.
-  const savedViews = new Map();
-  const view = () => location.pathname + location.search;
-  function noticesFor(route) {
-    if (!savedViews.has(route)) {
-      if (savedViews.size >= 32) savedViews.delete(savedViews.keys().next().value);
-      savedViews.set(route, new Map());
-    }
-    return savedViews.get(route);
-  }
-  let note;
-  const draw = () => {
-    const notices = noticesFor(view());
-    if (!note && notices.size) {
-      note = document.createElement('aside');
-      note.setAttribute('role', 'status');
-      note.style.cssText =
-        'position:fixed;bottom:8px;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;box-sizing:border-box;background:#171719;color:#fff;border-left:3px solid #fb5451;padding:8px 12px;font:14px/1.4 system-ui;z-index:1000;pointer-events:none';
-      document.body.append(note);
-    }
-    if (note) {
-      note.hidden = !notices.size;
-      if (notices.size) {
-        const rows = [...notices.values()];
-        note.textContent =
-          'Saved ' +
-          [...new Set(rows.map((x) => x.item))].join(' and ') +
-          ' · ' +
-          new Date(Math.min(...rows.map((x) => x.at))).toLocaleString() +
-          ' · Live update delayed';
-      }
-    }
-  };
+  // A saved answer asks for a quiet second read once the server has had time to reply.
   window.fetch = async (input, opts) => {
-    const route = view();
+    const route = location.href;
     const r = await request(input, opts);
     const url = new URL(r.url || location.href);
     if (
       url.origin === location.origin &&
       url.pathname.startsWith('/api/') &&
-      route === view()
-    ) {
-      const key = url.pathname + url.search;
-      if (r.headers.get('x-nba-refresh')) refresh(key);
-      if (r.headers.get('x-nba-saved') === '1') {
-        const item = url.pathname.startsWith('/api/predictions/')
-          ? 'forecast'
-          : url.pathname === '/api/league/games'
-            ? 'scoreboard'
-            : 'archive';
-        noticesFor(route).set(key, {
-          item,
-          at: Date.parse(r.headers.get('x-nba-asof')),
-        });
-      } else if (r.ok) {
-        for (const notices of savedViews.values()) notices.delete(key);
-      }
-      draw();
-    }
+      r.headers.get('x-nba-refresh') &&
+      route === location.href
+    )
+      refresh(url.pathname + url.search);
     return r;
   };
-  let previous = view();
-  const observer = new MutationObserver(() => {
-    if (previous !== view()) {
-      previous = view();
-      draw();
-    }
-  });
-  observer.observe(document.documentElement, { subtree: true, childList: true });
 
   // Opt-in local timing for an isolated browser check. No analytics or transmission.
   if (location.hash === '#verify-load') {
